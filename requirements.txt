@@ -1,0 +1,15 @@
+# EDA & utilitas
+pandas
+numpy
+matplotlib
+jupyter
+nbstripout
+
+# M1: ML tradisional
+scikit-learn
+
+# M2 & M3: PLM / LLM (aktifkan saat mulai, biasanya dipasang di Colab)
+# torch
+# transformers
+# datasets
+# accelerate
