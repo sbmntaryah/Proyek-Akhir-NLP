@@ -117,8 +117,65 @@ Perubahan top-1 dibanding base (jumlah soal):
 - Recall@3 = 91,19%, jadi meneruskan 2-3 kalimat teratas ke tahap berikutnya masih
   menyisakan sekitar 9-19% soal yang kalimat gold-nya tidak ikut.
 
+## 2026-11-27 — M1 tahap 2: kandidat span dan batas atas (oracle)
+
+- Kode: `src/m1_spans.py` (kandidat), `src/m1_labels.py` (label), evaluasi di
+  `notebooks/02c_m1_span_coverage.ipynb`.
+- Konfigurasi kandidat: semua rentang 1-30 kata berurutan di dalam top-k kalimat dari retriever
+  `base`; token dipisah spasi, tanda baca di tepi token dibuang dari offset, sitasi `[n]`
+  dimasking dan dibuang dari teks kandidat; kandidat tidak melewati batas kalimat.
+- Label: kandidat benar jika `normalize(teks)` sama dengan salah satu gold ternormalisasi
+  (normalisasi yang sama dengan `src/evaluate.py`).
+- Data: validation, 2003 soal (1282 answerable, 721 unanswerable).
+- Oracle EM = (soal answerable ter-cover + 721 unanswerable) / 2003, yaitu batas atas EM bila
+  ranker dan keputusan no-answer sempurna.
+
+| Top-k kalimat | Soal ter-cover | Coverage (%) | Oracle EM (%) | Rata-rata kandidat/soal |
+| --- | --- | --- | --- | --- |
+| 1 | 744 | 58,03 | 73,14 | 372,3 |
+| 2 | 999 | 77,93 | 85,87 | 632,3 |
+| 3 | 1113 | 86,82 | 91,56 | 798,6 |
+
+Uji awal pada seluruh validation (top-3): rata-rata 795,5 kandidat per soal, median 619,
+maksimum 7611, total 1.593.479.
+
+Soal answerable yang tidak ter-cover di top-3: 169 dari 1282.
+
+| Penyebab | Jumlah |
+| --- | --- |
+| Kalimat gold di luar top-3 | 106 |
+| Lainnya (kalimat gold di top-3, tapi tidak ada kandidat cocok) | 33 |
+| Jawaban melewati batas kalimat | 21 |
+| Gold > 30 kata | 9 |
+
+### Pengamatan
+
+- Coverage@1 (58,03%) sedikit di bawah sentence recall@1 (58,58%): beda ini berasal dari
+  jawaban yang kalimat gold-nya benar tetapi kandidatnya tidak cocok EM.
+- Top-3 menambah coverage 8,89 poin dibanding top-2 dan oracle EM 5,69 poin, dengan
+  rata-rata kandidat naik dari 632,3 ke 798,6. Belum diketahui apakah kandidat tambahan itu
+  membantu atau mengganggu ranker; perlu ablation k di tahap ranker.
+- Kegagalan retrieval (106 soal) adalah penyebab terbesar dari 169 soal yang tidak ter-cover.
+- Lima contoh kategori "lainnya" (dari 33; belum diperiksa sisanya):
+  1. gold `1,104km`, di teks `1,104km2`: batas gold ada di tengah token.
+  2. gold `3 Februari 1945`, di teks `13 Februari 1945`: batas gold di tengah token
+     (kemungkinan anotasi).
+  3. gold `Bandar Udara Internasional São Paulo`, di teks `São Paulo/Guarulhos`: gold berhenti
+     sebelum `/` yang menempel pada kata.
+  4. gold berakhir di `meluas`, di teks `meluas,dan` (koma tanpa spasi): batas di tengah token.
+  5. gold dua kalimat yang memuat penanda `[6]` di tengahnya. Teks kandidat membuang `[n]`
+     sedangkan gold menyimpannya, jadi tidak cocok. Kalimat gold yang tampil juga berisi
+     sekitar 15 kalimat sekaligus, karena batas kalimat tidak terdeteksi bila penanda sitasi
+     menempel setelah titik (`...anak.[4] Kucing ...`).
+- Temuan dari contoh 5 (belum diukur skalanya): aturan segmentasi kalimat gagal memecah
+  kalimat bila `[n]` mengikuti tanda titik. Sekitar 37% passage train memuat sitasi (EDA),
+  jadi bisa memengaruhi retrieval dan jumlah kandidat. Dugaan: ini juga sumber maksimum 7611
+  kandidat, belum dicek.
+
 ### Ide eksperimen berikutnya (belum dijalankan)
 
-- Tahap span: kandidat span dari top-k kalimat, fitur tipe jawaban dari kata tanya
-  (kapan -> tahun, berapa -> angka), skor retrieval kalimat sebagai fitur.
+- Perbaiki segmentasi kalimat agar batas dikenali walau ada `[n]` setelah tanda titik, lalu
+  ulangi evaluasi retrieval dan coverage dan bandingkan dengan angka di atas.
+- Tahap ranker: fitur tipe jawaban dari kata tanya (kapan -> tahun, berapa -> angka), skor
+  retrieval kalimat, posisi, panjang; negative sampling karena jumlah kandidat besar.
 - Retrieval: BM25 atau pembuangan stopword sebagai pembanding, jika masih diperlukan.
