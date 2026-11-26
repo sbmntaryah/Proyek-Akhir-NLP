@@ -9,8 +9,14 @@ import re
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from src.data_utils import QUESTION_WORDS
+
 _CITATION = re.compile(r"\[\d+\]")
 _SENT_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
+# urut dari yang terpanjang supaya "di mana" dicocokkan sebelum "mana"
+_QWORD = re.compile(
+    r"\b(?:" + "|".join(sorted(map(re.escape, QUESTION_WORDS), key=len, reverse=True)) + r")\b"
+)
 
 
 def normalize_text(text):
@@ -36,14 +42,33 @@ def sentence_spans(context):
     return spans
 
 
-class SentenceRetriever:
-    """Ranking kalimat dengan TF-IDF cosine. IDF di-fit dari kalimat korpus (train)."""
+def strip_question_words(text):
+    """Buang kata tanya (daftar QUESTION_WORDS) dari teks yang sudah dinormalisasi."""
+    return " ".join(_QWORD.sub(" ", text).split())
 
-    def __init__(self):
+
+def sentence_of(spans, pos):
+    """Indeks kalimat yang memuat posisi karakter `pos`, atau None."""
+    for i, (s, e) in enumerate(spans):
+        if s <= pos < e:
+            return i
+    return None
+
+
+class SentenceRetriever:
+    """Ranking kalimat dengan TF-IDF cosine. IDF di-fit dari kalimat korpus (train).
+
+    ngram_range: n-gram kata untuk TF-IDF, default unigram.
+    drop_question_words: buang kata tanya dari pertanyaan sebelum dihitung skornya.
+    """
+
+    def __init__(self, ngram_range=(1, 1), drop_question_words=False):
+        self.drop_question_words = drop_question_words
         self.vectorizer = TfidfVectorizer(
             lowercase=False,                    # sudah dinormalisasi sendiri
             token_pattern=r"(?u)\b\w+\b",       # termasuk token 1 karakter (angka)
             sublinear_tf=True,
+            ngram_range=ngram_range,
         )
 
     def fit(self, contexts):
@@ -62,10 +87,26 @@ class SentenceRetriever:
             return []
         texts = [context[s:e] for s, e in spans]
         sent_vecs = self.vectorizer.transform([normalize_text(t) for t in texts])
-        q_vec = self.vectorizer.transform([normalize_text(question)])
+        q_text = normalize_text(question)
+        if self.drop_question_words:
+            q_text = strip_question_words(q_text)
+        q_vec = self.vectorizer.transform([q_text])
         # vektor sudah L2-normalized -> dot product = cosine
         scores = (sent_vecs @ q_vec.T).toarray().ravel()
         order = np.argsort(-scores, kind="stable")[:k]
         return [{"idx": int(i), "score": float(scores[i]),
                  "start": spans[i][0], "end": spans[i][1], "text": texts[i]}
                 for i in order]
+
+
+def gold_rank(retriever, x):
+    """Peringkat (mulai 1) kalimat gold terbaik untuk soal answerable `x`.
+
+    Return (jumlah_kalimat, peringkat); peringkat None jika kalimat gold tidak ketemu.
+    Kalimat gold = kalimat yang memuat answer_start (salah satu gold answer cukup).
+    """
+    spans = sentence_spans(x["context"])
+    gold = {i for a in x["answers"] if (i := sentence_of(spans, a["answer_start"])) is not None}
+    order = [h["idx"] for h in retriever.rank(x["question"], x["context"])]
+    ranks = [order.index(i) + 1 for i in gold]
+    return len(spans), (min(ranks) if ranks else None)
