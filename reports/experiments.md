@@ -179,3 +179,66 @@ Soal answerable yang tidak ter-cover di top-3: 169 dari 1282.
 - Tahap ranker: fitur tipe jawaban dari kata tanya (kapan -> tahun, berapa -> angka), skor
   retrieval kalimat, posisi, panjang; negative sampling karena jumlah kandidat besar.
 - Retrieval: BM25 atau pembuangan stopword sebagai pembanding, jika masih diperlukan.
+
+## 2026-11-28 — Perbaikan segmentasi kalimat (penanda sitasi `[n]`)
+
+- Perubahan: `_SENT_BOUNDARY` di `src/m1_retrieval.py` sekarang mengenali batas kalimat walau
+  `[n]` menempel setelah `.`, `!`, atau `?` (sitasi ikut kalimat sebelumnya). Konfigurasi lain
+  tidak berubah. Notebook 02, 02b, dan 02c dijalankan ulang.
+- Dampak pada passage validation (968 unik): 189 passage berubah jumlah kalimatnya, rata-rata
+  kalimat per passage 3,96 -> 4,31, tidak ada passage yang jumlah kalimatnya berkurang.
+
+Perbandingan (soal answerable validation, n = 1282):
+
+| Metrik | Segmentasi lama | Segmentasi baru |
+| --- | --- | --- |
+| Sentence recall@1 (%) | 58,58 | 55,23 |
+| Sentence recall@2 (%) | 80,73 | 78,32 |
+| Recall@3, base (%) | 91,19 | 89,39 |
+| Soal pada passage 1 kalimat | 159 | 92 |
+| Coverage top-1 / top-2 / top-3 (%) | 58,03 / 77,93 / 86,82 | 55,15 / 75,74 / 85,26 |
+| Oracle EM top-1 / top-2 / top-3 (%) | 73,14 / 85,87 / 91,56 | 71,29 / 84,47 / 90,56 |
+| Kandidat per soal top-1 / top-2 / top-3 | 372,3 / 632,3 / 798,6 | 251,4 / 481,8 / 641,5 |
+| Tidak ter-cover di top-3 | 169 | 189 |
+
+Recall per jumlah kalimat (baru; lama di kurung):
+
+| Jumlah kalimat | Soal | Recall@1 (%) | Recall@2 (%) |
+| --- | --- | --- | --- |
+| 1 | 92 (159) | 100,00 (100,00) | 100,00 (100,00) |
+| 2-3 | 520 (558) | 62,88 (62,72) | 92,50 (91,40) |
+| 4-5 | 350 (295) | 48,29 (48,81) | 71,43 (72,88) |
+| >=6 | 320 (270) | 37,50 (36,30) | 56,56 (55,93) |
+
+Penyebab soal tidak ter-cover di top-3 (baru; lama di kurung): kalimat gold di luar top-3
+128 (106), lainnya 32 (33), jawaban melewati batas kalimat 21 (21), gold > 30 kata 8 (9).
+
+Ablation ulang (segmentasi baru): `base` recall@1/@2/@3 = 55,23 / 78,32 / 89,39; `no_qword`
+identik dengan `base`; `bigram` 54,13 / 78,08 / 89,55 (30 soal membaik, 44 memburuk).
+
+### Pengamatan
+
+- Angka recall dan coverage pada top-k yang sama tidak sebanding antar segmentasi: kalimat
+  sekarang lebih kecil dan lebih banyak, sehingga k kalimat mencakup lebih sedikit teks.
+- Penurunan recall total sebagian besar berasal dari komposisi soal: soal pada passage 1
+  kalimat (selalu benar) turun dari 159 ke 92, sedangkan recall per bucket tidak banyak
+  berubah (selisih dalam kisaran 0,2-1,5 poin, arah tidak konsisten).
+- Pada jumlah kandidat yang kira-kira sama, segmentasi baru lebih baik: top-3 baru
+  (641,5 kandidat) mencakup 85,26% soal, sedangkan top-2 lama (632,3 kandidat) mencakup 77,93%.
+- Oracle EM top-3 turun 1,00 poin (91,56 -> 90,56), dengan rata-rata kandidat turun dari 798,6
+  ke 641,5.
+- Keputusan: pakai segmentasi baru dan top-3 untuk tahap berikutnya.
+- Kategori "lainnya" (32 soal): lima contoh yang tampil semuanya berupa batas gold di tengah
+  token (`1,104km` vs `1,104km2`; `3 Februari` vs `13 Februari`; `São Paulo` vs
+  `São Paulo/Guarulhos`; `meluas` vs `meluas,dan`; `Tahun baru` vs `baru(正月,...)`). Dua yang
+  pertama tampak seperti batas anotasi dan tidak bisa dihasilkan tokenisasi apa pun yang
+  berbasis kata; tiga lainnya bisa dihasilkan dengan memecah token di `/`, `,`, `(`. Sisa
+  27 soal belum diperiksa. Batas atas perbaikan ini 32 dari 1282 soal (2,5%).
+- Maksimum jumlah kandidat per soal tidak dihitung ulang, jadi dugaan sebelumnya
+  (sumber 7611 kandidat) belum terjawab.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Tahap ranker pada kandidat top-3: label dari `src/m1_labels.py`, fitur tipe jawaban dari kata
+  tanya, skor retrieval kalimat, posisi, panjang; negative sampling.
+- Tokenisasi kandidat: pecah token di `/`, `,`, `(` untuk menutup sebagian kasus "lainnya".

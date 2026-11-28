@@ -12,7 +12,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from src.data_utils import QUESTION_WORDS
 
 _CITATION = re.compile(r"\[\d+\]")
-_SENT_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
+# batas kalimat: spasi setelah . ! ? (boleh ada penanda sitasi [n] di antaranya,
+# misalnya "...anak.[4] Kucing ..."); grup 1 = sitasi yang tetap ikut kalimat sebelumnya
+_SENT_BOUNDARY = re.compile(r"(?<=[.!?])((?:\[\d+\])*)\s+")
 # urut dari yang terpanjang supaya "di mana" dicocokkan sebelum "mana"
 _QWORD = re.compile(
     r"\b(?:" + "|".join(sorted(map(re.escape, QUESTION_WORDS), key=len, reverse=True)) + r")\b"
@@ -28,13 +30,15 @@ def normalize_text(text):
 def sentence_spans(context):
     """Segmentasi kalimat; return list (start, end) offset karakter di `context`.
 
-    Batas kalimat = spasi setelah . ! ? (aturan sama dengan data_utils.sentences).
+    Batas kalimat = spasi setelah . ! ? atau setelah penanda sitasi [n] yang menempel
+    di tanda baca itu. (data_utils.sentences, dipakai di EDA, belum mengenali sitasi.)
     """
     spans = []
     pos = len(context) - len(context.lstrip())
     for m in _SENT_BOUNDARY.finditer(context):
-        if m.start() > pos:
-            spans.append((pos, m.start()))
+        end = m.end(1)                      # sitasi ikut kalimat sebelumnya
+        if end > pos:
+            spans.append((pos, end))
         pos = m.end()
     end = len(context.rstrip())
     if end > pos:
