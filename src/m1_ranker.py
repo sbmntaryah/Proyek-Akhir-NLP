@@ -5,9 +5,10 @@ memberi skor P(kandidat benar). Kandidat dengan skor tertinggi dipilih sebagai j
 """
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
 from src.m1_features import candidate_features
 from src.m1_spans import candidate_spans
@@ -22,19 +23,34 @@ NUM_FEATURES = [
 FEATURES = CAT_FEATURES + NUM_FEATURES
 
 
-def make_model(C=1.0, seed=0):
-    pre = ColumnTransformer([
-        ("cat", OneHotEncoder(handle_unknown="ignore"), CAT_FEATURES),
-        ("num", StandardScaler(), NUM_FEATURES),
-    ])
-    clf = LogisticRegression(C=C, max_iter=1000, random_state=seed)
+def make_model(C=1.0, seed=0, kind="lr"):
+    """kind="lr": Logistic Regression (one-hot + standardisasi).
+    kind="hgb": HistGradientBoosting (kategorikal di-ordinal-encode, hiperparameter default
+    sklearn kecuali random_state); C hanya dipakai oleh "lr"."""
+    if kind == "lr":
+        pre = ColumnTransformer([
+            ("cat", OneHotEncoder(handle_unknown="ignore"), CAT_FEATURES),
+            ("num", StandardScaler(), NUM_FEATURES),
+        ])
+        clf = LogisticRegression(C=C, max_iter=1000, random_state=seed)
+    elif kind == "hgb":
+        pre = ColumnTransformer([
+            ("cat", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1),
+             CAT_FEATURES),
+            ("num", "passthrough", NUM_FEATURES),
+        ])
+        # tiga kolom pertama hasil transformasi = fitur kategorikal
+        clf = HistGradientBoostingClassifier(
+            categorical_features=list(range(len(CAT_FEATURES))), random_state=seed)
+    else:
+        raise ValueError(f"kind tidak dikenal: {kind}")
     return Pipeline([("pre", pre), ("clf", clf)])
 
 
-def fit_ranker(df, include_unanswerable=True, C=1.0, seed=0):
+def fit_ranker(df, include_unanswerable=True, C=1.0, seed=0, kind="lr"):
     """Latih ranker dari DataFrame keluaran m1_dataset (kolom FEATURES dan label)."""
     d = df if include_unanswerable else df[~df.is_impossible]
-    model = make_model(C=C, seed=seed)
+    model = make_model(C=C, seed=seed, kind=kind)
     model.fit(d[FEATURES], d["label"])
     return model
 
@@ -48,6 +64,6 @@ def candidate_table(x, retriever, k=3):
 
 
 def coefficients(model):
-    """Koefisien Logistic Regression per fitur (setelah one-hot), urut naik."""
+    """Koefisien Logistic Regression per fitur (setelah one-hot), urut naik. Hanya untuk kind="lr"."""
     names = model.named_steps["pre"].get_feature_names_out()
     return pd.Series(model.named_steps["clf"].coef_[0], index=names).sort_values()
