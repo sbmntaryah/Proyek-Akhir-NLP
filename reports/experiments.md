@@ -347,3 +347,49 @@ Gerolamo Umberto Volta`, prediksi `Alessandro`; gold `Ikeda, Prefektur Osaka, Je
 - Bandingkan LR dengan Gradient Boosting (`HistGradientBoostingClassifier`) di data dan fitur
   yang sama: `notebooks/02f_m1_ranker_hgb.ipynb` (evaluasi lewat `src/m1_eval.py`).
 - Negatif sulit saat melatih (kandidat beririsan dengan gold) dan fitur tambahan.
+
+## 2026-12-01 — Logistic Regression vs Gradient Boosting (ranker)
+
+- Kode: `src/m1_ranker.py` (`kind="lr"` atau `"hgb"`), `src/m1_eval.py`; evaluasi di
+  `notebooks/02f_m1_ranker_hgb.ipynb`.
+- Data dan fitur sama dengan entri sebelumnya (dataset latih 406.003 baris, semua baris dipakai,
+  22 fitur). HGB = `HistGradientBoostingClassifier` dengan hiperparameter default sklearn,
+  `categorical_features` untuk 3 fitur kategorikal (ordinal-encode), `random_state=0`.
+  Waktu latih: LR 2,1 detik, HGB 3,4 detik.
+- Evaluasi: 1282 soal answerable validation, tanpa keputusan no-answer (tidak sebanding dengan
+  skor seluruh validation).
+
+| Model | EM (%) | F1 (%) | hit@3 (%) | hit@5 (%) |
+| --- | --- | --- | --- | --- |
+| LR | 10,06 | 22,02 | 21,37 | 27,69 |
+| HGB | 18,95 | 34,78 | 33,07 | 41,34 |
+
+Kategori kesalahan top-1 (%, HGB / LR): exact 18,95 / 10,06; di_dalam_gold 13,49 / 21,37;
+memuat_gold 9,98 / 2,81; tumpang_tindih 2,18 / 1,40; kalimat_gold 23,63 / 28,86;
+kalimat_lain 31,75 / 35,49.
+
+Panjang prediksi pada soal yang salah: HGB rata-rata 4,1 kata (median 2), LR 1,5 (median 1);
+gold rata-rata 5,4.
+
+EM per kata tanya (HGB / LR, %; jumlah soal): apa 17,9 / 5,2 (463); kapan 32,9 / 19,1 (246);
+siapa 9,5 / 2,5 (201); berapa 23,7 / 16,2 (198); di mana 9,0 / 10,8 (111); mana 4,8 / 14,3 (21);
+lainnya 5,3 / 21,1 (19); bagaimana 0,0 / 0,0 (10); mengapa 12,5 / 12,5 (8); dari mana 0,0 / 20,0 (5).
+
+### Pengamatan
+
+- HGB menaikkan EM 8,89 poin dan F1 12,76 poin dibanding LR di data dan fitur yang sama;
+  bias ke kandidat pendek berkurang (rata-rata panjang prediksi salah 1,5 -> 4,1 kata).
+  Ini mendukung dugaan bahwa interaksi fitur penting; hiperparameter belum dituning dan
+  dijalankan sekali.
+- Total kesalahan batas span hampir tidak berubah (LR 25,58%, HGB 25,65%): bergeser dari terlalu
+  pendek ke terlalu panjang (memuat_gold 2,81 -> 9,98).
+- Kesalahan wilayah (kalimat_gold + kalimat_lain) turun dari 64,35% ke 55,38%.
+- Kata tanya dengan sedikit soal (mana, lainnya, dari mana, n <= 21) tidak cukup untuk
+  disimpulkan; di mana (n = 111) hampir sama (9,0 vs 10,8).
+- Model yang dipakai untuk tahap berikutnya (keputusan no-answer): HGB.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Keputusan no-answer dengan threshold pada skor top-1, dituning di validation, untuk skor EM/F1
+  pertama M1 di seluruh validation: `notebooks/02g_m1_no_answer.ipynb`.
+- Negatif sulit saat melatih untuk mengurangi kesalahan batas span; tuning hiperparameter HGB.
