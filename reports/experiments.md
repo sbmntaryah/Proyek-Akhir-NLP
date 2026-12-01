@@ -291,3 +291,59 @@ Koefisien terkecil: `cand_type_frasa lain` -2,776; `kapan|nama/entitas` -2,249;
   `notebooks/02e_m1_ranker_errors.ipynb`.
 - Jika batas span jadi masalah: negatif sulit saat melatih (kandidat beririsan dengan gold),
   fitur batas span tambahan, atau Gradient Boosting sebagai pembanding.
+
+## 2026-12-01 — Diagnosis kesalahan top-1 ranker Logistic Regression (model B)
+
+- Kode: `notebooks/02e_m1_ranker_errors.ipynb`; 1282 soal answerable validation, top-1 model B.
+- Kategori ditentukan dari offset karakter prediksi vs gold (urutan: exact, di dalam gold, memuat
+  gold, tumpang tindih, lalu kalimat gold atau kalimat lain).
+
+| Kategori | Jumlah | % |
+| --- | --- | --- |
+| kalimat_lain | 455 | 35,49 |
+| kalimat_gold (di kalimat gold, tidak beririsan) | 370 | 28,86 |
+| di_dalam_gold (terlalu pendek) | 274 | 21,37 |
+| exact | 129 | 10,06 |
+| memuat_gold (terlalu panjang) | 36 | 2,81 |
+| tumpang_tindih | 18 | 1,40 |
+
+Panjang pada soal yang salah (kata): prediksi rata-rata 1,5 (median 1), gold rata-rata 5,4
+(median 3).
+
+Per kata tanya (% di tiap kata tanya):
+
+| Kategori | apa | berapa | di mana | kapan | siapa |
+| --- | --- | --- | --- | --- | --- |
+| exact | 5,2 | 16,2 | 10,8 | 19,1 | 2,5 |
+| di_dalam_gold | 20,5 | 29,8 | 22,5 | 17,5 | 20,4 |
+| memuat_gold | 2,2 | 1,5 | 0,0 | 8,1 | 1,5 |
+| tumpang_tindih | 0,2 | 1,0 | 0,0 | 5,3 | 1,0 |
+| kalimat_gold | 36,7 | 24,2 | 30,6 | 21,5 | 24,4 |
+| kalimat_lain | 35,2 | 27,3 | 36,0 | 28,5 | 50,2 |
+
+Contoh (4 per kategori, random_state=42): di_dalam_gold: gold `Alessandro Giuseppe Antonio Anastasio
+Gerolamo Umberto Volta`, prediksi `Alessandro`; gold `Ikeda, Prefektur Osaka, Jepang`, prediksi
+`Jepang`. memuat_gold: gold `1984`, prediksi `1984 oleh Mike Lazaridis`; gold `1962`, prediksi
+`1962 dengan judul Dr`. kalimat_lain: gold `18` untuk "berapa jumlah fakultas di UGM", prediksi
+`Yogyakarta`.
+
+### Pengamatan
+
+- Kesalahan batas span (di_dalam + memuat + tumpang tindih) 328 soal (25,58%), terbesar karena
+  prediksi terlalu pendek (274 soal). Kesalahan wilayah (kalimat_gold + kalimat_lain) 825 soal
+  (64,35%).
+- Top-1 ranker jatuh di kalimat gold pada 827 dari 1282 soal (64,5%), lebih tinggi dari sentence
+  recall@1 retriever TF-IDF saja (55,23%).
+- Dari 02c, sekitar 128 soal punya kalimat gold di luar top-3; definisinya tidak identik dengan
+  kategori di sini, jadi sekitar 327 dari 455 `kalimat_lain` kemungkinan adalah kasus ranker
+  salah memilih kalimat padahal kalimat gold ada di top-3 (perkiraan, belum dihitung langsung).
+- Dugaan sebelumnya (masalah batas span sebagai penyebab utama) hanya sebagian terbukti: batas
+  span menyumbang sekitar seperempat kesalahan.
+- Dugaan (belum diuji): model linear tidak bisa menangkap interaksi tipe jawaban x panjang;
+  koefisien `n_words` hanya satu nilai negatif sehingga kandidat pendek dipilih.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Bandingkan LR dengan Gradient Boosting (`HistGradientBoostingClassifier`) di data dan fitur
+  yang sama: `notebooks/02f_m1_ranker_hgb.ipynb` (evaluasi lewat `src/m1_eval.py`).
+- Negatif sulit saat melatih (kandidat beririsan dengan gold) dan fitur tambahan.
