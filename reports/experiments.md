@@ -242,3 +242,52 @@ identik dengan `base`; `bigram` 54,13 / 78,08 / 89,55 (30 soal membaik, 44 membu
 - Tahap ranker pada kandidat top-3: label dari `src/m1_labels.py`, fitur tipe jawaban dari kata
   tanya, skor retrieval kalimat, posisi, panjang; negative sampling.
 - Tokenisasi kandidat: pecah token di `/`, `,`, `(` untuk menutup sebagian kasus "lainnya".
+
+## 2026-11-29 — M1 tahap 3: ranker Logistic Regression (hasil pertama)
+
+- Kode: `src/m1_features.py` (22 fitur), `src/m1_dataset.py` (dataset latih),
+  `src/m1_ranker.py` (model); evaluasi di `notebooks/02d_m1_ranker.ipynb`.
+- Dataset latih: train, top-3 kalimat, semua kandidat positif + 50 negatif acak per soal
+  (seed 0): 406.003 baris, 4.485 positif (1,10%); 662 dari 4.491 soal answerable tanpa kandidat
+  positif. Waktu pembuatan 322 detik.
+- Model: `StandardScaler` untuk 19 fitur numerik, `OneHotEncoder` untuk 3 fitur kategorikal
+  (`qword`, `cand_type`, `qword_type`), `LogisticRegression(C=1.0, max_iter=1000, random_state=0)`.
+  Varian A: hanya soal answerable (228.492 baris, 1,6 detik); varian B: semua baris (406.003 baris,
+  2,2 detik).
+- Evaluasi: semua kandidat top-3 kalimat pada 1282 soal answerable validation; jawaban = kandidat
+  dengan skor tertinggi. Belum ada keputusan no-answer, jadi angka ini **bukan** EM/F1 seluruh
+  validation dan tidak sebanding dengan baseline 36,0.
+
+| Model | EM (%) | F1 (%) | hit@3 (%) | hit@5 (%) |
+| --- | --- | --- | --- | --- |
+| A: answerable saja | 9,67 | 21,71 | 20,75 | 27,54 |
+| B: semua baris | 10,06 | 22,02 | 21,37 | 27,69 |
+
+EM per kata tanya (A / B, %; jumlah soal): apa 5,4 / 5,2 (463); kapan 19,9 / 19,1 (246);
+siapa 3,5 / 2,5 (201); berapa 12,1 / 16,2 (198); di mana 9,9 / 10,8 (111); mana 14,3 / 14,3 (21);
+lainnya 21,1 / 21,1 (19); bagaimana 0,0 / 0,0 (10); mengapa 0,0 / 12,5 (8); dari mana 20,0 / 20,0 (5).
+
+Koefisien terbesar (model B): `kapan|tanggal/tahun` 1,896; `siapa|nama/entitas` 1,673;
+`berapa|angka` 1,362; `apa|nama/entitas` 1,151; `kapan|angka+satuan` 1,117.
+Koefisien terkecil: `cand_type_frasa lain` -2,776; `kapan|nama/entitas` -2,249;
+`last_func` -2,078; `berapa|nama/entitas` -2,016; `cand_type_tanggal/tahun` -1,590;
+`n_words` -1,229.
+
+### Pengamatan
+
+- Ranker belajar pola yang dirancang: pasangan kata tanya dan tipe yang cocok bernilai positif,
+  yang tidak cocok negatif, kandidat berakhir kata fungsi dan kandidat panjang dihukum.
+- EM sekitar 10% jauh di bawah coverage top-3 (85,26%); hit@5 hanya 27,69%.
+- F1 lebih tinggi sekitar 12 poin dari EM (model B: 22,02 vs 10,06), menunjukkan bahwa sering
+  ada irisan antara prediksi dan gold. Belum diperiksa apakah penyebabnya batas span.
+- Selisih A dan B kecil (EM 0,39 poin, sekitar 5 soal); tidak ada dasar memilih salah satunya.
+- Dugaan (belum diuji): negatif latih acak tidak memuat kandidat yang hampir benar (batas
+  meleset beberapa kata), sehingga ranker tidak belajar membedakan batas span; fitur saat ini
+  juga hampir sama untuk varian batas dari entitas yang sama.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Diagnosis jenis kesalahan top-1 (di dalam gold, memuat gold, tumpang tindih, kalimat lain):
+  `notebooks/02e_m1_ranker_errors.ipynb`.
+- Jika batas span jadi masalah: negatif sulit saat melatih (kandidat beririsan dengan gold),
+  fitur batas span tambahan, atau Gradient Boosting sebagai pembanding.
