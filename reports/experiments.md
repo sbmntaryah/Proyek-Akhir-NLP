@@ -431,3 +431,39 @@ Pengecekan dengan `python -m src.evaluate`: EM 36,2, F1 37,85, n 2003 (sama deng
 - Mengukur kemampuan skor top-1 membedakan answerable vs unanswerable (AUC) dan menambah fitur
   tingkat soal (skor kalimat teratas, jumlah kata soal yang muncul di passage) untuk keputusan no-answer.
 - Negatif sulit saat melatih ranker; tuning hiperparameter HGB.
+
+## 2026-12-02 — Diagnosis keputusan no-answer: AUC answerable vs unanswerable
+
+- Notebook: `notebooks/02h_m1_no_answer_auc.ipynb`. Model: ranker HGB yang sama dengan 02g.
+- Data: seluruh validation (2003 soal; positif = answerable, 1282; negatif = unanswerable, 721).
+- Metrik: ROC-AUC (0,5 = acak). Tidak ada threshold yang dituning.
+
+| Skor per soal | AUC | rata-rata answerable | rata-rata unanswerable |
+|---|---|---|---|
+| top1 (probabilitas kandidat top-1 HGB) | 0,573 | 0,518 | 0,448 |
+| sent_tfidf (skor TF-IDF kalimat teratas) | 0,574 | 0,310 | 0,266 |
+| overlap_top (porsi kata isi soal di kalimat teratas) | 0,518 | 0,369 | 0,353 |
+| overlap_max (porsi terbaik di antara kalimat passage) | 0,525 | 0,409 | 0,389 |
+
+Di antara soal answerable (EM top-1 18,95%): AUC `top1` untuk jawaban benar vs salah = 0,690.
+
+### Pengamatan
+
+- Semua skor memisahkan answerable dari unanswerable hanya sedikit di atas acak (0,52-0,57). Ini
+  konsisten dengan hasil 02g: threshold pada skor ini hampir tidak mengalahkan baseline kosong.
+- Overlap kata isi hampir tidak informatif (0,52-0,53); rata-rata overlap soal unanswerable (0,35-0,39)
+  mendekati answerable (0,37-0,41).
+- `top1` lebih baik membedakan jawaban benar dari salah (0,690) daripada answerable dari
+  unanswerable (0,573). Skor mencerminkan keyakinan memilih span, bukan keberadaan jawaban.
+- Hipotesis (belum diuji): soal unanswerable di dataset ini ditulis mirip soal answerable sehingga
+  kemiripan leksikal dengan passage tidak membedakan keduanya; pemisah yang berguna kemungkinan
+  butuh kecocokan makna/tipe entitas, bukan hanya overlap kata.
+- Menambah fitur overlap di tingkat soal kemungkinan kecil manfaatnya; hanya fitur yang
+  membawa sinyal baru yang layak dicoba.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Fitur baru untuk no-answer: kecocokan tipe jawaban (mis. soal "kapan" vs ada tahun/tanggal di kalimat
+  teratas), kata soal yang tidak muncul sama sekali di passage (kata benda/nama), bukan hanya overlap total.
+- Peningkatan ranker (negatif sulit, tuning HGB) menaikkan EM answerable sehingga menjawab lebih menguntungkan.
+- Pembanding M2 (IndoBERT) untuk melihat batas pendekatan fitur leksikal.
