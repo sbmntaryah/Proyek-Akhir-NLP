@@ -8,6 +8,7 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | Tanggal | Model | Konfigurasi | EM | F1 |
 | --- | --- | --- | --- | --- |
 | 2026-11-26 | baseline_empty | semua prediksi kosong | 36.0 | 36.0 |
+| 2026-12-02 | M1 (TF-IDF + HGB + threshold) | top-3 kalimat, tau = 0,87 dituning di validation (CV 5-fold: EM 35.40, F1 36.61) | 36.2 | 37.85 |
 
 ---
 
