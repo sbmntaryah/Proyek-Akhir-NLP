@@ -393,3 +393,41 @@ lainnya 5,3 / 21,1 (19); bagaimana 0,0 / 0,0 (10); mengapa 12,5 / 12,5 (8); dari
 - Keputusan no-answer dengan threshold pada skor top-1, dituning di validation, untuk skor EM/F1
   pertama M1 di seluruh validation: `notebooks/02g_m1_no_answer.ipynb`.
 - Negatif sulit saat melatih untuk mengurangi kesalahan batas span; tuning hiperparameter HGB.
+
+## 2026-12-02 — M1 tahap 4: keputusan no-answer dan skor validation pertama
+
+- Notebook: `notebooks/02g_m1_no_answer.ipynb`; prediksi: `outputs/predictions/m1_validation.csv`;
+  grafik: `outputs/figures/06_m1_threshold.png`.
+- Model: ranker HGB (seluruh baris latih, hiperparameter default, `random_state=0`), top-3 kalimat,
+  retriever TF-IDF yang sama. Aturan: jawab dengan kandidat top-1 jika skor >= tau, selain itu kosong.
+  tau dipilih dari grid 0..1 (langkah 0,005) plus 1,01 yang memaksimalkan EM (seri: F1).
+- Data: seluruh validation, 2003 soal (1282 answerable, 721 unanswerable).
+
+| Konfigurasi | tau | EM | F1 |
+|---|---|---|---|
+| Baseline kosong | - | 36,00 | 36,00 |
+| Selalu menjawab top-1 | 0,00 | 12,13 | 22,26 |
+| tau terbaik di validation | 0,87 | 36,20 | 37,85 |
+| Cross-validation 5-fold per passage | 1,0 / 0,87 / 0,95 / 0,865 / 0,87 | 35,40 | 36,61 |
+
+Dengan tau = 0,87: soal dijawab 15,83%; answerable yang dijawab 18,02%; unanswerable yang
+dikosongkan dengan benar 88,07%; EM pada soal answerable saja 7,02%.
+Pengecekan dengan `python -m src.evaluate`: EM 36,2, F1 37,85, n 2003 (sama dengan notebook).
+
+### Pengamatan
+
+- tau dituning di validation yang sama, jadi 36,20 / 37,85 bersifat optimis. Estimasi
+  cross-validation (35,40 EM, 36,61 F1) EM-nya di bawah baseline kosong (36,00); F1-nya sedikit di atasnya.
+- Selisih terhadap baseline sangat kecil (EM +0,20 di validation, -0,60 di CV). Dengan 2003 soal,
+  selisih sebesar itu belum bisa dibedakan dari noise; tidak ada uji signifikansi yang dijalankan.
+- tau berpindah-pindah antar fold (0,865 sampai 1,0), yang menunjukkan kurva skor datar di sekitar optimum.
+- Pada tau optimum, hampir semua soal dikosongkan; keuntungan dari menjawab (answerable yang benar)
+  hampir seimbang dengan kerugian dari menjawab soal unanswerable.
+- Hipotesis (belum diuji): skor top-1 HGB belum memisahkan answerable dari unanswerable dengan baik,
+  dan EM top-1 yang rendah (18,95% pada answerable) membatasi keuntungan dari menjawab.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Mengukur kemampuan skor top-1 membedakan answerable vs unanswerable (AUC) dan menambah fitur
+  tingkat soal (skor kalimat teratas, jumlah kata soal yang muncul di passage) untuk keputusan no-answer.
+- Negatif sulit saat melatih ranker; tuning hiperparameter HGB.
