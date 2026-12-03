@@ -17,6 +17,9 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-03 | M2 fine-tuned (sama) | threshold -1.2187 dituning di validation; score 77.04 (CV 5-fold: EM 73.24, F1 79.59) | 73.79 | 80.30 |
 | 2026-12-03 | M2 fine-tuned (indobenchmark/indobert-base-p1) | lr 3e-5, 3 epoch, threshold 0 | 63.26 | 70.25 |
 | 2026-12-03 | M2 fine-tuned IndoBERT (sama) | threshold 0.6885 dituning di validation (CV 5-fold: EM 63.40, F1 70.12) | 63.60 | 70.32 |
+| 2026-12-03 | M2 zero-shot (deepset/xlm-roberta-large-squad2) | tanpa training, threshold 0 | 61.61 | 70.52 |
+| 2026-12-03 | M2 fine-tuned (deepset/xlm-roberta-large-squad2) | lr 1,5e-5, 3 epoch, threshold 0; score 81.25 | 77.73 | 84.76 |
+| 2026-12-03 | M2 fine-tuned XLM-R large (sama) | threshold 0.4453 dituning di validation; score 81.32 (CV 5-fold: EM 77.68, F1 84.76) | 77.83 | 84.80 |
 
 ---
 
@@ -676,3 +679,66 @@ Threshold per fold CV: 0,8364; 0,6885; 0,6041; 0,8364; 0,6885.
   sebanding langsung dengan CV sesudah. Kenaikan EM 0,05 = 1 soal; penyebabnya belum dicek
   (dugaan: ada jawaban gold yang memuat penanda sitasi). Angka 02e/02f/02h tercatat dengan teks
   jawaban lama dan normalisasi lama.
+
+## 2026-12-03 — M2: XLM-R large (deepset SQuAD 2.0) zero-shot dan fine-tuning
+
+- Notebook: `notebooks/03_m2_train_colab.ipynb`, `PRESET = "xlmr_large_squad2"` (Colab, GPU T4).
+  Lingkungan sama dengan run base (torch 2.14.1+cu130, transformers 5.25.1).
+- Checkpoint: `deepset/xlm-roberta-large-squad2` (CC-BY-4.0, sekitar 2,24 GB). Load report: hanya
+  `pooler` UNEXPECTED (tidak dipakai QA); kepala QA ikut dimuat.
+- Hyperparameter: lr 1,5e-5, 3 epoch, batch 4 x grad_acc 8 (efektif 32, sama dengan run base),
+  gradient checkpointing aktif, batch evaluasi 32; lainnya sama dengan run base (warmup 0,1,
+  weight decay 0,01, scheduler linear, fp16, seed 42, max_length 384, doc_stride 128).
+- Data: train 8.042 soal -> 8.223 window; validation 2.003 soal -> 2.036 window (tokenizer sama
+  dengan XLM-R base).
+- Waktu: training 2.378,7 detik (`train_runtime`, 771 step); 39,7 menit termasuk evaluasi tiap epoch
+  (52-59 detik per evaluasi). Training loss rata-rata 0,544. Evaluasi zero-shot: 133 detik.
+  Tidak ada OOM di T4 dengan batch 4.
+- Peringatan transformers: `gradient_checkpointing` deprecated (diganti `activation_checkpointing`
+  di v6); di 5.25.1 masih berfungsi.
+- Checkpoint terbaik di Google Drive `models/m2_xlmr_large_squad2_lr1.5e-5_ep3/best`.
+- Skor dari `src/evaluate.py`; `score.py` resmi belum dirilis.
+
+Validation per epoch (threshold 0, callback): epoch 1 EM 76,04 / F1 83,00; epoch 2 EM 76,98 /
+F1 84,29; epoch 3 EM 77,68 / F1 84,71 (ketiganya disimpan berurutan, epoch 3 terbaik).
+
+| Konfigurasi | Threshold | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| Zero-shot | 0 | 56,76 | 61,61 | 70,52 | 48,67 | 62,60 | 84,60 |
+| Zero-shot | -2,9 (dituning) | 61,41 | 61,61 | 71,16 | 51,01 | 65,93 | 80,44 |
+| Fine-tuned | 0 | 61,21 | 77,73 | 84,76 | 68,17 | 79,16 | 94,73 |
+| Fine-tuned | 0,4453 (dituning) | 60,81 | 77,83 | 84,80 | 68,02 | 78,91 | 95,28 |
+| Fine-tuned, CV 5-fold per passage | per fold | 61,36 | 77,68 | 84,76 | 68,17 | 79,23 | 94,59 |
+
+Threshold per fold CV: 0,4453; -0,3606; -0,3606; -0,7194; 0,4453.
+Pengecekan CSV lewat `evaluate`: threshold 0 -> EM 77,73, F1 84,76, score 81,25;
+dituning -> EM 77,83, F1 84,80, score 81,32.
+
+### Perbandingan (fine-tuned, threshold 0)
+
+| Checkpoint | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable | Training (detik) |
+|---|---|---|---|---|---|---|---|
+| deepset/xlm-roberta-large-squad2 | 77,73 | 84,76 | 81,25 | 68,17 | 79,16 | 94,73 | 2.379 |
+| deepset/xlm-roberta-base-squad2 | 73,29 | 79,58 | 76,43 | 63,03 | 72,85 | 91,54 | 558 |
+| indobenchmark/indobert-base-p1 | 63,26 | 70,25 | 66,76 | 49,77 | 60,69 | 87,24 | 520 |
+
+### Pengamatan
+
+- Large unggul dari base: +4,44 EM, +5,18 F1, +4,82 score. Kenaikan ada di dua jenis soal:
+  answerable (EM +5,14, F1 +6,31) dan unanswerable (+3,19). Biaya: training sekitar 4,3 kali lebih lama.
+- Zero-shot large (EM 61,61) sudah 7,19 EM di atas zero-shot base (54,42), tetapi masih jauh di bawah
+  base yang sudah di-fine-tune (73,29): data latih Indonesia tetap lebih penting daripada ukuran model.
+- Large sudah kuat sejak epoch 1 (EM 76,04, di atas base epoch 3), dan kenaikannya mengecil
+  (+0,94 lalu +0,70). Hipotesis (belum diuji): epoch tambahan memberi kenaikan kecil saja.
+- Tuning threshold kembali tidak terbukti membantu: +0,10 EM di validation, estimasi CV (77,68) di
+  bawah threshold 0 (77,73), dan threshold per fold berganti tanda (-0,72 sampai 0,45).
+  Threshold 0 tetap pilihan untuk submission.
+- Skor epoch 3 di callback (EM 77,68) berbeda sekitar 1 soal dari evaluasi ulang checkpoint (77,73).
+  Angka yang dilaporkan = evaluasi ulang checkpoint.
+- Epoch terbaik dipilih di validation, jadi skor validation sedikit optimis.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Submission Codabench validation untuk large threshold 0 (`notebooks/04_m2_predict_colab.ipynb`,
+  `RUN_NAME = "m2_xlmr_large_squad2_lr1.5e-5_ep3"`) untuk konfirmasi skor resmi.
+- Prediksi test dengan model ini setelah `test.jsonl` dirilis.
