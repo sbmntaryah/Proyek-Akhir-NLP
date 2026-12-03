@@ -468,3 +468,31 @@ Di antara soal answerable (EM top-1 18,95%): AUC `top1` untuk jawaban benar vs s
   teratas), kata soal yang tidak muncul sama sekali di passage (kata benda/nama), bukan hanya overlap total.
 - Peningkatan ranker (negatif sulit, tuning HGB) menaikkan EM answerable sehingga menjawab lebih menguntungkan.
 - Pembanding M2 (IndoBERT) untuk melihat batas pendekatan fitur leksikal.
+
+## 2026-12-03 — M2 persiapan: pemilihan checkpoint dan cek preprocessing
+
+- Checkpoint (dicek di Hugging Face): `deepset/xlm-roberta-base-squad2` (CC-BY-4.0, sudah dilatih
+  SQuAD 2.0 bahasa Inggris; eksperimen utama: zero-shot lalu fine-tune) dan
+  `indobenchmark/indobert-base-p1` (MIT, pra-latih Indo4B, kepala QA dari nol; pembanding).
+  Checkpoint QA komunitas berbahasa Indonesia tidak dipakai (kualitas/lisensi belum dicek dan
+  risiko pernah melihat data yang sama).
+- Kode: `src/m2_qa.py` (max_length 384, doc_stride 128, label [CLS] untuk unanswerable/jawaban
+  terpotong, n-best 20, panjang jawaban maks. 50 token, keputusan null dengan threshold).
+- Tokenizer IndoBERT: fast tokenizer dengan normalizer `lowercase: true`; vocab 30.522 token tanpa
+  huruf kapital (model uncased, konsisten). Jawaban tetap diambil dari offset di context asli.
+- Perintah: `python -m src.m2_qa check --model <checkpoint> --split validation`.
+
+| Tokenizer | Window | Window berlabel span | Window soal answerable berlabel [CLS] | Label != gold (persis) | Label != gold (normalisasi evaluator) | Jawaban bukan substring (logit acak) |
+|---|---|---|---|---|---|---|
+| XLM-R (deepset) | 2036 | 1286 | 18 | 67 | 11 | 0 |
+| IndoBERT p1 | 2026 | 1284 | 11 | 12 | 12 | 0 |
+
+### Pengamatan
+
+- Postprocessing selalu menghasilkan substring persis dari context (0 pelanggaran di 2003 soal).
+- Selisih label vs gold muncul saat batas jawaban gold jatuh di tengah token (mis. gold "1852",
+  token XLM-R "1852."; gold "3 Februari 1945" di dalam "13 Februari 1945"). Sebagian besar selisih
+  XLM-R berupa tanda baca yang hilang saat normalisasi evaluator (67 -> 11).
+- Window soal answerable berlabel [CLS] = window yang tidak memuat jawaban utuh (passage panjang).
+- Lingkungan lokal (Mac Intel x86_64) hanya bisa menjalankan tokenizer: torch terakhir untuk
+  platform ini 2.2.2, sedangkan transformers 5.25.1 butuh torch >= 2.6. Training dan inference di Colab.
