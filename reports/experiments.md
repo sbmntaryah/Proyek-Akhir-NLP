@@ -14,6 +14,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-03 | M2 zero-shot (deepset/xlm-roberta-base-squad2) | tanpa training, threshold 0 | 54.42 | 63.39 |
 | 2026-12-03 | M2 fine-tuned (deepset/xlm-roberta-base-squad2) | lr 3e-5, 3 epoch, threshold 0; score 76.43 | 73.29 | 79.58 |
 | 2026-12-03 | M2 fine-tuned (sama) | threshold -1.2187 dituning di validation; score 77.04 (CV 5-fold: EM 73.24, F1 79.59) | 73.79 | 80.30 |
+| 2026-12-03 | M2 fine-tuned (indobenchmark/indobert-base-p1) | lr 3e-5, 3 epoch, threshold 0 | 63.26 | 70.25 |
+| 2026-12-03 | M2 fine-tuned IndoBERT (sama) | threshold 0.6885 dituning di validation (CV 5-fold: EM 63.40, F1 70.12) | 63.60 | 70.32 |
 
 ---
 
@@ -576,3 +578,56 @@ dituning -> EM 73,79, F1 80,30, score 77,04.
 - Pembanding `indobenchmark/indobert-base-p1` dengan konfigurasi yang sama (`ZERO_SHOT = False`).
 - XLM-R dengan epoch lebih banyak (mis. 4-5) karena EM belum jenuh di epoch 3.
 - Jalankan `score.py` resmi pada kedua CSV setelah dirilis.
+
+## 2026-12-03 — M2 pembanding: IndoBERT base p1 fine-tuning
+
+- Notebook dan konfigurasi sama dengan run XLM-R (lr 3e-5, 3 epoch, batch efektif 32, warmup 0,1,
+  weight decay 0,01, fp16, seed 42, max_length 384, doc_stride 128); `ZERO_SHOT = False` karena
+  kepala QA belum dilatih. Lingkungan: torch 2.14.1+cu130, transformers 5.25.1, GPU T4.
+- Checkpoint: `indobenchmark/indobert-base-p1` (MIT). Load report: `qa_outputs` MISSING (dilatih dari
+  nol), `pooler` UNEXPECTED (tidak dipakai QA).
+- Masalah yang ditemukan: `config.json` checkpoint menyimpan `num_labels = 5`, sehingga `qa_outputs`
+  punya 5 keluaran dan forward gagal (`too many values to unpack`). Perbaikan: `num_labels=2` saat
+  memuat model (notebook dan `src/m2_qa.py`).
+- Data: train 8.042 soal -> 8.177 window; validation 2.003 soal -> 2.026 window.
+- Waktu: training 520 detik (`train_runtime`); 8,7 menit termasuk evaluasi per epoch.
+  Training loss rata-rata 1,279 (XLM-R: 0,723).
+- Checkpoint terbaik di Google Drive `models/m2_indobert_lr3e-5_ep3/best`.
+
+Validation per epoch (threshold 0): epoch 1 EM 56,57 / F1 61,95; epoch 2 EM 62,06 / F1 68,35;
+epoch 3 EM 63,26 / F1 70,25 (ketiganya disimpan berurutan, epoch 3 terbaik).
+
+| Konfigurasi | Threshold | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| Fine-tuned | 0 | 58,36 | 63,26 | 70,25 | 49,77 | 60,69 | 87,24 |
+| Fine-tuned | 0,6885 (dituning) | 56,91 | 63,60 | 70,32 | 49,53 | 60,03 | 88,63 |
+| Fine-tuned, CV 5-fold per passage | per fold | 56,81 | 63,40 | 70,12 | 49,30 | 59,80 | 88,49 |
+
+Threshold per fold CV: 0,8364; 0,6885; 0,6041; 0,8364; 0,6885.
+
+### Perbandingan dengan XLM-R (threshold 0)
+
+| Checkpoint | EM | F1 | EM answerable | F1 answerable | EM unanswerable | Training (detik) |
+|---|---|---|---|---|---|---|
+| deepset/xlm-roberta-base-squad2 | 73,29 | 79,58 | 63,03 | 72,85 | 91,54 | 558 |
+| indobenchmark/indobert-base-p1 | 63,26 | 70,25 | 49,77 | 60,69 | 87,24 | 520 |
+
+### Pengamatan
+
+- XLM-R deepset unggul 10,03 EM dan 9,33 F1. Selisih terbesar di soal answerable (EM 63,03 vs 49,77);
+  di soal unanswerable selisihnya lebih kecil (91,54 vs 87,24).
+- Perbandingan ini tidak memisahkan faktor "vocab Indonesia" dari "pengalaman QA": XLM-R deepset sudah
+  dilatih SQuAD 2.0, IndoBERT mulai dari kepala QA acak dengan 8.042 soal. Hipotesis (belum diuji):
+  keunggulan XLM-R lebih banyak berasal dari pelatihan SQuAD sebelumnya daripada arsitektur/vocab.
+  Pembanding yang adil untuk faktor ini: `xlm-roberta-base` tanpa SQuAD.
+- IndoBERT juga belum jenuh di epoch 3 (56,57 -> 62,06 -> 63,26), tetapi kenaikannya mengecil.
+- Tuning threshold menambah 0,34 EM di validation; estimasi CV (63,40) hampir sama dengan threshold 0.
+- Skor epoch 3 di callback sama dengan evaluasi ulang checkpoint (EM 63,26), berbeda dengan run XLM-R
+  yang selisih sekitar 2 soal.
+- CSV prediksi IndoBERT belum dicek dengan `python -m src.evaluate` di catatan ini (keluaran sel tidak dicatat).
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Model utama tetap `deepset/xlm-roberta-base-squad2`; coba epoch lebih banyak (4-5) atau lr 2e-5.
+- `xlm-roberta-base` tanpa SQuAD sebagai kontrol (memisahkan efek pelatihan SQuAD).
+- Fungsi prediksi test set (CSV `id,answer` dalam ZIP `submission.csv`) dengan threshold 0.
