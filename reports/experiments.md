@@ -11,6 +11,9 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-02 | M1 (TF-IDF + HGB + threshold) | top-3 kalimat, tau = 0,87 dituning di validation (CV 5-fold: EM 35.40, F1 36.61) | 36.2 | 37.85 |
 | 2026-12-03 | M1 (sama, prediksi yang sama) | dinilai ulang dengan normalisasi kompetisi (tanda baca -> spasi); score = (EM+F1)/2 = 37.17 | 36.2 | 38.14 |
 | 2026-12-03 | baseline_empty | dinilai ulang dengan normalisasi kompetisi; score 36.0 | 36.0 | 36.0 |
+| 2026-12-03 | M2 zero-shot (deepset/xlm-roberta-base-squad2) | tanpa training, threshold 0 | 54.42 | 63.39 |
+| 2026-12-03 | M2 fine-tuned (deepset/xlm-roberta-base-squad2) | lr 3e-5, 3 epoch, threshold 0; score 76.43 | 73.29 | 79.58 |
+| 2026-12-03 | M2 fine-tuned (sama) | threshold -1.2187 dituning di validation; score 77.04 (CV 5-fold: EM 73.24, F1 79.59) | 73.79 | 80.30 |
 
 ---
 
@@ -513,3 +516,63 @@ Di antara soal answerable (EM top-1 18,95%): AUC `top1` untuk jawaban benar vs s
 
 - EM M1 tidak berubah; F1 naik 0,29 karena token yang dipisah tanda baca (mis. "Trans-Jawa")
   kini dihitung sebagai dua token. Angka M1 sebelumnya di catatan ini memakai normalisasi lama.
+
+## 2026-12-03 — M2: XLM-R (deepset SQuAD 2.0) zero-shot dan fine-tuning
+
+- Notebook: `notebooks/03_m2_train_colab.ipynb` (Colab, GPU T4). Kode: `src/m2_qa.py`.
+- Lingkungan: Python 3.13, torch 2.14.1+cu130, transformers 5.25.1, protobuf 7.36.2.
+- Checkpoint: `deepset/xlm-roberta-base-squad2` (CC-BY-4.0).
+- Hyperparameter: lr 3e-5, 3 epoch, batch 16 x grad_acc 2 (efektif 32), warmup 0,1 (rasio),
+  weight decay 0,01, scheduler linear, fp16, seed 42; max_length 384, doc_stride 128,
+  n-best 20, panjang jawaban maks. 50 token.
+- Data: train 8.042 soal -> 8.223 window; validation 2.003 soal -> 2.036 window.
+- Waktu: training 558 detik (`train_runtime`); 9,3 menit termasuk evaluasi validation tiap epoch.
+  Training loss rata-rata 0,723. Evaluasi zero-shot 2.003 soal: 41 detik.
+- Checkpoint terbaik (epoch dengan EM validation tertinggi, threshold 0) disimpan di Google Drive
+  `models/m2_xlmr_squad2_lr3e-5_ep3/best`, tidak di repo. Prediksi validation:
+  `outputs/m2_xlmr_squad2_lr3e-5_ep3/m2_validation_thr0.csv` dan `..._tuned.csv` di Drive.
+- Skor dari `src/evaluate.py` (normalisasi kompetisi). `score.py` resmi belum dirilis, jadi belum dijalankan.
+
+Validation per epoch (threshold 0, dihitung di callback):
+
+| Epoch | EM | F1 | Disimpan |
+|---|---|---|---|
+| 1 | 68,30 | 76,04 | ya |
+| 2 | 71,64 | 78,78 | ya |
+| 3 | 73,19 | 79,52 | ya |
+
+Hasil akhir (validation, n = 2003; answerable 1282, unanswerable 721):
+
+| Konfigurasi | Threshold | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| Zero-shot | 0 | 62,56 | 54,42 | 63,39 | 43,06 | 57,07 | 74,62 |
+| Zero-shot | 2,58 (dituning) | 52,12 | 56,17 | 64,16 | 39,39 | 51,89 | 85,99 |
+| Fine-tuned | 0 | 60,21 | 73,29 | 79,58 | 63,03 | 72,85 | 91,54 |
+| Fine-tuned | -1,2187 (dituning) | 62,26 | 73,79 | 80,30 | 64,59 | 74,75 | 90,15 |
+| Fine-tuned, CV 5-fold per passage | per fold | 61,11 | 73,24 | 79,59 | 63,65 | 73,57 | 90,29 |
+
+Threshold per fold CV: -1,5202; -1,5202; -1,0875; 0,9473; -1,2187.
+Pengecekan CSV lewat `python -m src.evaluate`: threshold 0 -> EM 73,29, F1 79,58, score 76,43;
+dituning -> EM 73,79, F1 80,30, score 77,04.
+
+### Pengamatan
+
+- Fine-tuning menaikkan EM dari 54,42 (zero-shot) ke 73,29 (threshold 0), dan jauh di atas M1
+  (EM 36,2 / F1 38,14) serta baseline kosong (36,0).
+- Zero-shot sudah di atas M1, tetapi soal unanswerable baru 74,62% benar; setelah fine-tuning 91,54%.
+  Kemampuan no-answer dari SQuAD 2.0 bahasa Inggris tertransfer sebagian, dan data latih Indonesia
+  memperbaikinya.
+- Tuning threshold di validation menambah EM 0,50; estimasi CV (73,24) hampir sama dengan threshold 0
+  (73,29), jadi keuntungan tuning belum terbukti; threshold antar fold juga tidak stabil (-1,52 sampai 0,95).
+- EM masih naik di epoch 3 (68,30 -> 71,64 -> 73,19). Hipotesis (belum diuji): epoch tambahan
+  masih bisa menambah skor.
+- Skor epoch 3 di callback (EM 73,19, F1 79,52) sedikit berbeda dari evaluasi ulang checkpoint yang
+  dimuat dari Drive (EM 73,29, F1 79,58), sekitar 2 soal. Penyebabnya belum dicek (dugaan:
+  non-determinisme komputasi GPU). Angka yang dilaporkan = evaluasi ulang checkpoint.
+- Epoch terbaik dan threshold sama-sama dipilih di validation, jadi skor validation sedikit optimis.
+
+### Ide eksperimen berikutnya (belum dijalankan)
+
+- Pembanding `indobenchmark/indobert-base-p1` dengan konfigurasi yang sama (`ZERO_SHOT = False`).
+- XLM-R dengan epoch lebih banyak (mis. 4-5) karena EM belum jenuh di epoch 3.
+- Jalankan `score.py` resmi pada kedua CSV setelah dirilis.
