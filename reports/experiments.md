@@ -9,6 +9,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | --- | --- | --- | --- | --- |
 | 2026-11-26 | baseline_empty | semua prediksi kosong | 36.0 | 36.0 |
 | 2026-12-02 | M1 (TF-IDF + HGB + threshold) | top-3 kalimat, tau = 0,87 dituning di validation (CV 5-fold: EM 35.40, F1 36.61) | 36.2 | 37.85 |
+| 2026-12-03 | M1 (sama, prediksi yang sama) | dinilai ulang dengan normalisasi kompetisi (tanda baca -> spasi); score = (EM+F1)/2 = 37.17 | 36.2 | 38.14 |
+| 2026-12-03 | baseline_empty | dinilai ulang dengan normalisasi kompetisi; score 36.0 | 36.0 | 36.0 |
 
 ---
 
@@ -496,3 +498,18 @@ Di antara soal answerable (EM top-1 18,95%): AUC `top1` untuk jawaban benar vs s
 - Window soal answerable berlabel [CLS] = window yang tidak memuat jawaban utuh (passage panjang).
 - Lingkungan lokal (Mac Intel x86_64) hanya bisa menjalankan tokenizer: torch terakhir untuk
   platform ini 2.2.2, sedangkan transformers 5.25.1 butuh torch >= 2.6. Training dan inference di Colab.
+
+## 2026-12-03 — Normalisasi evaluasi disamakan dengan deskripsi kompetisi
+
+- Perubahan `src/evaluate.py`: casefold; setiap tanda baca diganti spasi (sebelumnya dihapus);
+  spasi dirapikan; keluaran ditambah `score = (EM + F1) / 2`. Himpunan tanda baca =
+  `string.punctuation` + karakter Unicode kategori P* (asumsi; `score.py` resmi belum dirilis).
+- Penilaian ulang file prediksi yang sama (`python -m src.evaluate data/raw/validation.jsonl <csv>`):
+
+| Prediksi | EM | F1 | score | F1 dengan normalisasi lama |
+|---|---|---|---|---|
+| baseline kosong | 36,0 | 36,0 | 36,0 | 36,0 |
+| M1 (`m1_validation.csv`) | 36,2 | 38,14 | 37,17 | 37,85 |
+
+- EM M1 tidak berubah; F1 naik 0,29 karena token yang dipisah tanda baca (mis. "Trans-Jawa")
+  kini dihitung sebagai dua token. Angka M1 sebelumnya di catatan ini memakai normalisasi lama.
