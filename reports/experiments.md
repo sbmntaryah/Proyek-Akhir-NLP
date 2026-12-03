@@ -631,3 +631,26 @@ Threshold per fold CV: 0,8364; 0,6885; 0,6041; 0,8364; 0,6885.
 - Model utama tetap `deepset/xlm-roberta-base-squad2`; coba epoch lebih banyak (4-5) atau lr 2e-5.
 - `xlm-roberta-base` tanpa SQuAD sebagai kontrol (memisahkan efek pelatihan SQuAD).
 - Fungsi prediksi test set (CSV `id,answer` dalam ZIP `submission.csv`) dengan threshold 0.
+
+## 2026-12-03 — Alat submission Codabench dan cek format
+
+- Kode: `src/make_submission.py` (validasi header `id,answer`, kelengkapan id, id ganda/asing,
+  substring context; menulis ZIP berisi `submission.csv` di root). Notebook prediksi test:
+  `notebooks/04_m2_predict_colab.ipynb` (belum dijalankan).
+- M2 XLM-R threshold 0 (`outputs/predictions/m2_validation_thr0.csv`, diunduh dari Drive):
+  `python -m src.evaluate` -> EM 73,29, F1 79,58, score 76,43 (sama dengan Colab);
+  `make_submission` -> OK, 2003 baris, jawaban kosong 797 (39,79%), terisi 1206 (60,21%);
+  `unzip -l` -> hanya `submission.csv`.
+- M1 (`outputs/predictions/m1_validation.csv`): `make_submission` -> GAGAL, 6 jawaban bukan substring
+  persis context. Penyebab: `clean_text` di `src/m1_spans.py` membuang penanda sitasi `[n]` dari teks
+  kandidat (mis. context `Kimigayo[1](Jepang`, prediksi `Kimigayo (Jepang`). Skor M1 yang tercatat
+  sebelumnya berasal dari file yang tidak valid sebagai submission; belum diperbaiki.
+
+## 2026-12-03 — Codabench Validation Phase: submission pertama (M2 XLM-R, threshold 0)
+
+- File: `submissions/m2_xlmr_thr0_val.zip` (dari `outputs/predictions/m2_validation_thr0.csv`).
+- Hasil Codabench: Exact Match 0,7329; Token F1 0,7958; Score 0,7643 (submission ID 1080748).
+- Sama dengan `src/evaluate.py` (EM 73,29, F1 79,58, score 76,43): normalisasi lokal cocok dengan
+  evaluator resmi untuk file ini.
+- Posisi saat dicek (2026-12-03 14:12 WIB): peringkat 9 dari 9 baris leaderboard validation;
+  skor tertinggi 0,9367.
