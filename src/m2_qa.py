@@ -265,6 +265,31 @@ def cv_threshold(table, n_splits=5):
     return out, thrs
 
 
+def cv_select(tables, threshold=0.0, n_splits=5):
+    """Perkiraan tanpa bias untuk memilih satu konfigurasi dari beberapa (mis. bobot ensemble).
+
+    `tables`: dict nama -> outcome_table (baris dan urutan soal sama). Per fold (GroupKFold per
+    passage), konfigurasi dengan EM lalu F1 tertinggi di fold latih dipakai untuk fold uji.
+    Return (skor gabungan, list nama terpilih per fold)."""
+    from sklearn.model_selection import GroupKFold
+
+    import pandas as pd
+
+    names = list(tables)
+    first = tables[names[0]]
+    groups = pd.factorize(first["context"])[0]
+    pick = np.empty(len(first), dtype=object)
+    chosen = []
+    for tr, te in GroupKFold(n_splits=n_splits).split(first, groups=groups):
+        best = max(names, key=lambda n: (round(scores_at(tables[n], threshold, tr)["EM_semua"], 6),
+                                         round(scores_at(tables[n], threshold, tr)["F1_semua"], 6)))
+        chosen.append(best)
+        pick[te] = best
+    rows = [tables[n].iloc[i] for i, n in enumerate(pick)]
+    out = scores_at(pd.DataFrame(rows).reset_index(drop=True), threshold)
+    return out, chosen
+
+
 # ---------------------------------------------------------------- predict / CLI
 
 def load_model(name_or_path, device=None):
