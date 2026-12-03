@@ -11,6 +11,7 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-02 | M1 (TF-IDF + HGB + threshold) | top-3 kalimat, tau = 0,87 dituning di validation (CV 5-fold: EM 35.40, F1 36.61) | 36.2 | 37.85 |
 | 2026-12-03 | M1 (sama, prediksi yang sama) | dinilai ulang dengan normalisasi kompetisi (tanda baca -> spasi); score = (EM+F1)/2 = 37.17 | 36.2 | 38.14 |
 | 2026-12-03 | baseline_empty | dinilai ulang dengan normalisasi kompetisi; score 36.0 | 36.0 | 36.0 |
+| 2026-12-03 | M1 (jawaban = potongan asli context) | tau = 0,87; valid sebagai submission; score 37.19 (CV 5-fold: EM 35.50, F1 37.08) | 36.25 | 38.13 |
 | 2026-12-03 | M2 zero-shot (deepset/xlm-roberta-base-squad2) | tanpa training, threshold 0 | 54.42 | 63.39 |
 | 2026-12-03 | M2 fine-tuned (deepset/xlm-roberta-base-squad2) | lr 3e-5, 3 epoch, threshold 0; score 76.43 | 73.29 | 79.58 |
 | 2026-12-03 | M2 fine-tuned (sama) | threshold -1.2187 dituning di validation; score 77.04 (CV 5-fold: EM 73.24, F1 79.59) | 73.79 | 80.30 |
@@ -654,3 +655,24 @@ Threshold per fold CV: 0,8364; 0,6885; 0,6041; 0,8364; 0,6885.
   evaluator resmi untuk file ini.
 - Posisi saat dicek (2026-12-03 14:12 WIB): peringkat 9 dari 9 baris leaderboard validation;
   skor tertinggi 0,9367.
+
+## 2026-12-03 — M1: jawaban sebagai substring persis context (perbaikan)
+
+- Perubahan: `src/m1_eval.py` mengeluarkan jawaban sebagai `context[start:end]` (fungsi `span_text`),
+  juga untuk EM/F1, hit@k, dan kategori kesalahan. Label latih dan fitur tetap memakai teks bersih,
+  jadi model tidak berubah. `notebooks/02g_m1_no_answer.ipynb` dijalankan ulang.
+- Hasil (normalisasi kompetisi):
+
+| | tau | EM | F1 | score | CV EM | CV F1 |
+|---|---|---|---|---|---|---|
+| Sebelum (teks bersih, 6 jawaban bukan substring) | 0,87 | 36,20 | 38,14 | 37,17 | - | - |
+| Sesudah (potongan asli context) | 0,87 | 36,25 | 38,13 | 37,19 | 35,50 | 37,08 |
+
+- Sesudah: selalu menjawab -> EM 12,18 / F1 22,88; soal dijawab 15,83%; answerable dijawab 18,02%;
+  unanswerable dikosongkan benar 88,07%; EM answerable saja 7,10%. tau per fold CV: 0,95; 0,87; 0,95;
+  0,865; 0,87.
+- `make_submission`: OK, 2003 baris, kosong 1686 (84,17%), terisi 317 (15,83%).
+- Catatan: angka CV 02g sebelumnya (35,40 / 36,61) dihitung dengan normalisasi lama, jadi tidak
+  sebanding langsung dengan CV sesudah. Kenaikan EM 0,05 = 1 soal; penyebabnya belum dicek
+  (dugaan: ada jawaban gold yang memuat penanda sitasi). Angka 02e/02f/02h tercatat dengan teks
+  jawaban lama dan normalisasi lama.
