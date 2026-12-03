@@ -742,3 +742,17 @@ dituning -> EM 77,83, F1 84,80, score 81,32.
 - Submission Codabench validation untuk large threshold 0 (`notebooks/04_m2_predict_colab.ipynb`,
   `RUN_NAME = "m2_xlmr_large_squad2_lr1.5e-5_ep3"`) untuk konfirmasi skor resmi.
 - Prediksi test dengan model ini setelah `test.jsonl` dirilis.
+
+## 2026-12-03 — Codabench Validation Phase: submission kedua (M2 XLM-R large, threshold 0)
+
+- Prediksi: `notebooks/04_m2_predict_colab.ipynb`, `RUN_NAME = "m2_xlmr_large_squad2_lr1.5e-5_ep3"`.
+  Skor ulang di notebook sama dengan notebook 03 (thr0: EM 77,73, F1 84,76, score 81,25; tuned:
+  EM 77,83, F1 84,80, score 81,32).
+- `make_submission`: kedua ZIP OK, 2003 baris, isi hanya `submission.csv`. thr0: kosong 777 (38,79%),
+  terisi 1226 (61,21%); tuned: kosong 785 (39,19%), terisi 1218 (60,81%).
+- File yang di-submit: `m2_xlmr_large_squad2_lr1.5e-5_ep3_thr0_validation.zip`.
+- Hasil Codabench: Exact Match 0,7773; Token F1 0,8476; Score 0,8125 (submission ID 1081132,
+  2026-12-03 19:02). Sama dengan `src/evaluate.py`.
+- Posisi saat dicek: peringkat 6 dari 6 baris yang tampil di leaderboard validation (submission
+  pertama 0,7643 tidak lagi tampil). Skor tertinggi 0,9367; peringkat 5 = 0,8141 (selisih 0,0016).
+- Model ini menjadi kandidat utama untuk prediksi test (threshold 0).
