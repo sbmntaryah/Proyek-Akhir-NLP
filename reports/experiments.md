@@ -756,3 +756,45 @@ dituning -> EM 77,83, F1 84,80, score 81,32.
 - Posisi saat dicek: peringkat 6 dari 6 baris yang tampil di leaderboard validation (submission
   pertama 0,7643 tidak lagi tampil). Skor tertinggi 0,9367; peringkat 5 = 0,8141 (selisih 0,0016).
 - Model ini menjadi kandidat utama untuk prediksi test (threshold 0).
+
+## 2026-12-03 — M2: analisis kesalahan XLM-R large vs base (validation, threshold 0)
+
+- Kode: `src/m2_errors.py` (kategori kesalahan, skor per kata tanya dan panjang jawaban, kesepakatan
+  dua model). CSV: `outputs/predictions/m2_large_validation_thr0.csv` (large, EM 77,73) dan
+  `outputs/predictions/m2_validation_thr0.csv` (base, EM 73,29). Jalankan pertama tertukar file
+  (CSV large ternyata salinan CSV base, terdeteksi dari kesepakatan 0 soal berbeda); angka base di
+  bawah berasal dari jalankan itu.
+
+| Kategori | Large (soal) | Large (%) | Base (soal) |
+|---|---|---|---|
+| benar | 1557 | 77,73 | 1468 |
+| unanswerable dijawab | 38 | 1,90 | 61 |
+| answerable dikosongkan | 94 | 4,69 | 137 |
+| jawaban terlalu panjang (memuat seluruh gold) | 91 | 4,54 | 89 |
+| jawaban terlalu pendek (bagian dari gold) | 102 | 5,09 | 98 |
+| beririsan lain | 45 | 2,25 | 40 |
+| salah total (F1 = 0) | 76 | 3,79 | 110 |
+
+Large per kata tanya (EM / F1): apa 72,90 / 83,84 (679 soal); kapan 85,53 / 88,94 (387);
+siapa 80,55 / 85,49 (329); berapa 83,60 / 87,98 (317); di mana 62,99 / 72,03 (154); mana 76,79 / 84,77 (56).
+
+Large, answerable per panjang jawaban gold (token): 1 -> EM 76,85 / F1 80,61; 2-3 -> 73,59 / 80,82;
+4-6 -> 63,91 / 78,47; 7-10 -> 53,12 / 76,85; >10 -> 49,46 / 73,84. Porsi dikosongkan 5,21-8,88%.
+
+Kesepakatan EM large vs base: keduanya benar 1385; hanya large benar 172; hanya base benar 83;
+keduanya salah 363. Batas atas oracle (selalu pilih yang benar, bukan skor nyata): EM 81,88.
+
+### Pengamatan
+
+- Kesalahan batas jawaban (terlalu panjang + terlalu pendek + beririsan) = 238 soal (11,88%), lebih
+  banyak dari kesalahan keputusan no-answer (38 + 94 = 132 soal, 6,59%) dan salah total (76).
+- Large memperbaiki keputusan no-answer (61 -> 38, 137 -> 94) dan salah total (110 -> 76), tetapi
+  hampir tidak mengubah kesalahan batas (227 -> 238 soal).
+- Sebagian kesalahan batas tampak berasal dari anotasi yang tidak konsisten (contoh: gold
+  "melindungi perdagangan ..." vs prediksi "untuk melindungi perdagangan ...", gold "1,104km" vs
+  "1,104km2", gold "gal 14 dan 26 Januari"); bagian ini sulit diperbaiki model. Belum dihitung berapa.
+- EM turun tajam untuk jawaban panjang (1 token 76,85 -> >10 token 49,46) sementara F1 tetap 73-81:
+  jawaban panjang biasanya hampir benar, tetapi batasnya meleset.
+- "di mana" adalah kata tanya terlemah (EM 62,99).
+- 83 soal hanya benar di base: kesalahan kedua model tidak identik, jadi ensemble layak dicoba.
+  Hipotesis (belum diuji): ensemble logit base + large menaikkan EM sedikit di atas 77,73.
