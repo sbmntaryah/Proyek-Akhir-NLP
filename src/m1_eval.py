@@ -15,9 +15,18 @@ from src.m1_retrieval import sentence_of, sentence_spans
 RELASI = ["di_dalam_gold", "memuat_gold", "tumpang_tindih"]
 
 
+def span_text(x, cand):
+    """Teks jawaban yang dikeluarkan: potongan asli context[start:end].
+
+    `cand["text"]` (dipakai untuk label dan fitur) sudah dibersihkan dari sitasi [n] sehingga
+    bisa bukan substring context; jawaban submission wajib substring persis.
+    """
+    return x["context"][cand["start"]:cand["end"]]
+
+
 def top1_category(x, cand):
     """Kategori prediksi top-1 `cand` (dict dari candidate_spans) untuk soal answerable `x`."""
-    if max(exact_match(cand["text"], g) for g in gold_answers(x)):
+    if max(exact_match(span_text(x, cand), g) for g in gold_answers(x)):
         return "exact"
     gold_spans = [(a["answer_start"], a["answer_start"] + len(a["text"])) for a in x["answers"]]
     rel = set()
@@ -57,7 +66,7 @@ def evaluate_models(models, records, retriever, k=3, top_n=5, log_every=200):
                 score = float(s[order[0]])
             else:
                 top, score = [], 0.0
-            pred = top[0]["text"] if top else ""
+            pred = span_text(x, top[0]) if top else ""
             if x["is_impossible"]:
                 kat = "unanswerable"
             elif not top:
@@ -69,8 +78,8 @@ def evaluate_models(models, records, retriever, k=3, top_n=5, log_every=200):
                 "score": score,
                 "EM": max(exact_match(pred, g) for g in golds),
                 "F1": max(f1(pred, g) for g in golds),
-                "hit@3": any(exact_match(c["text"], g) for c in top[:3] for g in golds),
-                "hit@5": any(exact_match(c["text"], g) for c in top[:5] for g in golds),
+                "hit@3": any(exact_match(span_text(x, c), g) for c in top[:3] for g in golds),
+                "hit@5": any(exact_match(span_text(x, c), g) for c in top[:5] for g in golds),
                 "kategori": kat,
             })
         if log_every and n % log_every == 0:
