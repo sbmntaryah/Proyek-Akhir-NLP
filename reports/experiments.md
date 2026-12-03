@@ -798,3 +798,39 @@ keduanya salah 363. Batas atas oracle (selalu pilih yang benar, bukan skor nyata
 - "di mana" adalah kata tanya terlemah (EM 62,99).
 - 83 soal hanya benar di base: kesalahan kedua model tidak identik, jadi ensemble layak dicoba.
   Hipotesis (belum diuji): ensemble logit base + large menaikkan EM sedikit di atas 77,73.
+
+## 2026-12-04 — M2: ensemble logit XLM-R base + large (validation, threshold 0)
+
+- Notebook: `notebooks/05_m2_ensemble_colab.ipynb` (tanpa training; GPU Colab sedang habis kuota,
+  notebook dibuat bisa jalan di CPU). Logit start/end per token: `w * large + (1 - w) * base`, lalu
+  postprocessing biasa. Tokenizer kedua run identik (2.036 window validation, `input_ids` sama).
+- Logit base dibaca dari cache Drive (`ensemble/logits/`, dari jalankan sebelumnya); inferensi large
+  141 detik.
+- Baris w = 0 dan w = 1 sama dengan skor run base dan large: implementasi ensemble konsisten.
+
+| w (large) | Dijawab (%) | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| 0 (base) | 60,21 | 73,29 | 79,58 | 76,43 | 63,03 | 72,85 | 91,54 |
+| 0,5 | 60,46 | 78,08 | 84,54 | 81,31 | 68,02 | 78,11 | 95,98 |
+| 0,6 | 60,26 | 78,03 | 84,70 | 81,36 | 67,86 | 78,27 | 96,12 |
+| 0,7 | 60,66 | 78,08 | 84,85 | 81,47 | 68,25 | 78,82 | 95,56 |
+| 0,8 | 60,96 | 77,88 | 85,05 | 81,47 | 68,02 | 79,22 | 95,42 |
+| 0,9 | 60,81 | 77,98 | 84,99 | 81,49 | 68,17 | 79,13 | 95,42 |
+| 1 (large) | 61,21 | 77,73 | 84,76 | 81,25 | 68,17 | 79,16 | 94,73 |
+
+- CV 5-fold per passage (bobot dipilih di fold latih dari 0,5-0,9): EM 77,63, F1 84,56, score 81,10;
+  bobot terpilih per fold 0,7; 0,9; 0,5; 0,6; 0,7.
+- Bobot final otomatis (EM lalu F1 tertinggi) w = 0,7: `evaluate` -> EM 78,08, F1 84,85, score 81,47.
+  `make_submission` OK, kosong 788 (39,34%), terisi 1215 (60,66%). ZIP di Drive
+  `submissions/m2_ens_xlmr_base_large_w0.7_thr0_validation.zip` (belum di-submit).
+
+### Pengamatan
+
+- Semua bobot 0,5-0,9 sedikit di atas large saja di validation (score +0,06 sampai +0,24; EM paling
+  banyak +0,35 = 7 soal). Kenaikan terutama di soal unanswerable (94,73 -> 95,42-96,12); EM
+  answerable hampir tidak berubah (67,86-68,25 vs 68,17).
+- Estimasi CV (score 81,10) di bawah large saja (81,25), dan bobot terpilih berganti-ganti antar fold:
+  keuntungan ensemble belum terbukti, besarnya setara variasi beberapa soal.
+- Rata-rata sederhana w = 0,5 (tanpa tuning bobot) memberi score 81,31, hampir sama dengan large saja.
+- Keputusan sementara: model utama untuk test tetap XLM-R large saja (threshold 0). Ensemble w = 0,7
+  disimpan sebagai alternatif; biaya inferensinya dua model.
