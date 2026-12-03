@@ -272,7 +272,8 @@ def load_model(name_or_path, device=None):
     from transformers import AutoModelForQuestionAnswering, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(name_or_path, use_fast=True)
-    model = AutoModelForQuestionAnswering.from_pretrained(name_or_path)
+    # num_labels=2 (start, end); config IndoBERT p1 bawaan menyimpan num_labels=5
+    model = AutoModelForQuestionAnswering.from_pretrained(name_or_path, num_labels=2)
     if device is None:
         device = "cuda" if torch.cuda.is_available() else "cpu"
     return tok, model.to(device)
