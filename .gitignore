@@ -31,3 +31,6 @@ Thumbs.db
 
 # Skrip penilaian resmi dari asdos (disimpan lokal)
 score.py
+
+# ZIP submission Codabench (dibuat ulang dari CSV prediksi)
+submissions/
