@@ -952,3 +952,24 @@ dituning -> EM 77,78, F1 85,16, score 81,47.
   daripada satu model large.
 - Kesalahan kedua model large tampaknya banyak yang sama (kenaikan kecil); sisa kesalahan terbesar
   tetap batas jawaban (lihat analisis kesalahan 2026-12-03).
+
+## 2026-12-04 — Codabench Validation Phase: submission ketiga (ensemble XLM-R base + large, w = 0,7)
+
+- File: `m2_ens_xlmr_base_large_w0.7_thr0_validation.zip` (notebook 05, `ENSEMBLE = "base_large"`).
+- Hasil Codabench: Exact Match 0,7808; Token F1 0,8485; Score 0,8147 (submission ID 1082152,
+  2026-12-04 12:03). Sama dengan `src/evaluate.py` (EM 78,08, F1 84,85, score 81,47).
+- Posisi saat dicek: peringkat 8 dari 10 baris leaderboard validation (leaderboard menampilkan
+  beberapa submission per tim; submission 2026-12-03 0,8125 masih tampil di peringkat 10).
+  Skor tertinggi 0,9367; peringkat 5 = 0,8181.
+- Catatan: bobot 0,7 dipilih di validation, jadi skor ini sedikit optimis (CV 5-fold: score 81,10).
+
+## 2026-12-04 — M2 persiapan: mDeBERTa-v3 base SQuAD 2.0
+
+- Checkpoint: `timpal0l/mdeberta-v3-base-squad2` (MIT, checkpoint komunitas multilingual).
+  Tujuan: arsitektur lain dari XLM-R untuk ensemble.
+- Cek tokenizer lokal (`python -m src.m2_qa check --model timpal0l/mdeberta-v3-base-squad2`):
+  OK; postprocessing dengan logit acak selalu menghasilkan substring persis context.
+  Offset token memuat spasi di depan kata (contoh label: `' 24 Agustus 1991'` untuk gold
+  `'24 Agustus 1991'`); postprocessing membuang spasi tepi sehingga jawaban akhir tetap sama.
+- Preset `mdeberta_base_squad2` di `notebooks/03_m2_train_colab.ipynb`: lr 3e-5, 3 epoch,
+  batch 8 x grad_acc 4 (efektif 32), fp16, seed 42, `train.jsonl` saja. Belum dijalankan.
