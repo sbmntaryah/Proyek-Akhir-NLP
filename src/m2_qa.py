@@ -188,6 +188,86 @@ def postprocess(records, enc, start_logits, end_logits, n_best=N_BEST,
     return out
 
 
+def span_candidates(records, enc, start_logits, end_logits, n_best=N_BEST,
+                    max_answer_tokens=MAX_ANSWER_TOKENS, keep=N_BEST):
+    """Kandidat span per soal dalam koordinat karakter, untuk ensemble antar tokenizer.
+
+    Return dict id -> {"null": skor null, "spans": {(char_start, char_end): skor}}. Span sudah
+    tanpa spasi tepi; jika beberapa span token jatuh ke span karakter yang sama, diambil skor
+    tertinggi. Hanya `keep` span dengan skor tertinggi yang disimpan.
+    """
+    by_example = collections.defaultdict(list)
+    for f, ex in enumerate(enc["example_idx"]):
+        by_example[ex].append(f)
+
+    out = {}
+    for ex, x in enumerate(records):
+        context = x["context"]
+        spans, null = {}, np.inf
+        for f in by_example.get(ex, []):
+            sl, el = start_logits[f], end_logits[f]
+            offsets = enc["offset_mapping"][f]
+            null = min(null, sl[0] + el[0])
+            top_s = np.argsort(sl)[::-1][:n_best]
+            top_e = np.argsort(el)[::-1][:n_best]
+            for s in top_s:
+                if offsets[s] is None:
+                    continue
+                for e in top_e:
+                    if offsets[e] is None or e < s or e - s + 1 > max_answer_tokens:
+                        continue
+                    cs, ce = offsets[s][0], offsets[e][1]
+                    raw = context[cs:ce]
+                    if not raw.strip():
+                        continue
+                    cs += len(raw) - len(raw.lstrip())
+                    ce -= len(raw) - len(raw.rstrip())
+                    score = float(sl[s] + el[e])
+                    if score > spans.get((cs, ce), -np.inf):
+                        spans[(cs, ce)] = score
+        top = sorted(spans.items(), key=lambda kv: -kv[1])[:keep]
+        out[x["id"]] = {"null": float(null), "spans": dict(top)}
+    return out
+
+
+def ensemble_spans(records, cands, weights):
+    """Ensemble beberapa model (tokenizer boleh berbeda) di level span karakter.
+
+    Per model, skor {null} + kandidat span diubah jadi probabilitas (softmax), lalu dirata-rata
+    dengan bobot `weights` (dict nama -> bobot, sama dengan kunci `cands`). Span yang tidak ada
+    di kandidat suatu model dianggap probabilitas 0 untuk model itu.
+    Return format sama dengan `postprocess`: diff = log p(span terbaik) - log p(null).
+    """
+    total = sum(weights.values())
+    out = {}
+    for x in records:
+        p_null, p_span = 0.0, collections.defaultdict(float)
+        for name, w in weights.items():
+            if w == 0:
+                continue
+            c = cands[name][x["id"]]
+            keys = list(c["spans"])
+            z = np.array([c["null"]] + [c["spans"][k] for k in keys])
+            p = np.exp(z - z.max())
+            p /= p.sum()
+            p_null += w / total * p[0]
+            for k, pk in zip(keys, p[1:]):
+                p_span[k] += w / total * pk
+        if p_span:
+            (cs, ce), pb = max(p_span.items(), key=lambda kv: kv[1])
+            text = x["context"][cs:ce]
+            span_score = float(np.log(pb))
+        else:
+            cs, text, span_score = -1, "", -np.inf
+        null_score = float(np.log(max(p_null, 1e-300)))
+        out[x["id"]] = {
+            "text": text, "start": cs if text else -1,
+            "span_score": span_score, "null_score": null_score,
+            "diff": span_score - null_score if text else -np.inf,
+        }
+    return out
+
+
 def apply_threshold(info, threshold=0.0):
     """dict id -> jawaban: span jika diff > threshold, selain itu kosong."""
     return {i: (d["text"] if d["diff"] > threshold else "") for i, d in info.items()}
