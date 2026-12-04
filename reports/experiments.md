@@ -21,7 +21,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-03 | M2 fine-tuned (deepset/xlm-roberta-large-squad2) | lr 1,5e-5, 3 epoch, threshold 0; score 81.25 | 77.73 | 84.76 |
 | 2026-12-03 | M2 fine-tuned XLM-R large (sama) | threshold 0.4453 dituning di validation; score 81.32 (CV 5-fold: EM 77.68, F1 84.76) | 77.83 | 84.80 |
 | 2026-12-04 | M2 ensemble logit XLM-R base + large | w = 0,7 dipilih di validation, threshold 0; score 81.47 (CV 5-fold: EM 77.63, F1 84.56) | 78.08 | 84.85 |
-| 2026-12-04 | M2 fine-tuned XLM-R large seed 13 | resep sama dengan large seed 42, threshold 0; epoch terbaik 2; score 80.75 | 77.23 | 84.27 |
+| 2026-12-04 | M2 fine-tuned XLM-R large seed 13 (run 1, checkpoint hilang) | resep sama dengan large seed 42, threshold 0; epoch terbaik 2; score 80.75 | 77.23 | 84.27 |
+| 2026-12-04 | M2 fine-tuned XLM-R large seed 13 (run 2, dipakai) | konfigurasi sama dengan run 1, threshold 0; epoch terbaik 3; score 81.14 (tuned -3.2522: CV 5-fold EM 77.33, F1 84.56) | 77.58 | 84.70 |
 
 ---
 
@@ -837,7 +838,7 @@ keduanya salah 363. Batas atas oracle (selalu pilih yang benar, bukan skor nyata
 - Keputusan sementara: model utama untuk test tetap XLM-R large saja (threshold 0). Ensemble w = 0,7
   disimpan sebagai alternatif; biaya inferensinya dua model.
 
-## 2026-12-04 — M2: XLM-R large seed 13 (model kedua untuk ensemble)
+## 2026-12-04 — M2: XLM-R large seed 13, run 1 (model kedua untuk ensemble; checkpoint hilang)
 
 - Notebook: `notebooks/03_m2_train_colab.ipynb`, `PRESET = "xlmr_large_squad2_seed13"` (Colab, GPU T4).
   Semua hyperparameter sama dengan run large seed 42 (lr 1,5e-5, 3 epoch, batch 4 x grad_acc 8,
@@ -845,7 +846,10 @@ keduanya salah 363. Batas atas oracle (selalu pilih yang benar, bukan skor nyata
   dropout berbeda). Zero-shot dilewati (sudah diukur di run seed 42). Data latih: `train.jsonl` saja.
 - Waktu: training 2.426,0 detik (`train_runtime`, 771 step); 40,4 menit termasuk evaluasi per epoch.
   Training loss rata-rata 0,551.
-- Checkpoint terbaik di Google Drive `models/m2_xlmr_large_squad2_lr1.5e-5_ep3_seed13/best`.
+- Checkpoint terbaik seharusnya di Google Drive `models/m2_xlmr_large_squad2_lr1.5e-5_ep3_seed13/best`,
+  tetapi `model.safetensors` tidak pernah tersimpan (Drive penuh); hanya tokenizer dan CSV yang ada.
+  Notebook ensemble gagal memuat model (`OSError: no file named model.safetensors`). Run diulang
+  (run 2, entri berikutnya) dengan penyimpanan Hugging Face.
 
 Validation per epoch (threshold 0, callback): epoch 1 EM 75,04 / F1 82,43; epoch 2 EM 77,18 /
 F1 84,23 (disimpan); epoch 3 EM 76,98 / F1 84,20 (tidak disimpan).
@@ -871,7 +875,43 @@ dituning -> EM 77,58, F1 85,03, score 81,31.
   tampak konsisten membantu, terutama di soal answerable (EM 67,32 -> 69,27 di CV).
 - Skor epoch 2 di callback (EM 77,18) berbeda sekitar 1 soal dari evaluasi ulang checkpoint (77,23).
 
+## 2026-12-04 — M2: XLM-R large seed 13, run 2 (checkpoint di Hugging Face)
+
+- Notebook dan konfigurasi sama persis dengan run 1 (`PRESET = "xlmr_large_squad2_seed13"`, seed 13,
+  `train.jsonl` saja), dijalankan di akun Colab lain (GPU T4).
+- Perubahan penyimpanan: `STORAGE = "hf"`. Checkpoint terbaik ditulis ke disk Colab lalu diunggah ke
+  repo privat Hugging Face `bddaax/m2_xlmr_large_squad2_lr1.5e-5_ep3_seed13` (bobot, tokenizer, dan
+  `outputs/` berisi CSV prediksi validation dan `run_config.json`); `outputs/` juga disalin ke Drive.
+  Unggahan dicek: `model.safetensors` ada di repo.
+- Waktu: training 2.406,2 detik (`train_runtime`, 771 step); 40,1 menit termasuk evaluasi per epoch.
+  Training loss rata-rata 0,537.
+
+Validation per epoch (threshold 0, callback): epoch 1 EM 75,44 / F1 82,32; epoch 2 EM 77,23 /
+F1 84,39; epoch 3 EM 77,58 / F1 84,72 (ketiganya disimpan berurutan, epoch 3 terbaik).
+
+| Konfigurasi | Threshold | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| Fine-tuned | 0 | 61,06 | 77,58 | 84,70 | 67,86 | 78,97 | 94,87 |
+| Fine-tuned | -3,2522 (dituning) | 64,00 | 77,78 | 85,16 | 69,66 | 81,19 | 92,23 |
+| Fine-tuned, CV 5-fold per passage | per fold | 63,31 | 77,33 | 84,56 | 68,95 | 80,25 | 92,23 |
+
+Threshold per fold CV: -3,2522; -3,6493; -3,2522; 0,9966; -3,2522.
+Pengecekan CSV lewat `evaluate`: threshold 0 -> EM 77,58, F1 84,70, score 81,14;
+dituning -> EM 77,78, F1 85,16, score 81,47.
+
+### Pengamatan
+
+- Seed sama, hasil berbeda dari run 1: training loss per langkah sudah berbeda sejak langkah 50
+  (1,2084 vs 1,2123), epoch terbaik 3 (run 1: epoch 2), score threshold 0 81,14 (run 1: 80,75).
+  Training di GPU dengan fp16 tidak deterministik penuh walaupun seed sama. Akibatnya, seed tetap
+  tidak menjamin hasil identik; selisih sekitar 0,4 poin score juga bisa muncul hanya dari ini.
+- Tiga run large dengan resep sama kini memberi score threshold 0: 81,25 (seed 42), 80,75 dan
+  81,14 (seed 13). Rentang sekitar 0,5 poin: perbedaan konfigurasi di bawah ini belum bisa dianggap nyata.
+- Pengamatan run 1 bahwa threshold negatif konsisten membantu tidak terulang: di run 2 satu fold
+  memilih 0,9966 dan CV (EM 77,33) di bawah threshold 0 (77,58). Threshold 0 tetap dipakai.
+- Model run 2 yang dipakai untuk ensemble dan prediksi selanjutnya.
+
 ### Eksperimen berikutnya
 
-- Ensemble logit large seed 42 + large seed 13 dengan bobot tetap 0,5 (tanpa tuning bobot):
+- Ensemble logit large seed 42 + large seed 13 (run 2) dengan bobot tetap 0,5 (tanpa tuning bobot):
   `notebooks/05_m2_ensemble_colab.ipynb`, `ENSEMBLE = "large_seeds"`.
