@@ -20,6 +20,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-03 | M2 zero-shot (deepset/xlm-roberta-large-squad2) | tanpa training, threshold 0 | 61.61 | 70.52 |
 | 2026-12-03 | M2 fine-tuned (deepset/xlm-roberta-large-squad2) | lr 1,5e-5, 3 epoch, threshold 0; score 81.25 | 77.73 | 84.76 |
 | 2026-12-03 | M2 fine-tuned XLM-R large (sama) | threshold 0.4453 dituning di validation; score 81.32 (CV 5-fold: EM 77.68, F1 84.76) | 77.83 | 84.80 |
+| 2026-12-04 | M2 ensemble logit XLM-R base + large | w = 0,7 dipilih di validation, threshold 0; score 81.47 (CV 5-fold: EM 77.63, F1 84.56) | 78.08 | 84.85 |
+| 2026-12-04 | M2 fine-tuned XLM-R large seed 13 | resep sama dengan large seed 42, threshold 0; epoch terbaik 2; score 80.75 | 77.23 | 84.27 |
 
 ---
 
@@ -834,3 +836,42 @@ keduanya salah 363. Batas atas oracle (selalu pilih yang benar, bukan skor nyata
 - Rata-rata sederhana w = 0,5 (tanpa tuning bobot) memberi score 81,31, hampir sama dengan large saja.
 - Keputusan sementara: model utama untuk test tetap XLM-R large saja (threshold 0). Ensemble w = 0,7
   disimpan sebagai alternatif; biaya inferensinya dua model.
+
+## 2026-12-04 — M2: XLM-R large seed 13 (model kedua untuk ensemble)
+
+- Notebook: `notebooks/03_m2_train_colab.ipynb`, `PRESET = "xlmr_large_squad2_seed13"` (Colab, GPU T4).
+  Semua hyperparameter sama dengan run large seed 42 (lr 1,5e-5, 3 epoch, batch 4 x grad_acc 8,
+  gradient checkpointing, warmup 0,1, weight decay 0,01, fp16); hanya seed 13 (urutan data dan
+  dropout berbeda). Zero-shot dilewati (sudah diukur di run seed 42). Data latih: `train.jsonl` saja.
+- Waktu: training 2.426,0 detik (`train_runtime`, 771 step); 40,4 menit termasuk evaluasi per epoch.
+  Training loss rata-rata 0,551.
+- Checkpoint terbaik di Google Drive `models/m2_xlmr_large_squad2_lr1.5e-5_ep3_seed13/best`.
+
+Validation per epoch (threshold 0, callback): epoch 1 EM 75,04 / F1 82,43; epoch 2 EM 77,18 /
+F1 84,23 (disimpan); epoch 3 EM 76,98 / F1 84,20 (tidak disimpan).
+
+| Konfigurasi | Threshold | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| Fine-tuned | 0 | 60,36 | 77,23 | 84,27 | 67,32 | 78,31 | 94,87 |
+| Fine-tuned | -2,1993 (dituning) | 63,75 | 77,58 | 85,03 | 69,42 | 81,06 | 92,09 |
+| Fine-tuned, CV 5-fold per passage | per fold | 63,70 | 77,43 | 84,88 | 69,27 | 80,90 | 91,96 |
+
+Threshold per fold CV: -2,0076; -2,271; -2,1993; -2,1993; -2,0076.
+Pengecekan CSV lewat `evaluate`: threshold 0 -> EM 77,23, F1 84,27, score 80,75;
+dituning -> EM 77,58, F1 85,03, score 81,31.
+
+### Pengamatan
+
+- Dengan resep yang sama, seed 13 memberi score 80,75 vs seed 42 81,25 (threshold 0): variasi karena
+  seed sekitar 0,5 poin score. Selisih antar konfigurasi yang lebih kecil dari ini belum bisa
+  dianggap nyata.
+- Epoch terbaik seed 13 adalah epoch 2 (seed 42: epoch 3); epoch 3 sedikit turun (77,18 -> 76,98).
+- Berbeda dengan run lain, threshold hasil tuning stabil antar fold (-2,27 sampai -2,01) dan CV
+  (EM 77,43) di atas threshold 0 (77,23). Untuk model ini threshold negatif (lebih sering menjawab)
+  tampak konsisten membantu, terutama di soal answerable (EM 67,32 -> 69,27 di CV).
+- Skor epoch 2 di callback (EM 77,18) berbeda sekitar 1 soal dari evaluasi ulang checkpoint (77,23).
+
+### Eksperimen berikutnya
+
+- Ensemble logit large seed 42 + large seed 13 dengan bobot tetap 0,5 (tanpa tuning bobot):
+  `notebooks/05_m2_ensemble_colab.ipynb`, `ENSEMBLE = "large_seeds"`.
