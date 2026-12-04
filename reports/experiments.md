@@ -27,6 +27,7 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-04 | M2 zero-shot (timpal0l/mdeberta-v3-base-squad2) | tanpa training, threshold 0 | 62.36 | 71.53 |
 | 2026-12-04 | M2 fine-tuned (timpal0l/mdeberta-v3-base-squad2) | lr 3e-5, 3 epoch, threshold 0; epoch terbaik 2; score 79.58 | 76.04 | 83.12 |
 | 2026-12-04 | M2 fine-tuned mDeBERTa (sama) | threshold 1.4251 dituning di validation; score 79.99 (CV 5-fold: EM 76.24, F1 83.14) | 76.54 | 83.45 |
+| 2026-12-04 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa | bobot sama rata 1/3 (ditetapkan sebelum melihat hasil), threshold 0; score 81.85 | 78.43 | 85.27 |
 
 ---
 
@@ -1015,4 +1016,63 @@ dituning -> EM 77,78, F1 85,16, score 81,47.
 - Arsitektur dan tokenizer berbeda dari XLM-R, jadi kesalahannya diharapkan kurang berkorelasi
   (hipotesis, diuji lewat ensemble). Logit tidak bisa dirata-rata per token karena window dan posisi
   token berbeda; perlu ensemble di level span karakter.
+
+## 2026-12-04 — M2: ensemble level span XLM-R large (seed 42, seed 13) + mDeBERTa (Kaggle)
+
+- Kode: `M.span_candidates` dan `M.ensemble_spans` di `src/m2_qa.py`; notebook
+  `notebooks/07_m2_span_ensemble.ipynb` (Kaggle, GPU T4). Tokenizer mDeBERTa berbeda dari XLM-R,
+  jadi logit per token tidak bisa dirata-rata. Per model: kandidat span karakter (n-best 20, maks
+  50 token) + skor null -> softmax -> probabilitas dirata-rata dengan bobot -> jawab jika
+  log p(span terbaik) - log p(null) > 0.
+- Cek lokal sebelum dijalankan (logit acak, 400 soal x 2 tokenizer): untuk satu model, 799 dari 800
+  jawaban sama dengan `postprocess`; satu beda = span terbaik hanya berisi spasi (di `postprocess`
+  menjadi kosong, di ensemble diganti span valid berikutnya). Offset span campuran selalu benar.
+- Checkpoint large seed 42 diunggah dari Drive ke repo privat Hugging Face
+  `bddaax/m2_xlmr_large_squad2_lr1.5e-5_ep3` (Colab CPU) supaya bisa dibaca dari Kaggle.
+- Inferensi validation: xl42 144 detik, xl13 148 detik (2.036 window), mdb 68 detik (2.079 window).
+- Konfigurasi final ditetapkan sebelum melihat hasil: tiga model berbobot sama (1/3), threshold 0.
+
+| Konfigurasi | Dijawab (%) | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| xl42 | 61,21 | 77,73 | 84,76 | 81,25 | 68,17 | 79,16 | 94,73 |
+| xl13 | 61,06 | 77,58 | 84,70 | 81,14 | 67,86 | 78,97 | 94,87 |
+| mdb | 63,01 | 76,04 | 83,12 | 79,58 | 67,08 | 78,15 | 91,96 |
+| xl42 + xl13 | 61,06 | 77,78 | 84,74 | 81,26 | 68,25 | 79,13 | 94,73 |
+| xl42 + mdb | 60,46 | 78,03 | 84,62 | 81,32 | 68,25 | 78,54 | 95,42 |
+| xl13 + mdb | 60,66 | 78,38 | 84,74 | 81,56 | 68,64 | 78,57 | 95,70 |
+| 3 model, mdb 0,2 | 61,26 | 78,08 | 84,98 | 81,53 | 68,72 | 79,50 | 94,73 |
+| 3 model, mdb 0,25 | 61,16 | 78,08 | 84,98 | 81,53 | 68,64 | 79,41 | 94,87 |
+| **3 model, sama rata (dipakai)** | 60,86 | 78,43 | 85,27 | 81,85 | 68,80 | 79,48 | 95,56 |
+| 3 model, mdb 0,4 | 60,76 | 78,33 | 85,01 | 81,67 | 68,64 | 79,07 | 95,56 |
+| 3 model, mdb 0,5 | 60,86 | 78,43 | 84,91 | 81,67 | 68,72 | 78,84 | 95,70 |
+
+- Baris model tunggal sama persis dengan skor run masing-masing: ensemble level span konsisten
+  dengan postprocessing biasa.
+- CV 5-fold per passage jika konfigurasi ensemble dipilih di validation: EM 78,18, F1 84,75,
+  score 81,47 (terpilih per fold: sama rata; mdb 0,5 x4).
+- Konfigurasi final dengan threshold dituning (CV 5-fold): EM 78,23, F1 85,17, score 81,70;
+  threshold per fold -0,9844; -0,9844; -0,7235; -0,7235; -0,7235. Lebih rendah dari threshold 0,
+  jadi threshold 0 dipertahankan.
+- `evaluate` final: EM 78,43, F1 85,27, score 81,85. `make_submission` OK, kosong 784 (39,14%),
+  terisi 1.219 (60,86%). ZIP `m2_ens_span_xl42_xl13_mdb_thr0_validation.zip` (output Kaggle).
+
+### Pengamatan
+
+- Skor tertinggi sejauh ini: +0,60 di atas XLM-R large tunggal terbaik dan +0,38 di atas ensemble
+  base + large (81,47). Karena bobot ditetapkan sebelum melihat hasil, angka ini tidak bias
+  pemilihan bobot.
+- Kenaikan datang dari keragaman arsitektur: dua seed XLM-R saja hanya 81,26, sedangkan setiap
+  pasangan XLM-R + mDeBERTa sudah 81,32-81,56. Selisih masih di sekitar variasi antar run
+  (sekitar 0,5), jadi perlu dikonfirmasi di Codabench / test.
+- Ensemble lebih konservatif (dijawab 60,86% vs 61-63% model tunggal) dan EM unanswerable naik
+  (95,56), sementara F1 answerable tetap setara dengan model large.
+
+## 2026-12-04 — Codabench Validation Phase: submission keempat (ensemble span 3 model)
+
+- File: `m2_ens_span_xl42_xl13_mdb_thr0_validation.zip` (notebook 07, konfigurasi sama rata).
+- Hasil Codabench: Exact Match 0,7843; Token F1 0,8527; Score 0,8185 (submission ID 1082496,
+  2026-12-04 17:36). Sama dengan `src/evaluate.py` (EM 78,43, F1 85,27, score 81,85).
+- Posisi saat dicek: peringkat 6 dari 12 baris leaderboard validation; per tim, peringkat 4 dari 4
+  tim yang tampil (skor terbaik per tim: 0,9367; 0,8388; 0,8320; 0,8185).
+- Naik +0,38 dari submission ketiga (0,8147).
 
