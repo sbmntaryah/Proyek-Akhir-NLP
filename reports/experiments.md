@@ -24,6 +24,9 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-04 | M2 fine-tuned XLM-R large seed 13 (run 1, checkpoint hilang) | resep sama dengan large seed 42, threshold 0; epoch terbaik 2; score 80.75 | 77.23 | 84.27 |
 | 2026-12-04 | M2 fine-tuned XLM-R large seed 13 (run 2, dipakai) | konfigurasi sama dengan run 1, threshold 0; epoch terbaik 3; score 81.14 (tuned -3.2522: CV 5-fold EM 77.33, F1 84.56) | 77.58 | 84.70 |
 | 2026-12-04 | M2 ensemble logit XLM-R large seed 42 + seed 13 | bobot tetap 0,5 (tanpa tuning), threshold 0; score 81.34 | 77.78 | 84.90 |
+| 2026-12-04 | M2 zero-shot (timpal0l/mdeberta-v3-base-squad2) | tanpa training, threshold 0 | 62.36 | 71.53 |
+| 2026-12-04 | M2 fine-tuned (timpal0l/mdeberta-v3-base-squad2) | lr 3e-5, 3 epoch, threshold 0; epoch terbaik 2; score 79.58 | 76.04 | 83.12 |
+| 2026-12-04 | M2 fine-tuned mDeBERTa (sama) | threshold 1.4251 dituning di validation; score 79.99 (CV 5-fold: EM 76.24, F1 83.14) | 76.54 | 83.45 |
 
 ---
 
@@ -972,4 +975,44 @@ dituning -> EM 77,78, F1 85,16, score 81,47.
   Offset token memuat spasi di depan kata (contoh label: `' 24 Agustus 1991'` untuk gold
   `'24 Agustus 1991'`); postprocessing membuang spasi tepi sehingga jawaban akhir tetap sama.
 - Preset `mdeberta_base_squad2` di `notebooks/03_m2_train_colab.ipynb`: lr 3e-5, 3 epoch,
-  batch 8 x grad_acc 4 (efektif 32), fp16, seed 42, `train.jsonl` saja. Belum dijalankan.
+  batch 8 x grad_acc 4 (efektif 32), fp16, seed 42, `train.jsonl` saja. Hasil: entri berikutnya.
+
+## 2026-12-04 — M2: fine-tuning mDeBERTa-v3 base SQuAD 2.0 (Kaggle)
+
+- Notebook: `notebooks/03_m2_train_colab.ipynb`, `PRESET = "mdeberta_base_squad2"`, dijalankan di
+  Kaggle (GPU T4, satu GPU dipakai, `CUDA_VISIBLE_DEVICES=0`; total runtime notebook 21 menit 43 detik).
+  Checkpoint terbaik dan CSV disimpan di repo privat Hugging Face `bddaax/m2_mdeberta_squad2_lr3e-5_ep3`.
+- Data: train 8.042 soal -> 8.372 window; validation 2.003 soal -> 2.079 window (lebih sedikit
+  window daripada XLM-R, 2.036 vs 2.079 karena tokenizer berbeda).
+- fp16 aman: loss turun normal (1,01 di step 50 -> 0,33 di step 750), tidak ada NaN.
+  Training 18,0 menit (786 step), evaluasi per epoch 27-28 detik.
+
+| Epoch | EM | F1 | Disimpan |
+|---|---|---|---|
+| 1 | 74,59 | 81,65 | ya |
+| 2 | 75,99 | 83,04 | ya (terbaik) |
+| 3 | 75,69 | 83,21 | tidak |
+
+| Konfigurasi | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|
+| zero-shot, threshold 0 | 63,50 | 62,36 | 71,53 | 51,95 | 66,28 | 80,86 |
+| zero-shot, threshold 0,89 | 61,66 | 62,86 | 71,87 | 51,25 | 65,34 | 83,50 |
+| fine-tuned, threshold 0 | 63,01 | 76,04 | 83,12 | 67,08 | 78,15 | 91,96 |
+| fine-tuned, threshold 1,4251 | 61,41 | 76,54 | 83,45 | 66,46 | 77,26 | 94,45 |
+| fine-tuned, CV 5-fold per passage | 60,96 | 76,24 | 83,14 | 65,99 | 76,77 | 94,45 |
+
+- Threshold per fold CV: 1,4251; 1,5211; 1,4251; 3,2497; 1,4251.
+- `evaluate`: threshold 0 EM 76,04, F1 83,12, score 79,58; tuned EM 76,54, F1 83,45, score 79,99.
+
+### Pengamatan
+
+- mDeBERTa base (79,58) jauh di atas XLM-R base (76,43) dengan resep yang sama, tetapi masih di
+  bawah XLM-R large (81,25). Zero-shot juga lebih baik dari XLM-R base (score 66,95 vs 58,91).
+- Pada threshold 0 model ini lebih sering menjawab (63,01% vs 61,21% pada XLM-R large) sehingga
+  EM unanswerable lebih rendah (91,96 vs 94,73); threshold positif (dituning, juga stabil di CV)
+  memperbaikinya. Ini berbeda dari XLM-R yang threshold-nya dekat 0 atau negatif.
+- Epoch 3 F1 naik tetapi EM turun; checkpoint dipilih berdasarkan EM (epoch 2).
+- Arsitektur dan tokenizer berbeda dari XLM-R, jadi kesalahannya diharapkan kurang berkorelasi
+  (hipotesis, diuji lewat ensemble). Logit tidak bisa dirata-rata per token karena window dan posisi
+  token berbeda; perlu ensemble di level span karakter.
+
