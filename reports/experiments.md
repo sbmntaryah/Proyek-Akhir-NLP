@@ -23,6 +23,7 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-04 | M2 ensemble logit XLM-R base + large | w = 0,7 dipilih di validation, threshold 0; score 81.47 (CV 5-fold: EM 77.63, F1 84.56) | 78.08 | 84.85 |
 | 2026-12-04 | M2 fine-tuned XLM-R large seed 13 (run 1, checkpoint hilang) | resep sama dengan large seed 42, threshold 0; epoch terbaik 2; score 80.75 | 77.23 | 84.27 |
 | 2026-12-04 | M2 fine-tuned XLM-R large seed 13 (run 2, dipakai) | konfigurasi sama dengan run 1, threshold 0; epoch terbaik 3; score 81.14 (tuned -3.2522: CV 5-fold EM 77.33, F1 84.56) | 77.58 | 84.70 |
+| 2026-12-04 | M2 ensemble logit XLM-R large seed 42 + seed 13 | bobot tetap 0,5 (tanpa tuning), threshold 0; score 81.34 | 77.78 | 84.90 |
 
 ---
 
@@ -915,3 +916,39 @@ dituning -> EM 77,78, F1 85,16, score 81,47.
 
 - Ensemble logit large seed 42 + large seed 13 (run 2) dengan bobot tetap 0,5 (tanpa tuning bobot):
   `notebooks/05_m2_ensemble_colab.ipynb`, `ENSEMBLE = "large_seeds"`.
+
+## 2026-12-04 — M2: ensemble logit XLM-R large seed 42 + seed 13 (validation, threshold 0)
+
+- Notebook: `notebooks/05_m2_ensemble_colab.ipynb`, `ENSEMBLE = "large_seeds"`. A = large seed 13
+  run 2 (dimuat dari Hugging Face `bddaax/m2_xlmr_large_squad2_lr1.5e-5_ep3_seed13`), B = large
+  seed 42 (Drive). Tokenizer identik (2.036 window). Logit A: 159 detik; logit B dari cache Drive.
+- Bobot ditetapkan sebelum melihat hasil: w = 0,5 (dua model setara), jadi skor w = 0,5 tidak bias
+  pemilihan bobot. Bobot lain dihitung sebagai informasi.
+- Baris w = 0 dan w = 1 sama dengan skor run seed 13 (81,14) dan seed 42 (81,25): konsisten.
+
+| w (seed 42) | Dijawab (%) | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| 0 (seed 13) | 61,06 | 77,58 | 84,70 | 81,14 | 67,86 | 78,97 | 94,87 |
+| 0,3 | 61,31 | 77,83 | 84,77 | 81,30 | 68,41 | 79,25 | 94,59 |
+| 0,4 | 61,26 | 77,73 | 84,74 | 81,24 | 68,25 | 79,20 | 94,59 |
+| **0,5 (dipakai)** | 61,41 | 77,78 | 84,90 | 81,34 | 68,25 | 79,37 | 94,73 |
+| 0,6 | 61,36 | 77,73 | 84,92 | 81,33 | 68,17 | 79,40 | 94,73 |
+| 0,7 | 61,46 | 77,78 | 84,92 | 81,35 | 68,33 | 79,48 | 94,59 |
+| 1 (seed 42) | 61,21 | 77,73 | 84,76 | 81,25 | 68,17 | 79,16 | 94,73 |
+
+- CV 5-fold per passage (bobot 0,3-0,7 dipilih di fold latih): EM 77,38, F1 84,65, score 81,02;
+  bobot terpilih per fold 0,5; 0,7; 0,5; 0,3; 0,7.
+- `evaluate` w = 0,5: EM 77,78, F1 84,90, score 81,34. `make_submission` OK, kosong 773 (38,59%),
+  terisi 1230 (61,41%). ZIP `m2_ens_xlmr_large_s42_s13_w0.5_thr0_validation.zip` (Drive `submissions/`).
+
+### Pengamatan
+
+- Semua bobot 0,3-0,7 memberi score 81,24-81,35, rapat sekali; w = 0,5 hanya +0,09 di atas model
+  tunggal terbaik (seed 42) dan +0,20 di atas seed 13. Ini di bawah variasi antar run (sekitar 0,5).
+- Pemilihan bobot di validation tidak membantu (CV 81,02 < w = 0,5 tetap 81,34): bobot 0,5 tanpa
+  tuning adalah pilihan yang wajar.
+- Ensemble dua seed tidak menaikkan skor secara berarti, tetapi menghilangkan ketergantungan pada
+  satu run yang kebetulan bagus/buruk. Hipotesis (belum diuji): untuk test, ensemble ini lebih stabil
+  daripada satu model large.
+- Kesalahan kedua model large tampaknya banyak yang sama (kenaikan kecil); sisa kesalahan terbesar
+  tetap batas jawaban (lihat analisis kesalahan 2026-12-03).
