@@ -2083,3 +2083,11 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
 - M3 jauh di bawah M2 (ensemble 78,43 / 85,27) dan di atas M1 (36,25 / 38,13). F1 answerable
   (71,4 pada threshold 0) lebih dekat ke M2 daripada EM-nya: banyak jawaban LLM benar isinya tetapi beda
   batas span dengan gold.
+
+## 2026-12-06 — Codabench Validation Phase: submission M3 (LLM, threshold dituning)
+
+- File: `m3_qwen7b_4shot_tuned_validation.zip` (threshold 12,173 dituning di validation).
+- Hasil Codabench: Score 0,6554, sama dengan `src/evaluate.py` (EM 60,26, F1 70,83, score 65,54).
+  ID submission, EM/F1 per metrik di Codabench, dan peringkat belum dicatat.
+- Karena threshold dipilih di validation, skor ini sedikit optimistis; perkiraan tanpa bias (CV 5-fold)
+  EM 59,36, F1 70,03.
