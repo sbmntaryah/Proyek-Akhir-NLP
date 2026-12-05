@@ -2091,3 +2091,59 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
   ID submission, EM/F1 per metrik di Codabench, dan peringkat belum dicatat.
 - Karena threshold dipilih di validation, skor ini sedikit optimistis; perkiraan tanpa bias (CV 5-fold)
   EM 59,36, F1 70,03.
+
+## 2026-12-06 — M1: negatif sulit dan tuning hiperparameter HGB
+
+- Kode: `src/m1_hard.py` (`tables`, `tune`, `final`). Retriever, kandidat (top-3 kalimat), dan 22 fitur
+  sama dengan M1 sebelumnya; yang diubah hanya negatif latih dan hiperparameter HGB.
+- Tuning tanpa validation: passage train dibelah 80/20 dengan hash md5 context (fit 6.373 soal,
+  dev 1.669 soal / 664 passage, tanpa passage bersama). Model dilatih di fit, dipilih dengan EM top-1
+  soal answerable dev. Model final dilatih ulang di seluruh train; validation dinilai sekali.
+- Strategi negatif: `random` = 50 negatif acak per soal (sama dengan sebelumnya); `hard` = semua
+  negatif yang beririsan dengan span gold + hingga 30 negatif lain di kalimat gold + 50 acak
+  (fit: 841.491 baris vs 321.784; positif sama 3.591).
+- Grid HGB: learning_rate {0,05; 0,1} x max_leaf_nodes {31; 63} x max_iter {200; 500} x
+  min_samples_leaf {20; 100}, plus default. `max_iter` 200 dan 500 selalu identik (early stopping
+  otomatis HGB untuk data > 10.000 baris).
+
+Dev, EM / F1 top-1 soal answerable (rentang dari 17 konfigurasi):
+
+| Negatif | default | terbaik | rentang EM |
+| --- | --- | --- | --- |
+| random | 18,22 / 35,17 | 20,87 / 38,64 (lr 0,05, leaf 31, min_leaf 100) | 17,48-20,87 |
+| hard | 13,88 / 29,82 | 18,01 / 34,56 (lr 0,05, leaf 63, min_leaf 100) | 13,88-18,01 |
+
+- Reproduksi M1 lama lewat `src/m1_hard.py` (negatif acak, HGB default, seluruh train): 406.048
+  baris (catatan 29 Nov: 406.003), top-1 answerable validation EM 19,27 / F1 37,71 (catatan 1 Des:
+  18,95 / 34,78). Selisih karena label dan skor kini memakai normalisasi kompetisi (perubahan 3 Des).
+  Pembanding di bawah memakai reproduksi ini (`outputs/predictions/m1_hgb_default_repro_validation.csv`).
+
+Validation (2.003 soal), konfigurasi terpilih (negatif acak, lr 0,05, max_leaf_nodes 31,
+min_samples_leaf 100, max_iter 500):
+
+| Model | top-1 EM answerable | tau | EM | F1 | CV 5-fold EM / F1 |
+| --- | --- | --- | --- | --- | --- |
+| baseline kosong | - | - | 36,00 | 36,00 | - |
+| M1 HGB default (reproduksi) | 19,27 | 0,9098 | 36,15 | 37,50 | 35,55 / 36,53 |
+| M1 HGB dituning | 21,61 | 0,7071 | 37,14 | 39,49 | 37,09 / 39,44 |
+
+- tau per fold CV: default 0,9555 / 0,9049 / 0,972 / 0,9087 / 0,9098; dituning 0,7071 / 0,7071 /
+  0,7071 / 0,7065 / 0,7071 (jauh lebih stabil). Dituning: dijawab 14,18%, EM answerable 7,49,
+  EM unanswerable 89,88.
+- Bootstrap per passage (5.000 sampel), selisih EM M1 dituning terhadap:
+  reproduksi default +1,00 [0,00; +2,00] (menang 63, kalah 43); CSV M1 lama di repo +0,90
+  [-0,05; +1,86]; baseline kosong +1,15 [+0,05; +2,32] (menang 96, kalah 73).
+- Submission: `submissions/m1_hgb_tuned_validation.zip` (`outputs/predictions/m1_hgb_tuned_validation.csv`),
+  lolos `src.make_submission`; kosong 1.719 (85,82%).
+
+### Pengamatan
+
+- Negatif sulit memperburuk ranker di semua konfigurasi (EM dev terbaik 18,01 vs 20,87). Dugaan
+  (belum diuji): fitur saat ini hampir sama untuk span yang beririsan (mis. "Phillips" vs "oleh
+  Phillips"), jadi ratusan negatif yang mirip positif hanya menambah noise dan memperparah
+  ketidakseimbangan kelas (positif 0,43% vs 1,12%). Negatif sulit butuh fitur batas span yang lebih
+  tajam dulu.
+- Learning rate lebih kecil (0,05) konsisten lebih baik dari 0,1 untuk negatif acak.
+- Untuk pertama kali estimasi CV M1 (37,09) berada di atas baseline kosong, dan interval bootstrap
+  terhadap baseline kosong tidak memuat 0, walau batas bawahnya tipis (+0,05).
+- Batas utama tetap sama: 64% soal answerable masih salah di top-1, jadi model menjawab hanya 14% soal.
