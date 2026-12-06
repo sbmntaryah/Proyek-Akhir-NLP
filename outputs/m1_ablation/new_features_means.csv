@@ -1,0 +1,8 @@
+,semua kandidat,positif
+in_quote,0.015,0.011
+in_paren,0.097,0.075
+enclosed,0.003,0.018
+sent_len,33.437,23.576
+n_words_rel,0.335,0.207
+cap_frac,0.241,0.462
+all_cap,0.039,0.356
