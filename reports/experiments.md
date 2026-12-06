@@ -1343,3 +1343,73 @@ kandidat soal answerable fold uji, mean ± sd antar fold. Validation tidak dipak
 - G2 (skor retrieval) dan G3 (posisi) tidak menurunkan EM melebihi noise saat dihapus (EM CV baseline 18,88).
 - Batasan: satu dataset, 5 fold, sd antar fold 1-3 poin EM; hanya baseline yang diulang dengan 3 seed, jadi R
   dihitung dari baseline dan dipakai untuk semua perbandingan.
+
+### M1 fitur baru, putaran 1: N2, N3, N5 (E5, 2026-12-06)
+
+Notebook `notebooks/02j_m1_new_features.ipynb`, kode `src/m1_newfeat.py` (fitur dihitung dari offset kandidat,
+22 fitur baseline tidak diubah), hasil di `outputs/m1_ablation/new_features_*.csv`. Protokol sama dengan E0-E4
+(HGB default, train saja, 5-fold per passage, validation tidak dipakai). Pembanding: baseline seed 0 yang dijalankan
+ulang (EM 18,88 ± 2,15, sama dengan E0; `assert` lolos), R = 0,91.
+
+Definisi fitur (hipotesis awal di kolom terakhir):
+
+| kelompok | fitur | definisi | hipotesis awal |
+|---|---|---|---|
+| N2 kutip dan kurung | `in_quote` | awal kandidat berada di dalam tanda kutip | kutip menandai batas jawaban |
+| | `in_paren` | awal kandidat berada di dalam kurung yang belum tertutup | idem |
+| | `enclosed` | karakter sebelum kandidat pembuka (`"`, `“`, `(`) dan sesudahnya penutup | kandidat persis isi kutip/kurung |
+| N3 panjang relatif | `sent_len` | jumlah kata kalimat asal | `n_words` terkuat di E3; versi relatif |
+| | `n_words_rel` | `n_words` / `sent_len` | idem |
+| N5 kapitalisasi | `cap_frac` | bagian kata kandidat yang diawali huruf kapital | `first_cap` hanya melihat kata pertama |
+| | `all_cap` | semua kata kandidat berawalan kapital | idem |
+
+Cek konsistensi: kandidat dengan jumlah kata tokenisasi passage ≠ `n_words`: 0 dari 5.319.332. Rata-rata fitur
+(semua kandidat / positif): `cap_frac` 0,241 / 0,462; `all_cap` 0,039 / 0,356; `enclosed` 0,003 / 0,018;
+`in_paren` 0,097 / 0,075; `in_quote` 0,015 / 0,011; `sent_len` 33,4 / 23,6; `n_words_rel` 0,335 / 0,207.
+
+**Hasil (EM, F1, hit@3 = answerable, mean ± sd antar fold)**
+
+| konfigurasi | n fitur | EM ans | F1 ans | hit@3 | selisih EM | fold lebih baik | catatan |
+|---|---|---|---|---|---|---|---|
+| baseline | 22 | 18,88 ± 2,15 | 36,22 ± 1,27 | 34,76 ± 0,95 | 0 | - | baseline |
+| + N2 kutip dan kurung | 25 | 19,17 ± 2,10 | 36,60 ± 1,05 | 35,60 ± 0,94 | +0,29 | 3/5 | tidak berbeda nyata |
+| + N3 panjang relatif | 24 | 18,50 ± 1,98 | 34,73 ± 0,66 | 34,13 ± 1,89 | -0,38 | 1/5 | tidak berbeda nyata |
+| + N5 kapitalisasi | 24 | 23,01 ± 2,17 | 39,16 ± 1,58 | 39,47 ± 1,62 | +4,13 | 5/5 | lebih baik |
+| + N2 + N3 + N5 | 29 | 22,28 ± 1,71 | 37,56 ± 1,44 | 39,18 ± 1,52 | +3,40 | 4/5 | lebih baik |
+| + `in_quote` | 23 | 18,70 ± 1,56 | 36,07 ± 0,92 | 34,85 ± 0,57 | -0,18 | 1/5 | tidak berbeda nyata |
+| + `in_paren` | 23 | 19,72 ± 1,37 | 37,37 ± 1,31 | 35,69 ± 1,14 | +0,84 | 3/5 | tidak berbeda nyata |
+| + `enclosed` | 23 | 19,26 ± 1,77 | 36,22 ± 0,87 | 34,78 ± 0,54 | +0,38 | 4/5 | tidak berbeda nyata |
+| + `sent_len` | 23 | 18,93 ± 1,53 | 35,58 ± 1,52 | 34,58 ± 0,48 | +0,05 | 1/5 | tidak berbeda nyata |
+| + `n_words_rel` | 23 | 17,99 ± 2,29 | 34,55 ± 1,06 | 33,90 ± 2,78 | -0,89 | 1/5 | tidak berbeda nyata |
+| + `cap_frac` | 23 | 21,25 ± 2,37 | 38,23 ± 2,56 | 37,82 ± 1,89 | +2,37 | 4/5 | lebih baik |
+| + `all_cap` | 23 | 21,32 ± 2,84 | 38,39 ± 2,31 | 36,80 ± 2,54 | +2,44 | 4/5 | lebih baik |
+
+**Ketahanan terhadap seed sampling negatif** (selisih EM terhadap baseline pada seed yang sama; baseline seed 1
+19,79 dan seed 2 19,52 sama dengan E0):
+
+| konfigurasi | seed 0 | seed 1 | seed 2 | positif di ketiga seed |
+|---|---|---|---|---|
+| + N5 kapitalisasi | +4,13 | +2,67 | +3,38 | ya |
+| + N2 + N3 + N5 | +3,40 | +1,94 | +3,88 | ya |
+| + `cap_frac` | +2,37 | +3,26 | +3,52 | ya |
+| + `all_cap` | +2,44 | -0,28 | +0,80 | tidak |
+
+Pengamatan:
+
+- Terbukti pada data ini: menambahkan N5 menaikkan EM CV answerable 2,7 sampai 4,1 poin pada ketiga seed
+  (lebih besar dari R = 0,91), dan hit@3 naik dari 34,76 menjadi 39,47 (seed 0). Seluruh 5 fold membaik pada
+  seed 0.
+- `cap_frac` konsisten di tiga seed (+2,37, +3,26, +3,52); `all_cap` tidak (seed 1: -0,28). Kenaikan N5 sebagian besar
+  datang dari `cap_frac`, tetapi kedua fitur bersama (+4,13 / +2,67 / +3,38) lebih tinggi dari `cap_frac` sendiri pada
+  seed 0 saja; selisih keduanya pada seed 1 dan 2 masih di dalam kisaran R sehingga belum dapat dikatakan
+  kombinasi lebih baik dari `cap_frac` saja.
+- N2 (kutip dan kurung) dan N3 (panjang relatif) tidak berbeda nyata dari baseline, baik sebagai kelompok maupun
+  per fitur. `in_paren` (+0,84) berada di bawah R.
+- Menambahkan N2 dan N3 ke N5 tidak membantu: 22,28 vs 23,01 (selisih -0,73 ≤ R, tidak berbeda nyata; F1 turun
+  dari 39,16 ke 37,56).
+- Hipotesis (belum diuji): N5 membantu karena sebagian besar jawaban berupa entitas atau tanggal berawalan kapital
+  (rata-rata `all_cap` pada positif 0,356 vs 0,039 pada semua kandidat) sehingga fitur ini memisahkan jawaban
+  dari frasa biasa lebih tajam daripada `first_cap` yang hanya melihat kata pertama. Hipotesis N2 (batas lewat
+  kutip/kurung) dan N3 tidak didukung data ini; kemungkinan `n_words` sudah memuat informasi N3.
+- Batasan: satu dataset, 5 fold, sd antar fold 1,4-2,8 poin EM; kenaikan dihitung terhadap baseline dengan
+  sampling latih yang sama.
