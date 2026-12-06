@@ -1747,7 +1747,7 @@ Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
   fold -0,4832; -0,4518; -0,0964; -0,0964; -0,0964.
 - File submission validation 4 model (threshold 0): 2.003 baris, jawaban kosong 780 (38,94%), terisi 1.223 (61,06%);
   `evaluate`: EM 78,38, F1 84,96, score 81,67. ZIP `m2_ens_span_xl42_xl13_mdb_mdb13_thr0_validation.zip` berisi
-  `submission.csv` (disalin ke Google Drive). Belum disubmit ke Codabench.
+  `submission.csv` (disalin ke Google Drive). Disubmit ke Codabench kemudian (lihat submission kelima).
 
 ### Pengamatan
 
@@ -1768,3 +1768,13 @@ Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
   jujur dengan pemilihan = 81,29.
 - Hipotesis (belum diuji): ensemble sudah jenuh karena kesalahan XLM-R large dan mDeBERTa sebagian besar sama, sehingga
   anggota tambahan hanya menambah variasi kecil.
+
+## 2026-12-07 — Codabench Validation Phase: submission kelima (ensemble span 4 model)
+
+- File: `m2_ens_span_xl42_xl13_mdb_mdb13_thr0_validation.zip` (notebook 07, konfigurasi `4 model, sama rata`,
+  threshold 0). Disubmit atas arahan asdos (asdos menyatakan boleh disubmit walaupun skor validation tidak lebih
+  tinggi dari submission sebelumnya).
+- Hasil Codabench: Exact Match 0,7838; Token F1 0,8496; Score 0,8167 (submission ID 1085478, 2026-12-07 01:38).
+  Sama dengan `src/evaluate.py` (EM 78,38, F1 84,96, score 81,67).
+- Dibanding submission keempat (3 model, 0,8185): -0,0018. Skor terbaik di Codabench tetap submission keempat.
+- Peringkat leaderboard belum dicek setelah submission ini.
