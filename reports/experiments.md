@@ -1515,3 +1515,147 @@ Pengamatan:
 **Konfigurasi ranker final M1 (dipilih lewat CV train saja):** baseline 22 fitur + N5 (`cap_frac`, `all_cap`) +
 `prev_cap_in` + `next_cap` = 26 fitur. Konfigurasi ini dan baseline 22 fitur dievaluasi sekali di validation pada
 Langkah 4. Seleksi dilakukan pada CV yang sama dengan evaluasi sehingga EM CV cenderung optimistis.
+
+### M1 keputusan no-answer di train: AUC fitur level soal dan classifier kecil (E8, 2026-12-06)
+
+Notebook `notebooks/02m_m1_no_answer_cv.ipynb`, kode `src/m1_noans.py`, hasil di `outputs/m1_ablation/noans_*.csv`.
+Semua di train (CV 5-fold per passage); validation tidak dipakai. 8.042 soal: 4.491 answerable, 3.551 unanswerable
+(44,16% unanswerable, sehingga jawaban kosong untuk semua soal bernilai 44,16 EM = F1 = score).
+
+Metode:
+
+- Skor top-1 out-of-fold untuk semua soal train (termasuk unanswerable) dari ranker yang dilatih di fold lain (seed
+  sampling negatif 0, 1, 2). Dua ranker: baseline 22 fitur (EM top-1 answerable 18,88 / 19,80 / 19,53) dan final 26
+  fitur = baseline + `cap_frac`, `all_cap`, `prev_cap_in`, `next_cap` (25,96 / 25,90 / 25,01).
+- Keputusan: jawab dengan top-1 jika skor atau probabilitas ≥ tau, selain itu kosong. Tau dipilih pada grid 0..1
+  (langkah 0,005, plus 1,01) di fold latih dan dipakai di fold uji; untuk classifier tau dipilih dari prediksi
+  out-of-fold di dalam fold latih (CV bersarang, 4 lipatan per passage).
+- Classifier: HistGradientBoosting (`max_depth=3`, `max_iter=100`, `learning_rate=0.05`, `random_state=0`; hiperparameter
+  ditetapkan di awal, tidak dituning) yang memprediksi P(answerable). Set fitur: A `s1`; B + `s2`, `top5`; C + fitur
+  retrieval; D + fitur soal vs passage. Definisi fitur level soal di docstring `src/m1_noans.py`.
+
+AUC answerable (positif) vs unanswerable per fitur, train, seed 0 (AUC < 0,5 = arah terbalik; AUC_arah = max(AUC, 1 − AUC)):
+
+| fitur | AUC | AUC_arah |
+|---|---|---|
+| `s1` ranker baseline / final | 0,574 / 0,574 | 0,574 / 0,574 |
+| `s2` baseline / final | 0,568 / 0,572 | |
+| `top5` baseline / final | 0,579 / 0,577 | |
+| `sent_tfidf` | 0,618 | 0,618 |
+| `sent_gap` | 0,545 | 0,545 |
+| `overlap_top` | 0,630 | 0,630 |
+| `overlap_max` | 0,641 | 0,641 |
+| `q_len` | 0,413 | 0,587 |
+| `q_miss_frac` | 0,363 | 0,637 |
+| `q_cap_miss` | 0,398 | 0,602 |
+| `q_num_miss` | 0,487 | 0,513 |
+| `has_neg` | 0,485 | 0,515 |
+| `n_sent` | 0,490 | 0,510 |
+| `qword` | 0,481 | 0,519 |
+
+Skor (EM / F1 / score = (EM+F1)/2, % atas semua 8.042 soal; seed 0 kecuali kolom terakhir):
+
+| ranker | keputusan | EM | F1 | score seed 0 | score seed 0 / 1 / 2 | AUC rata-rata |
+|---|---|---|---|---|---|---|
+| baseline 22 | selalu kosong | 44,16 | 44,16 | 44,16 | 44,16 / 44,16 / 44,16 | - |
+| baseline 22 | threshold saja (`s1`) | 43,83 | 43,88 | 43,85 | 43,85 / 43,86 / 44,16 | 0,573 |
+| baseline 22 | classifier A | 43,83 | 43,88 | 43,85 | 43,85 / 44,16 / 44,14 | 0,561 |
+| baseline 22 | classifier B | 44,03 | 44,05 | 44,04 | 44,04 / 44,16 / 44,16 | 0,573 |
+| baseline 22 | classifier C | 45,29 | 46,47 | 45,88 | 45,88 / 45,82 / 46,16 | 0,659 |
+| baseline 22 | classifier D | 45,54 | 47,27 | 46,40 | 46,40 / 46,45 / 46,56 | 0,741 |
+| final 26 | selalu kosong | 44,16 | 44,16 | 44,16 | 44,16 / 44,16 / 44,16 | - |
+| final 26 | threshold saja (`s1`) | 44,16 | 44,16 | 44,16 | 44,16 / 44,16 / 44,16 | 0,571 |
+| final 26 | classifier A | 44,13 | 44,15 | 44,14 | 44,14 / 44,12 / 44,15 | 0,566 |
+| final 26 | classifier B | 44,08 | 44,14 | 44,11 | 44,11 / 44,14 / 44,15 | 0,571 |
+| final 26 | classifier C | 45,66 | 46,86 | 46,26 | 46,26 / 46,38 / 46,51 | 0,658 |
+| final 26 | classifier D | 45,96 | 47,74 | 46,85 | 46,85 / 46,82 / 47,07 | 0,742 |
+
+Selisih score classifier terhadap threshold saja (seed 0 / 1 / 2):
+
+| ranker | A | B | C | D |
+|---|---|---|---|---|
+| baseline 22 | +0,00 / +0,30 / −0,01 | +0,18 / +0,30 / +0,00 | +2,02 / +1,97 / +2,00 | +2,55 / +2,60 / +2,40 |
+| final 26 | −0,02 / −0,03 / −0,01 | −0,05 / −0,01 / −0,01 | +2,10 / +2,23 / +2,35 | +2,70 / +2,67 / +2,91 |
+
+Pengamatan:
+
+- Terbukti pada data ini: dengan skor top-1 ranker saja, keputusan threshold tidak melebihi jawaban kosong untuk
+  semua soal (final 26: 44,16 = 44,16 pada tiga seed; baseline 22: 43,85 / 43,86 / 44,16). AUC `s1` hanya 0,571-0,574.
+  Peningkatan ranker (EM top-1 answerable 18,9 → 26,0) tidak mengubah skor keputusan no-answer pada threshold saja.
+- Terbukti: classifier dengan fitur retrieval dan fitur soal vs passage (C, D) menaikkan score +2,0 sampai +2,9
+  poin terhadap threshold saja pada ketiga seed, untuk kedua ranker; AUC naik dari ≈0,57 menjadi 0,66 (C) dan 0,74 (D).
+  Classifier A dan B (hanya fitur dari ranker) tidak berbeda dari threshold saja (selisih −0,05 sampai +0,30).
+- Fitur dengan AUC_arah tertinggi adalah fitur yang tidak berasal dari ranker: `overlap_max` 0,641, `q_miss_frac` 0,637,
+  `overlap_top` 0,630, `sent_tfidf` 0,618, `q_cap_miss` 0,602, `q_len` 0,587. `q_num_miss`, `has_neg`, `n_sent`,
+  `qword` mendekati 0,5 secara individual.
+- Dengan classifier D, ranker final 26 lebih tinggi dari baseline 22 pada ketiga seed (46,85 / 46,82 / 47,07 vs
+  46,40 / 46,45 / 46,56; selisih +0,45 / +0,37 / +0,51), selisih kecil tetapi searah.
+- Hipotesis (belum diuji): soal unanswerable di data dibuat dengan mengubah entitas atau kata dari soal answerable
+  sehingga lebih banyak kata soal yang tidak muncul di passage (`q_miss_frac` lebih tinggi pada unanswerable).
+  Hanya arah AUC yang mendukung; tidak ada pengecekan langsung terhadap cara pembuatan data.
+- Batasan: skor adalah CV di train (komposisi 44% unanswerable) dan tidak langsung sebanding dengan validation
+  (36% unanswerable). Classifier dilatih pada skor top-1 out-of-fold, sedangkan di validation skor top-1 berasal dari
+  ranker yang dilatih pada seluruh train; pergeseran distribusi ini kecil tetapi belum diukur.
+
+**Konfigurasi final M1, ditetapkan dari hasil CV train sebelum evaluasi validation:** ranker 26 fitur (baseline 22 +
+`cap_frac`, `all_cap`, `prev_cap_in`, `next_cap`, seed sampling 0) dengan keputusan no-answer classifier D (HGB kecil
+di atas `s1`, `s2`, `top5`, fitur retrieval, fitur soal vs passage). Tau dipilih dari prediksi out-of-fold seluruh
+train. Pembanding di validation: baseline 22 fitur + threshold saja (keputusan seperti 02g), serta dua konfigurasi
+atribusi (baseline 22 + classifier D, ranker final + threshold saja). Masing-masing dievaluasi sekali.
+
+### M1 evaluasi final di validation (E9, 2026-12-07)
+
+Notebook `notebooks/02n_m1_final_validation.ipynb`, hasil di `outputs/m1_ablation/validation_final.csv`, prediksi di
+`outputs/predictions/m1_validation_*.csv` (tidak di-commit). Konfigurasi final sudah ditetapkan di E7 dan E8 sebelum
+notebook ini dijalankan. Semua model dilatih di train saja; empat konfigurasi dievaluasi sekali masing-masing di
+validation (2.003 soal: 1.282 answerable, 721 unanswerable; jawaban kosong untuk semua soal = 36,00).
+
+Prosedur: ranker dilatih pada seluruh baris latih (seed sampling 0, label dengan normalisasi saat ini); tabel kandidat
+validation (1.303.629 kandidat, 2.003 soal punya kandidat) dibangun dengan kode yang sama dan kode kategori dipetakan ke
+kode train (0 kategori tidak dikenal; tanpa pemetaan kode kategori tabel validation berbeda dari train). Tau dipilih dari
+train (skor top-1 out-of-fold untuk threshold saja; probabilitas out-of-fold untuk classifier D) lalu dipakai apa adanya
+di validation. Skor dicek ulang lewat `src/evaluate.py` (sama dengan perhitungan notebook). Reproduksi train: EM top-1
+answerable out-of-fold 18,88 (baseline) dan 25,96 (final); score CV classifier D 46,40 dan 46,85, sama dengan E8.
+
+| konfigurasi | tau dari train | EM | F1 | score | AUC | answerable dijawab | unanswerable dikosongkan | EM answerable (dari semua answerable) |
+|---|---|---|---|---|---|---|---|---|
+| baseline 22 + threshold saja | 1,01 | 36,00 | 36,00 | 36,00 | 0,573 | 0,00% | 100,00% | 0,00% |
+| final 26 + threshold saja | 1,00 | 35,80 | 35,83 | 35,81 | 0,571 | 0,86% | 99,45% | 0,00% |
+| baseline 22 + classifier D | 0,765 | 38,49 | 40,93 | 39,71 | 0,741 | 18,80% | 98,06% | 4,99% |
+| **final 26 + classifier D** | 0,750 | **38,54** | **41,07** | **39,81** | 0,740 | 22,62% | 96,39% | 6,01% |
+
+Pembanding cara 02g (tau ditala di validation, optimistis) dan CV di validation:
+
+| konfigurasi | tau terbaik di validation | score dengan tau itu | score CV 5-fold di validation |
+|---|---|---|---|
+| baseline 22 + threshold saja | 0,900 | 37,13 | 36,88 |
+| final 26 + threshold saja | 1,010 | 36,00 | 36,00 |
+| baseline 22 + classifier D | 0,750 | 39,89 | 39,69 |
+| final 26 + classifier D | 0,745 | 39,94 | 39,70 |
+
+EM top-1 pada soal answerable tanpa keputusan no-answer di validation: baseline 22 = 19,03; final 26 = 22,54.
+
+Pengamatan:
+
+- Terbukti pada data ini: konfigurasi final mencapai score 39,81 (EM 38,54, F1 41,07), 3,81 poin di atas jawaban kosong
+  (36,00) dan 2,62 poin di atas angka 02g (37,19, tau ditala di validation). Tau final berasal dari train, bukan dari
+  validation; dengan tau yang ditala di validation score-nya 39,94 (selisih +0,13), dan tau terbaik di validation (0,745)
+  hampir sama dengan tau dari train (0,750).
+- Terbukti: peningkatan berasal dari classifier no-answer. Baseline 22 + classifier D = 39,71 (+3,71 dari kosong),
+  sedangkan threshold saja tidak melampaui jawaban kosong dengan tau dari train (36,00 dan 35,81). AUC answerable vs
+  unanswerable di validation 0,740-0,741 untuk classifier D (train, out-of-fold: 0,742) dan 0,571-0,573 untuk skor
+  top-1, sehingga hasil train bertahan di validation.
+- Sumbangan ranker 26 fitur terhadap score akhir kecil: 39,81 vs 39,71 (+0,10, satu seed, tidak dapat dibedakan dari
+  noise; pada CV train +0,37 sampai +0,51). Sumbangannya terlihat pada EM top-1 answerable: 19,03 → 22,54 (+3,5) di
+  validation, dibanding 18,88 → 25,96 (+7,1) pada CV train. Kenaikan di validation hanya sekitar separuh kenaikan CV;
+  dugaan (hipotesis, belum diuji) bagian dari kenaikan CV berasal dari seleksi fitur pada CV yang sama.
+- Classifier D menjawab 18,8-22,6% soal dan mengosongkan 96,4-98,1% soal unanswerable; EM jawaban pada soal
+  answerable hanya 5,0-6,0% dari seluruh answerable, jadi hampir seluruh score berasal dari mengosongkan soal
+  unanswerable dengan benar.
+- Baseline 22 + threshold dengan tau ditala di validation = 37,13, sedekat angka 02g (37,19); selisih -0,06 sesuai
+  perbedaan data latih (label dengan 45 positif lebih banyak) dan model yang dilatih ulang.
+- Skor M1 (39,81 pada skala (EM+F1)/2 dalam persen) tidak dibandingkan dengan skor M2 (81,85) dalam catatan ini
+  karena keduanya berasal dari metode berbeda; hanya dicatat sebagai angka terpisah.
+- Batasan: satu evaluasi per konfigurasi, satu seed ranker di validation, 2.003 soal; perbedaan antar konfigurasi
+  classifier (+0,10) tidak dibuktikan signifikan. Classifier dilatih pada skor top-1 out-of-fold, sedangkan di validation
+  skor berasal dari ranker yang dilatih di seluruh train.
