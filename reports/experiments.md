@@ -1413,3 +1413,105 @@ Pengamatan:
   kutip/kurung) dan N3 tidak didukung data ini; kemungkinan `n_words` sudah memuat informasi N3.
 - Batasan: satu dataset, 5 fold, sd antar fold 1,4-2,8 poin EM; kenaikan dihitung terhadap baseline dengan
   sampling latih yang sama.
+
+### M1 fitur baru, putaran 2: N6 dan N1 di atas baseline + N5 (E6, 2026-12-06)
+
+Notebook `notebooks/02k_m1_new_features2.ipynb`, kode `src/m1_newfeat.py` (`extra_feature_table`), hasil di
+`outputs/m1_ablation/new_features2_*.csv`. Protokol sama dengan E5. Pembanding = baseline + N5 (24 fitur),
+dijalankan ulang dan sama dengan E5 (EM 23,01 ± 2,17; `assert` lolos). R = 0,91 (dari baseline 22 fitur, diasumsikan
+berlaku juga untuk pembanding ini).
+
+Definisi fitur:
+
+| kelompok | fitur | definisi | hipotesis awal |
+|---|---|---|---|
+| N6 konteks tepi | `prev_cap_in` | kata tepat sebelum kandidat berkapital, di kalimat yang sama, dan bukan kata pertama kalimat | span terlalu pendek jika tetangga berkapital |
+| | `next_cap` | kata tepat sesudah kandidat berkapital, di kalimat yang sama | idem |
+| | `prev_digit`, `next_digit` | tetangga memuat angka | idem untuk angka |
+| | `prev_func`, `next_func` | tetangga kata fungsi (daftar `FUNC_WORDS`) | kata fungsi menandai tepi yang tepat |
+| N1 BM25 kalimat | `bm25` | skor BM25 (k1 1,5; b 0,75; IDF retriever; panjang rata-rata = rata-rata kalimat passage) | skor TF-IDF (G2) tidak berpengaruh di E1; BM25 menimbang panjang kalimat |
+| | `bm25_ratio` | `bm25` / skor tertinggi di passage | idem |
+| | `bm25_rank` | peringkat kalimat di antara semua kalimat passage (1 = terbaik) | idem |
+
+Cek: tokenisasi ≠ `n_words`: 0; NaN: 0; `bm25_rank` = 1 pada 93,9% kandidat dari kalimat peringkat 1 TF-IDF.
+Rata-rata (semua kandidat / positif): `prev_cap_in` 0,203 / 0,082; `next_cap` 0,226 / 0,081; `prev_func` 0,173 / 0,320;
+`next_func` 0,178 / 0,263; `bm25` 12,6 / 14,7.
+
+**Hasil (selisih EM terhadap baseline + N5)**
+
+| konfigurasi | n fitur | EM ans | F1 ans | hit@3 | selisih EM | fold lebih baik | catatan |
+|---|---|---|---|---|---|---|---|
+| baseline + N5 (pembanding) | 24 | 23,01 ± 2,17 | 39,16 ± 1,58 | 39,47 ± 1,62 | 0 | - | baseline |
+| + N6 konteks tepi | 30 | 24,27 ± 1,52 | 39,70 ± 1,83 | 40,95 ± 1,58 | +1,25 | 4/5 | lebih baik |
+| + N1 BM25 kalimat | 27 | 21,66 ± 2,45 | 38,04 ± 2,19 | 38,35 ± 2,32 | -1,36 | 1/5 | lebih buruk |
+| + N6 + N1 | 33 | 23,93 ± 1,71 | 39,15 ± 2,23 | 41,17 ± 1,20 | +0,92 | 4/5 | lebih baik |
+| + `prev_cap_in` | 25 | 24,20 ± 1,10 | 39,93 ± 2,60 | 40,08 ± 1,46 | +1,19 | 4/5 | lebih baik |
+| + `next_cap` | 25 | 23,39 ± 1,89 | 38,81 ± 1,59 | 39,30 ± 2,25 | +0,38 | 4/5 | tidak berbeda nyata |
+| + `prev_digit` | 25 | 22,24 ± 0,74 | 39,10 ± 0,99 | 39,30 ± 1,13 | -0,77 | 2/5 | tidak berbeda nyata |
+| + `next_digit` | 25 | 22,23 ± 2,75 | 38,92 ± 2,70 | 38,91 ± 1,94 | -0,79 | 1/5 | tidak berbeda nyata |
+| + `prev_func` | 25 | 22,19 ± 1,72 | 39,08 ± 1,44 | 38,81 ± 1,13 | -0,82 | 1/5 | tidak berbeda nyata |
+| + `next_func` | 25 | 22,12 ± 2,23 | 38,41 ± 1,68 | 38,74 ± 1,45 | -0,89 | 0/5 | tidak berbeda nyata |
+| + `bm25` | 25 | 22,15 ± 1,90 | 38,54 ± 1,97 | 38,67 ± 2,28 | -0,87 | 1/5 | tidak berbeda nyata |
+| + `bm25_ratio` | 25 | 22,50 ± 2,24 | 38,81 ± 1,44 | 38,63 ± 2,17 | -0,51 | 1/5 | tidak berbeda nyata |
+| + `bm25_rank` | 25 | 22,02 ± 1,28 | 38,26 ± 1,42 | 38,51 ± 1,71 | -0,99 | 0/5 | lebih buruk |
+
+**Ketahanan terhadap seed sampling negatif** (pembanding seed 1: 22,46; seed 2: 22,90):
+
+| konfigurasi | seed 0 | seed 1 | seed 2 | positif di ketiga seed |
+|---|---|---|---|---|
+| + N6 konteks tepi | +1,25 | +3,54 | +1,90 | ya |
+| + N6 + N1 | +0,92 | +2,98 | +2,19 | ya |
+| + `prev_cap_in` | +1,19 | +1,72 | +1,47 | ya |
+
+Pengamatan:
+
+- Terbukti pada data ini: N6 menaikkan EM CV di atas baseline + N5 pada ketiga seed (+1,25 / +3,54 / +1,90) dan
+  hit@3 dari 39,47 menjadi 40,95. Kenaikan seed 0 hanya sedikit di atas R (0,91); pada seed 1 dan 2 lebih besar.
+- Dalam N6, hanya `prev_cap_in` yang melewati R sendirian (+1,19 / +1,72 / +1,47). Fitur tetangga lain (angka, kata
+  fungsi, `next_cap`) tidak berbeda nyata. Hipotesis "kata fungsi menandai tepi yang tepat" tidak didukung.
+- N1 (BM25) tidak membantu: sebagai kelompok -1,36 (lebih buruk), dan menambahkannya ke N6 menurunkan EM dari 24,27
+  ke 23,93 (selisih -0,34 ≤ R, tidak berbeda nyata). Hipotesis bahwa BM25 memperbaiki sinyal retrieval tidak didukung;
+  kemungkinan (hipotesis) 94% kandidat berasal dari kalimat yang peringkat BM25-nya sama dengan TF-IDF.
+- N4 (panjang vs tipe tanya) tidak diuji. Alasan (hipotesis, tidak diuji): HGB dapat mempelajari interaksi `qword` ×
+  `n_words` sendiri, dan statistik panjang jawaban per tipe tanya berasal dari label sehingga harus dihitung ulang
+  di tiap fold latih agar CV bersih.
+- Konfigurasi ranker terbaik sejauh ini: baseline + N5 + N6 (30 fitur), EM CV 24,27 (seed 0) dibanding baseline awal
+  18,88. Seleksi di atas dilakukan pada CV yang sama sehingga angkanya cenderung optimistis; angka yang tidak bias
+  hanya dari evaluasi validation sekali pada Langkah 4.
+
+### M1 pemangkasan fitur lemah di atas B2 (E7, 2026-12-06)
+
+Notebook `notebooks/02l_m1_pruning.ipynb`, hasil di `outputs/m1_ablation/pruning_*.csv`. Protokol sama dengan E5-E6.
+Acuan B2 = baseline + N5 + N6 (30 fitur); dijalankan ulang dan sama dengan E6 (EM 24,27; `assert` lolos). R = 0,91.
+Setiap konfigurasi dijalankan pada seed sampling negatif 0, 1, 2. Daftar fitur yang dibuang berasal dari E3/E4/E6:
+
+- "importance ~ 0" (E4): `prev_punct`, `sent_rank`, `at_sent_start`, `has_digit`.
+- `has_year` (E3: penghapusan menaikkan EM +1,46 pada baseline).
+- "N6 lemah" (E6: tidak berbeda nyata): `next_digit`, `prev_func`, `next_func`, `prev_digit`. N6 yang tersisa:
+  `prev_cap_in`, `next_cap`.
+
+| konfigurasi | n fitur | EM seed 0 | F1 seed 0 | hit@3 seed 0 | EM seed 0 / 1 / 2 | EM rata-rata 3 seed | selisih vs B2 (seed 0 / 1 / 2) |
+|---|---|---|---|---|---|---|---|
+| B2 (acuan) | 30 | 24,27 ± 1,52 | 39,70 | 40,95 | 24,27 / 26,00 / 24,80 | 25,02 | - |
+| B2 − `has_year` | 29 | 24,95 ± 2,36 | 40,29 | 41,08 | 24,95 / 25,42 / 24,80 | 25,06 | +0,69 / −0,58 / 0,00 |
+| B2 − 4 fitur importance ~ 0 | 26 | 25,05 ± 1,49 | 40,17 | 41,75 | 25,05 / 25,64 / 25,70 | 25,46 | +0,78 / −0,36 / +0,90 |
+| B2 − `has_year` − 4 fitur importance ~ 0 | 25 | 24,71 ± 2,23 | 40,04 | 41,63 | 24,71 / 24,44 / 24,88 | 24,68 | +0,44 / −1,56 / +0,08 |
+| B2 − 4 fitur N6 lemah | 26 | 25,96 ± 0,64 | 41,18 | 41,13 | 25,96 / 25,89 / 24,99 | 25,62 | +1,69 / −0,11 / +0,19 |
+| B2 − semua di atas | 21 | 23,97 ± 2,76 | 39,51 | 40,23 | 23,97 / 23,30 / 24,08 | 23,78 | −0,30 / −2,70 / −0,72 |
+
+Pengamatan:
+
+- Terbukti pada data ini: tidak ada pemangkasan yang berbeda nyata dari B2 secara konsisten di ketiga seed. Hanya
+  "B2 − 4 fitur N6 lemah" yang melewati R pada seed 0 (+1,69), tetapi pada seed 1 dan 2 selisihnya −0,11 dan +0,19
+  (≤ R). Rata-rata tiga seed: 25,62 dibanding 25,02 (+0,60, ≤ R).
+- Membuang semua fitur lemah sekaligus (21 fitur) menurunkan EM pada ketiga seed (−0,30 / −2,70 / −0,72), jadi
+  pemangkasan agresif tidak aman pada data ini. Fitur yang tampak tidak berguna satu per satu tidak sepenuhnya
+  dapat dibuang bersama (hipotesis: sebagian saling menggantikan).
+- Aturan protokol memilih konfigurasi dengan EM CV tertinggi (seri: F1, lalu fitur lebih sedikit): pada seed 0 itu
+  "B2 − 4 fitur N6 lemah" (EM 25,96, F1 41,18, 26 fitur). Konfigurasi yang sama juga tertinggi pada rata-rata
+  tiga seed (25,62) dan fiturnya lebih sedikit daripada B2. Karena selisihnya terhadap B2 di dalam kisaran noise
+  pada dua dari tiga seed, keunggulan atas B2 dicatat sebagai lemah, bukan terbukti.
+
+**Konfigurasi ranker final M1 (dipilih lewat CV train saja):** baseline 22 fitur + N5 (`cap_frac`, `all_cap`) +
+`prev_cap_in` + `next_cap` = 26 fitur. Konfigurasi ini dan baseline 22 fitur dievaluasi sekali di validation pada
+Langkah 4. Seleksi dilakukan pada CV yang sama dengan evaluasi sehingga EM CV cenderung optimistis.
