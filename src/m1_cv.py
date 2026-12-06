@@ -222,13 +222,16 @@ def rank_metrics(table, rows, scores, records, answerable_q, golds=None):
     return pd.DataFrame(out, columns=["qidx", "EM", "F1", "hit3"])
 
 
-def run_cv(table, X, records, fold_of_q, features, train_rows, model_seed=0, golds=None, name=""):
+def run_cv(table, X, records, fold_of_q, features, train_rows, model_seed=0, golds=None, name="",
+           columns=None):
     """CV 5-fold: latih di fold latih (baris `train_rows`), evaluasi semua kandidat di fold uji.
 
     `X` = feature_matrix(table). Return (per_fold, per_soal): metrik tiap fold (%) dan hasil per
-    soal answerable (untuk perbandingan berpasangan).
+    soal answerable (untuk perbandingan berpasangan). `columns` = nama kolom `X` (default FEATURES);
+    diisi jika `X` diperluas dengan fitur baru.
     """
-    cols = [FEATURES.index(f) for f in features]
+    columns = list(columns) if columns is not None else FEATURES
+    cols = [columns.index(f) for f in features]
     Xc = X[:, cols]
     q = table["qidx"].to_numpy()
     y = table["label"].to_numpy()
