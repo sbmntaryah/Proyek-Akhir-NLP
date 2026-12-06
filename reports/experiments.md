@@ -28,6 +28,9 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-04 | M2 fine-tuned (timpal0l/mdeberta-v3-base-squad2) | lr 3e-5, 3 epoch, threshold 0; epoch terbaik 2; score 79.58 | 76.04 | 83.12 |
 | 2026-12-04 | M2 fine-tuned mDeBERTa (sama) | threshold 1.4251 dituning di validation; score 79.99 (CV 5-fold: EM 76.24, F1 83.14) | 76.54 | 83.45 |
 | 2026-12-04 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa | bobot sama rata 1/3 (ditetapkan sebelum melihat hasil), threshold 0; score 81.85 | 78.43 | 85.27 |
+| 2026-12-07 | M2 fine-tuned mDeBERTa seed 13 (Colab) | lr 3e-5, 3 epoch, threshold 0; epoch terbaik 3; score 79.38 | 75.79 | 82.97 |
+| 2026-12-07 | M2 fine-tuned mDeBERTa seed 13 (sama) | threshold 2.0557 dituning di validation; score 79.74 (CV 5-fold: EM 75.64, F1 82.61) | 76.29 | 83.20 |
+| 2026-12-07 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa s42 + s13 | bobot sama rata 1/4 (ditetapkan sebelum melihat hasil), threshold 0; score 81.67 | 78.38 | 84.96 |
 
 ---
 
@@ -1659,3 +1662,109 @@ Pengamatan:
 - Batasan: satu evaluasi per konfigurasi, satu seed ranker di validation, 2.003 soal; perbedaan antar konfigurasi
   classifier (+0,10) tidak dibuktikan signifikan. Classifier dilatih pada skor top-1 out-of-fold, sedangkan di validation
   skor berasal dari ranker yang dilatih di seluruh train.
+
+## 2026-12-07 — M2: fine-tuning mDeBERTa-v3 base SQuAD 2.0, seed 13 (Colab)
+
+- Notebook: `notebooks/03_m2_train_colab.ipynb`, `PRESET = "mdeberta_base_squad2_seed13"`: semua angka sama dengan
+  `mdeberta_base_squad2` (lr 3e-5, 3 epoch, batch 8 x grad_acc 4 = 32, fp16), hanya `seed = 13`. Zero-shot dilewati
+  (sudah diukur di run seed 42). Tujuan: anggota keempat ensemble level span di `07_m2_span_ensemble.ipynb`.
+- Lingkungan: Google Colab, GPU Tesla T4; Python 3.13.16, torch 2.14.1+cu130 (CUDA 13.0), transformers 5.25.1,
+  accelerate 1.15.0, numpy 2.4.6, pandas 2.2.3, protobuf 7.36.2. Run seed 42 sebelumnya di Kaggle, jadi lingkungan
+  kedua run berbeda.
+- Data: train 8.042 soal -> 8.372 window; validation 2.003 soal -> 2.079 window (sama dengan run seed 42).
+- Training: 786 step, 19,5 menit termasuk evaluasi per epoch (`train_runtime` 1168 detik; `train_loss` rata-rata 0,553).
+  Loss turun dari 1,028 (step 50) ke 0,351 (step 750), tanpa NaN. `FutureWarning` soal `gradient_checkpointing`
+  (deprecated) muncul dan tidak memengaruhi hasil.
+
+| Epoch | EM | F1 | Disimpan |
+|---|---|---|---|
+| 1 | 74,64 | 81,32 | ya |
+| 2 | 75,54 | 82,64 | ya |
+| 3 | 75,69 | 82,90 | ya (terbaik) |
+
+| Konfigurasi | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|
+| fine-tuned, threshold 0 | 62,71 | 75,79 | 82,97 | 66,30 | 77,52 | 92,65 |
+| fine-tuned, threshold 2,0557 (dituning) | 60,31 | 76,29 | 83,20 | 65,44 | 76,25 | 95,56 |
+| fine-tuned, CV 5-fold per passage | 60,71 | 75,64 | 82,61 | 65,13 | 76,03 | 94,31 |
+
+- Threshold per fold CV: 0,8124; 2,6313; 1,9615; 1,9615; 2,0557.
+- `evaluate`: threshold 0 EM 75,79, F1 82,97, score 79,38; tuned EM 76,29, F1 83,20, score 79,74.
+- Checkpoint di repo privat Hugging Face `bddaax/m2_mdeberta_squad2_lr3e-5_ep3_seed13`
+  (`config.json`, `model.safetensors`, `tokenizer.json`, `tokenizer_config.json`, `outputs/*`); `outputs/` juga
+  disalin ke Google Drive. Skor resmi `score.py` tidak tercantum pada output yang dikirim.
+
+### Pengamatan
+
+- Dibanding run seed 42 (threshold 0: EM 76,04, F1 83,12, score 79,58): score seed 13 79,38, selisih −0,20, di
+  dalam variasi antar run yang tercatat (≈ ±0,5 score; GPU fp16 tidak deterministik, dan lingkungan berbeda).
+  Dengan threshold dituning: 79,74 (seed 42: 79,99), selisih −0,25.
+- Epoch terbaik berbeda: seed 13 terbaik di epoch 3 (EM naik tiap epoch), seed 42 di epoch 2.
+- Pola threshold sama dengan seed 42: pada threshold 0 model terlalu sering menjawab (62,71% dijawab, EM unanswerable
+  92,65), dan threshold positif yang dituning (2,06; seed 42: 1,43) menaikkan EM unanswerable ke 95,56. Threshold per
+  fold berkisar 0,81-2,63.
+- Belum diuji: apakah anggota keempat menaikkan ensemble; dijalankan di notebook 07 (empat model, bobot sama rata,
+  ditetapkan sebelum melihat hasil).
+
+## 2026-12-07 — M2: ensemble level span empat model (XLM-R large s42, s13 + mDeBERTa s42, s13) (Colab)
+
+- Notebook: `notebooks/07_m2_span_ensemble.ipynb` (Colab, GPU T4; Python 3.13.16, torch 2.14.1+cu130, transformers 5.25.1).
+  Anggota dibaca dari repo privat Hugging Face `bddaax/*`: `xl42` (`m2_xlmr_large_squad2_lr1.5e-5_ep3`), `xl13`
+  (`..._seed13`), `mdb` (`m2_mdeberta_squad2_lr3e-5_ep3`), `mdb13` (`..._seed13`). Semua dilatih hanya dengan `train.jsonl`.
+- Konfigurasi final ditetapkan **sebelum melihat hasil**: empat model bobot sama (1/4), threshold 0 (`FINAL = "4 model,
+  sama rata"`). Konfigurasi lain dihitung hanya sebagai informasi.
+- Waktu inferensi validation (satu model): xl42 150 detik (2.036 window), xl13 157 detik, mdb 74 detik (2.079 window),
+  mdb13 74 detik. `test.jsonl` tidak ada di Drive, jadi hanya validation yang diproses.
+- Pip memberi peringatan konflik versi (`ydf` memerlukan protobuf < 7, `datasets` memerlukan huggingface-hub < 2);
+  tidak memengaruhi notebook ini.
+
+Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
+
+| Konfigurasi | Dijawab (%) | EM | F1 | EM answerable | F1 answerable | EM unanswerable | score |
+|---|---|---|---|---|---|---|---|
+| xl42 | 61,21 | 77,73 | 84,76 | 68,17 | 79,16 | 94,73 | 81,25 |
+| xl13 | 61,06 | 77,58 | 84,70 | 67,86 | 78,97 | 94,87 | 81,14 |
+| mdb | 63,01 | 76,04 | 83,12 | 67,08 | 78,15 | 91,96 | 79,58 |
+| mdb13 | 62,71 | 75,79 | 82,97 | 66,30 | 77,52 | 92,65 | 79,38 |
+| mdb + mdb13 | 62,46 | 76,44 | 83,38 | 67,16 | 78,01 | 92,93 | 79,91 |
+| xl42 + xl13 | 61,06 | 77,78 | 84,74 | 68,25 | 79,13 | 94,73 | 81,26 |
+| xl42 + mdb | 60,46 | 78,03 | 84,62 | 68,25 | 78,54 | 95,42 | 81,32 |
+| xl13 + mdb | 60,66 | 78,38 | 84,74 | 68,64 | 78,57 | 95,70 | 81,56 |
+| 3 model (xl42, xl13, mdb), mdb 0,2 | 61,26 | 78,08 | 84,98 | 68,72 | 79,50 | 94,73 | 81,53 |
+| 3 model, mdb 0,25 | 61,16 | 78,08 | 84,98 | 68,64 | 79,41 | 94,87 | 81,53 |
+| 3 model, mdb 0,4 | 60,76 | 78,33 | 85,01 | 68,64 | 79,07 | 95,56 | 81,67 |
+| 3 model, mdb 0,5 | 60,86 | 78,43 | 84,91 | 68,72 | 78,84 | 95,70 | 81,67 |
+| 3 model, sama rata | 60,86 | 78,43 | 85,27 | 68,80 | 79,48 | 95,56 | 81,85 |
+| 3 model (xl42, xl13, mdb13) | 61,06 | 78,28 | 85,23 | 68,64 | 79,50 | 95,42 | 81,76 |
+| 4 model, XLM-R 0,4 | 61,66 | 77,88 | 84,57 | 68,41 | 78,86 | 94,73 | 81,23 |
+| 4 model, XLM-R 0,6 | 61,01 | 78,33 | 85,15 | 68,64 | 79,29 | 95,56 | 81,74 |
+| **4 model, sama rata (final)** | 61,06 | **78,38** | **84,96** | 68,72 | 79,00 | 95,56 | **81,67** |
+
+- Estimasi tanpa bias pemilihan konfigurasi (konfigurasi ensemble dipilih di fold latih, CV 5-fold per passage): EM
+  77,98, F1 84,60, score 81,29. Konfigurasi terpilih per fold: 3 model sama rata; 3 model mdb 0,5 (dua fold); 4 model
+  XLM-R 0,6; 4 model sama rata.
+- 4 model sama rata dengan threshold dituning lewat CV 5-fold per passage: EM 78,18, F1 84,95, score 81,56; threshold per
+  fold -0,4832; -0,4518; -0,0964; -0,0964; -0,0964.
+- File submission validation 4 model (threshold 0): 2.003 baris, jawaban kosong 780 (38,94%), terisi 1.223 (61,06%);
+  `evaluate`: EM 78,38, F1 84,96, score 81,67. ZIP `m2_ens_span_xl42_xl13_mdb_mdb13_thr0_validation.zip` berisi
+  `submission.csv` (disalin ke Google Drive). Belum disubmit ke Codabench.
+
+### Pengamatan
+
+- Pemeriksaan pipeline: baris model tunggal sama dengan run masing-masing (xl42 81,25; xl13 81,14; mdb 79,58) dan
+  "3 model, sama rata" mereproduksi 81,85 dari catatan sebelumnya.
+- Terbukti pada data ini: menambah anggota keempat **tidak menaikkan** skor. 4 model sama rata = 81,67, lebih rendah
+  0,18 dari 3 model sama rata (81,85). Selisih ini di dalam variasi antar run (±0,5), sehingga tidak dapat dikatakan
+  lebih baik maupun lebih buruk.
+- Mengganti `mdb` dengan `mdb13` di ensemble 3 model memberi 81,76 (selisih -0,09 dari 81,85): kedua seed mDeBERTa setara
+  dalam noise. Dua mDeBERTa saja (`mdb + mdb13`) 79,91, di atas keduanya sendiri (79,58 dan 79,38), kenaikan 0,33-0,53.
+- Semua ensemble yang memuat kedua XLM-R large dan minimal satu mDeBERTa berada di 81,5-81,85, sehingga skor tampak
+  mendatar di sekitar 81,7; menambah bobot mDeBERTa (model yang lebih lemah) tidak menaikkan skor (XLM-R 0,4: 81,23;
+  XLM-R 0,6: 81,74).
+- Dibanding 3 model sama rata, 4 model memiliki F1 answerable lebih rendah (79,00 vs 79,48) dengan EM unanswerable sama
+  (95,56).
+- Threshold yang dituning tidak membantu pada ensemble 4 model: CV 81,56 vs 81,67 pada threshold 0.
+- Konfigurasi yang dipilih per fold berbeda-beda, jadi pemilihan konfigurasi ensemble di validation tidak stabil; estimasi
+  jujur dengan pemilihan = 81,29.
+- Hipotesis (belum diuji): ensemble sudah jenuh karena kesalahan XLM-R large dan mDeBERTa sebagian besar sama, sehingga
+  anggota tambahan hanya menambah variasi kecil.
