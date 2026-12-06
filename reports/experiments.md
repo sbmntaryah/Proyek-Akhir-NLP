@@ -1076,3 +1076,270 @@ dituning -> EM 77,78, F1 85,16, score 81,47.
   tim yang tampil (skor terbaik per tim: 0,9367; 0,8388; 0,8320; 0,8185).
 - Naik +0,38 dari submission ketiga (0,8147).
 
+## 2026-12-06 — M1 eksplorasi fitur: protokol evaluasi (ditetapkan sebelum eksperimen dijalankan)
+
+Latar belakang: arahan mentoring 2026-12-04, M1 boleh ditambah fitur baru dan diuji fitur mana yang
+membantu dan mana yang tidak. Skor turun tidak masalah; semua eksperimen dicatat, termasuk yang gagal.
+Bagian ini hanya berisi inventaris dan protokol; belum ada angka hasil. Perubahan pada protokol
+setelah eksperimen berjalan dicatat sebagai revisi bertanggal, bukan menimpa bagian ini.
+
+### Inventaris 22 fitur dan kelompok
+
+Sumber: `src/m1_features.py` (definisi), `src/m1_ranker.py` (`CAT_FEATURES`, `NUM_FEATURES`).
+Fitur kategorikal 3, numerik 19 (termasuk fitur biner).
+
+| Kelompok | Fitur | Isi |
+|---|---|---|
+| G1 Tipe jawaban | `qword`, `cand_type`, `qword_type` | kata tanya, tipe kandidat berbasis aturan (tanggal/tahun, angka, angka+satuan, nama/entitas, frasa lain), gabungan keduanya |
+| G2 Skor retrieval | `sent_rank`, `sent_score`, `sent_score_ratio` | peringkat kalimat asal (1-3), skor TF-IDF kalimat asal, rasio terhadap kalimat peringkat 1 |
+| G3 Posisi | `sent_idx`, `rel_start`, `at_sent_start`, `at_sent_end` | indeks kalimat asal, posisi relatif kandidat di passage, kandidat di awal/akhir kalimat |
+| G4 Overlap leksikal | `q_overlap_sent`, `cand_q_overlap`, `window_q_overlap`, `dist_q` | porsi kata pertanyaan di kalimat, di dalam kandidat, di jendela +-5 token, dan jarak ke kata pertanyaan terdekat (maks 30) |
+| G5 Panjang dan bentuk | `n_words`, `has_digit`, `has_year`, `first_cap` | panjang kandidat (kata), memuat angka, memuat tahun, huruf pertama kapital |
+| G6 Tepi kandidat | `prev_punct`, `next_punct`, `first_func`, `last_func` | karakter sebelum/sesudah kandidat, kata fungsi (daftar 18 kata) di awal/akhir kandidat |
+
+Keterbatasan yang diketahui dari membaca kode (dicatat sebelum ablation):
+
+- Informasi tumpang tindih antar fitur. `cand_type` (G1) memakai aturan yang sama dengan `has_digit`,
+  `has_year`, `first_cap` (G5); `qword_type` adalah hasil kali `qword` dan `cand_type`. Jadi menghapus
+  satu kelompok belum tentu menghilangkan informasinya. Pasangan lain yang berkaitan: `sent_idx` dengan
+  `rel_start`, `sent_rank` dengan `sent_score_ratio`. Hasil ablation per kelompok dibaca dengan catatan ini.
+- `prev_punct` dan `next_punct` memakai `karakter in "(,;:"`. Untuk kandidat di awal atau akhir passage
+  karakter tersebut berupa string kosong, dan `"" in "..."` bernilai True di Python, jadi fitur bernilai 1
+  secara keliru pada kasus itu. Perilaku ini dipertahankan di baseline supaya hasil lama bisa direproduksi;
+  jumlah kasusnya akan diukur di langkah berikutnya.
+- Beberapa ide fitur baru sebenarnya sudah ada: jarak ke kata pertanyaan terdekat (`dist_q`), kata
+  pertanyaan di jendela +-5 (`window_q_overlap`), diawali kapital (`first_cap`), memuat angka
+  (`has_digit`), peringkat kalimat asal (`sent_rank`), tanda `(` sebelum kandidat (`prev_punct`, sebagian).
+  Fitur baru akan diusulkan terpisah.
+
+### Protokol (berlaku untuk semua konfigurasi)
+
+**Data dan model**
+
+1. Retriever TF-IDF, top-3 kalimat, kandidat 1-30 kata, label cocok EM dengan gold (`src/m1_labels.py`):
+   tidak berubah dari 02d-02h. IDF di-fit dari seluruh passage train (tidak memakai label).
+2. Ranker: `HistGradientBoostingClassifier` hiperparameter default sklearn, `random_state = 0` untuk semua
+   konfigurasi; tiga fitur kategorikal di-ordinal-encode seperti `kind="hgb"`. Catatan: dengan data > 10.000
+   baris, early stopping otomatis aktif dan memakai validation split acak 10% dari baris latih (bukan
+   per soal); ini bagian dari hiperparameter default dan tidak diubah.
+3. Data latih ranker: semua kandidat positif + 50 kandidat negatif acak per soal (`random.Random(seed)`
+   dipakai berurutan atas semua soal train, sama dengan `src/m1_dataset.py`), soal unanswerable ikut
+   menyumbang negatif. Seed sampling dasar = 0.
+4. Cek reproduksi: tabel latih yang dibangun ulang dengan seed 0 harus sama dengan
+   `data/processed/m1_train_rows.pkl` (406.003 baris, 4.485 positif). Jika berbeda, selisihnya dicatat
+   sebelum eksperimen dilanjutkan.
+
+**Cross-validation di TRAIN (dasar pemilihan fitur)**
+
+5. 5-fold `GroupKFold` dengan grup = passage (string `context` yang sama), tanpa shuffle, sehingga fold
+   deterministik dan sama untuk semua konfigurasi. Validation tidak dipakai untuk memilih konfigurasi.
+6. Tiap fold: ranker dilatih dari baris latih (poin 3) milik soal di fold latih saja, lalu dievaluasi pada
+   soal answerable di fold uji dengan SEMUA kandidat soal itu (tanpa sampling negatif). Top-1 = skor
+   probabilitas tertinggi (`argsort` stabil). Jawaban = `context[start:end]`; EM dan F1 dari
+   `src/evaluate.py` (normalisasi kompetisi), gold dengan skor terbaik; hit@3 = ada jawaban benar (EM)
+   di 3 kandidat teratas. Soal unanswerable tidak masuk metrik ranker (sama dengan 02d-02f).
+7. Metrik per konfigurasi: EM, F1, hit@3 pada soal answerable (%), dilaporkan sebagai rata-rata dari 5
+   fold +- simpangan baku antar fold (ddof = 1). Metrik utama untuk pemilihan: EM answerable.
+8. Fitur untuk semua kandidat soal train dihitung sekali dan disimpan di `data/processed/` (tidak
+   di-commit). Konfigurasi hanya memilih kolom dari tabel ini.
+
+**Noise**
+
+9. Baseline (22 fitur) dijalankan dengan 3 seed sampling negatif (0, 1, 2); fold, `random_state` HGB,
+   dan evaluasi tidak berubah. Noise R = selisih terbesar dan terkecil rata-rata EM answerable CV
+   antar tiga seed. Konfigurasi lain dijalankan dengan seed 0 saja dan dibandingkan dengan baseline seed 0.
+10. Aturan baca (ditetapkan sekarang): selisih EM answerable CV terhadap baseline yang <= R ditulis
+    "tidak berbeda nyata". Sebagai informasi tambahan dilaporkan juga pada berapa dari 5 fold
+    konfigurasi lebih baik dari baseline (pasangan fold yang sama).
+
+**Pemilihan dan evaluasi di validation**
+
+11. Konfigurasi final = EM answerable CV tertinggi (seri: F1, lalu jumlah fitur lebih sedikit). Hanya
+    baseline dan konfigurasi final yang dievaluasi di validation, masing-masing sekali, supaya validation
+    tidak ikut menyeleksi.
+12. Evaluasi validation memakai pipeline lengkap seperti 02g: ranker dilatih dari seluruh baris latih
+    (seed 0), skor top-1 + threshold tau dengan grid 0..1 (langkah 0,005) plus 1,01, tau dipilih lewat CV
+    5-fold per passage di validation; dilaporkan EM, F1, score = (EM + F1) / 2 pada tau terbaik dan pada
+    CV, plus AUC answerable vs unanswerable seperti 02h. Baseline dievaluasi ulang lewat jalur kode yang
+    sama dan hasilnya dibandingkan dengan angka 02g yang tercatat (EM 36,25, F1 38,13, tau 0,87).
+
+**Daftar eksperimen (urutan)**
+
+- E0: baseline 22 fitur, seed 0, 1, 2; plus kontrol kandidat acak (seed 0) sebagai acuan batas bawah.
+- E1: leave-one-group-out, 6 konfigurasi (semua fitur kecuali satu kelompok).
+- E2: only-one-group, 6 konfigurasi.
+- E3: pada 1-2 kelompok dengan |selisih EM answerable| terbesar di E1 yang melebihi R, ulangi per fitur
+  (leave-one-out dan only-one). Jika tidak ada yang melebihi R, dipakai 1 kelompok dengan |selisih|
+  terbesar dan dicatat bahwa pilihannya tidak melewati ambang noise.
+- E4: permutation importance model baseline pada tiap fold uji (5 pengulangan per fitur, penurunan EM
+  answerable). Catatan: fitur yang saling berkaitan cenderung terlihat kurang penting.
+- Fitur baru (Langkah 3) memakai protokol yang sama; fitur level soal diuji lewat AUC
+  answerable vs unanswerable, lalu sebagai input keputusan no-answer dibandingkan dengan threshold saja.
+
+### Revisi protokol 2026-12-06: cek reproduksi dan aturan label
+
+- Temuan: tabel latih yang dibangun ulang (seed 0, label dengan normalisasi saat ini) berisi 406.048 baris
+  dan 4.530 positif, sedangkan `data/processed/m1_train_rows.pkl` berisi 406.003 baris dan 4.485 positif
+  (keluaran notebook 02i bagian 2). Cek reproduksi pada poin 4 protokol gagal, dan eksperimen dihentikan.
+- Diagnosis (skrip sementara, dijalankan sekali): himpunan positif di `m1_train_rows.pkl` sama persis dengan
+  himpunan positif jika label dihitung dengan normalisasi `src/evaluate.py` versi sebelum commit 096a1e9
+  (selisih 0 di kedua arah). Dengan normalisasi saat ini ada 45 positif tambahan dan tidak ada yang hilang.
+  Contoh yang tampil semuanya kandidat dengan tanda pisah, mis. gold `11 Desember 1911` dan kandidat
+  `11 Desember 1911 –`: normalisasi lama hanya membuang tanda baca ASCII, normalisasi kompetisi mengubah
+  tanda baca Unicode seperti `–` menjadi spasi. Pickle dibuat 28/11, sebelum normalisasi diubah 03/12.
+- Perubahan protokol:
+  1. Cek reproduksi (poin 4) dilakukan dengan label dari pickle lama (`m1_cv.labels_from_rows`): baris latih
+     seed 0 harus identik (baris, label, offset, 22 fitur). Pada uji 3.000 soal pertama train hasilnya
+     identik (151.481 baris). Pengujian di seluruh train dilakukan di notebook 02i bagian 2.
+  2. Semua eksperimen ablation memakai label dengan normalisasi saat ini (selaras dengan evaluator yang dipakai
+     untuk EM), bukan label pickle lama. Pada uji 3.000 soal, 18 kandidat berubah menjadi positif dan tidak ada
+     yang berubah menjadi negatif.
+  3. Akibat: baseline ablation memakai data latih dengan label sedikit berbeda dari model M1 di 02g
+     (45 positif dari 4.530). Perbandingan baseline pada poin 12 dengan angka 02g (EM 36,25, F1 38,13) tidak
+     diharapkan identik; selisihnya dicatat sebagai pengamatan.
+
+
+### M1 ablation fitur: hasil E0-E4 (2026-12-06)
+
+Notebook `notebooks/02i_m1_ablation.ipynb`, kode `src/m1_cv.py`, tabel per fold dan ringkasan di
+`outputs/m1_ablation/` (`cv_per_fold.csv`, `cv_summary.csv`, `noise_seeds.csv`, `permutation_importance.csv`).
+Protokol seperti bagian sebelumnya: HGB default, train saja, 5-fold GroupKFold per passage, evaluasi pada semua
+kandidat soal answerable fold uji, mean ± sd antar fold. Validation tidak dipakai.
+
+**Cek reproduksi (bagian 2)**
+
+- Tabel kandidat: 5.319.332 baris, 8.042 soal, 4.530 positif (3 fitur kategorikal: 11, 5, 55 kategori).
+- (a) Dengan label pickle lama: 406.003 baris, label sama, offset sama, `fitur_beda: []` (22 fitur identik).
+  Lolos.
+- (b) Dengan label saat ini: 406.048 baris latih, 4.530 positif (pickle lama 4.485). 45 kandidat berubah
+  menjadi positif dan 0 menjadi negatif, sesuai diagnosis pada revisi protokol. Contoh: gold `1258`, kandidat
+  `1258[14] –`; gold `Eisleben`, kandidat `Eisleben–`.
+- Kandidat mulai di posisi 0: 143.316 (2,69%); berakhir di akhir passage: 1.933 (0,036%); `prev_punct` = 1 pada
+  semua kandidat posisi 0 dan `next_punct` = 1 pada semua kandidat akhir passage (1,0). Ini mengonfirmasi
+  kebiasaan `"" in "(,;:"` yang dipertahankan di baseline.
+- 8.042 soal, 4.491 answerable, fold: 1.609 / 1.609 / 1.608 / 1.608 / 1.608 soal.
+
+**E0: baseline dan batas bawah**
+
+| konfigurasi | EM answerable | F1 answerable | hit@3 |
+|---|---|---|---|
+| baseline seed 0 | 18,88 ± 2,15 | 36,22 ± 1,27 | 34,76 ± 0,95 |
+| baseline seed 1 | 19,79 ± 1,88 | 36,64 ± 2,30 | 34,27 ± 0,95 |
+| baseline seed 2 | 19,52 ± 2,02 | 36,88 ± 1,65 | 35,33 ± 2,03 |
+| kandidat acak (seed 0) | 0,13 | 11,07 | 0,69 |
+
+- Noise R = selisih maksimum EM CV antar seed sampling negatif = 0,91 poin EM (18,88; 19,79; 19,52).
+  Selisih ≤ 0,91 dianggap tidak berbeda nyata.
+- Catatan: EM ini dihitung hanya pada soal answerable dengan top-1 dari seluruh kandidat top-3 kalimat, tanpa
+  keputusan no-answer. Angkanya tidak sebanding langsung dengan EM validation 02g (36,25) yang mencakup soal
+  unanswerable dan threshold. Perbandingan baseline pada validation dilakukan pada Langkah 4.
+
+**E1: leave-one-group-out (baseline seed 0 = 18,88)**
+
+| konfigurasi | n fitur | EM ans | F1 ans | hit@3 | selisih EM | fold lebih baik | catatan |
+|---|---|---|---|---|---|---|---|
+| tanpa G1 tipe jawaban | 19 | 12,78 ± 1,49 | 28,09 ± 2,71 | 25,18 ± 1,14 | -6,10 | 0/5 | lebih buruk |
+| tanpa G2 skor retrieval | 19 | 18,28 ± 2,18 | 35,32 ± 3,03 | 34,22 ± 1,97 | -0,60 | 3/5 | tidak berbeda nyata |
+| tanpa G3 posisi | 18 | 18,43 ± 1,63 | 33,82 ± 1,35 | 33,26 ± 1,53 | -0,45 | 3/5 | tidak berbeda nyata |
+| tanpa G4 overlap leksikal | 18 | 15,35 ± 2,21 | 31,79 ± 3,55 | 30,29 ± 2,82 | -3,53 | 0/5 | lebih buruk |
+| tanpa G5 panjang dan bentuk | 18 | 9,82 ± 1,50 | 30,29 ± 2,23 | 21,55 ± 2,00 | -9,07 | 0/5 | lebih buruk |
+| tanpa G6 tepi kandidat | 18 | 16,32 ± 0,88 | 34,47 ± 1,50 | 31,91 ± 0,67 | -2,56 | 1/5 | lebih buruk |
+
+- Terbukti pada data ini: menghapus G5, G1, G4, atau G6 menurunkan EM melebihi R (0,91); G5 terbesar.
+  Menghapus G2 atau G3 turun ≤ R pada EM (G3 menurunkan F1 sebesar 2,4 poin, tetapi sd antar fold 1,35-1,6).
+- Hipotesis (belum diuji): G2 dan G3 tidak berbeda nyata karena informasinya sebagian tertutupi fitur
+  overlap leksikal (G4), bukan karena tidak berguna. Pengujian only-one (E2) tidak memisahkan penjelasan ini.
+
+**E2: only-one-group**
+
+| konfigurasi | n fitur | EM ans | F1 ans | hit@3 | selisih EM | catatan |
+|---|---|---|---|---|---|---|
+| hanya G1 tipe jawaban | 3 | 3,79 ± 0,34 | 14,79 ± 0,66 | 8,17 ± 0,57 | -15,10 | lebih buruk |
+| hanya G2 skor retrieval | 3 | 2,31 ± 0,74 | 5,65 ± 1,05 | 5,36 ± 1,08 | -16,57 | lebih buruk |
+| hanya G3 posisi | 4 | 1,36 ± 0,49 | 17,17 ± 1,04 | 4,17 ± 1,37 | -17,52 | lebih buruk |
+| hanya G4 overlap leksikal | 4 | 1,56 ± 0,58 | 10,66 ± 1,40 | 4,22 ± 1,72 | -17,33 | lebih buruk |
+| hanya G5 panjang dan bentuk | 4 | 10,02 ± 0,78 | 19,04 ± 1,09 | 18,61 ± 2,02 | -8,86 | lebih buruk |
+| hanya G6 tepi kandidat | 4 | 1,25 ± 0,24 | 14,72 ± 1,03 | 3,51 ± 1,01 | -17,63 | lebih buruk |
+
+- Terbukti: tidak ada kelompok yang cukup sendirian. Hanya G5 yang mencapai EM 10,02 (≈ separuh baseline);
+  kelompok lain 1,25-3,79, jauh di atas kontrol acak (0,13) tetapi jauh di bawah baseline.
+- Pengamatan: EM dan F1 tidak bergerak searah. G3 (posisi) dan G6 (tepi) memberi F1 14-17 dengan EM ≈ 1,3:
+  fitur itu memilih span di sekitar jawaban, tetapi tidak membatasi batasnya dengan tepat. Aturan seri
+  (kandidat paling awal) pada kelompok dengan skor identik dapat memengaruhi angka only-one (G2, G3).
+- Hipotesis: G5 menonjol sendirian karena `n_words` membedakan span panjang dari jawaban pendek (lihat E3).
+
+**E3: per fitur pada G5 dan G1** (dipilih otomatis: dua kelompok dengan |selisih E1| > R terbesar)
+
+| fitur | tanpa fitur: EM / F1 / hit@3 (selisih EM) | hanya fitur: EM / F1 / hit@3 |
+|---|---|---|
+| n_words | 10,24 / 30,59 / 22,53 (-8,64, lebih buruk) | 2,36 / 5,69 / 3,89 |
+| has_digit | 18,79 / 36,15 / 34,53 (-0,09, tdk nyata) | 1,27 / 12,26 / 2,56 |
+| has_year | 20,35 / 36,77 / 34,71 (+1,46, lebih baik, 3/5 fold) | 1,94 / 11,00 / 3,56 |
+| first_cap | 18,52 / 36,14 / 34,11 (-0,36, tdk nyata) | 2,36 / 5,76 / 5,45 |
+| qword | 18,65 / 36,34 / 33,91 (-0,23, tdk nyata) | 2,36 / 5,69 / 5,41 |
+| cand_type | 18,46 / 35,55 / 34,72 (-0,42, tdk nyata) | 3,38 / 11,77 / 7,28 |
+| qword_type | 19,12 / 36,68 / 33,86 (+0,24, tdk nyata) | 3,79 / 14,79 / 8,17 |
+
+- Terbukti: dalam G5, `n_words` hampir seluruh kontribusi kelompok (tanpa `n_words` EM 10,24, hampir setara
+  tanpa G5 = 9,82). `has_digit`, `has_year`, `first_cap` masing-masing tidak berbeda nyata saat dihapus.
+- Terbukti: dalam G1, tidak ada satu fitur pun yang saat dihapus menurunkan EM melebihi R, padahal menghapus
+  seluruh G1 menurunkan 6,10. Ini konsisten dengan informasi yang saling menggantikan di dalam G1
+  (`qword_type` = kombinasi `qword` × `cand_type`); hanya hubungan struktural ini yang terbukti dari
+  definisi fitur, kelebihan informasinya sendiri belum dihitung.
+- `hanya qword_type` (3,79) sama dengan `hanya G1` (3,79 / 14,79 / 8,17): hasilnya identik karena `qword_type`
+  sudah memuat `qword` dan `cand_type`.
+- `tanpa has_year` naik +1,46 EM (> R = 0,91) pada 3 dari 5 fold dengan sd 1,25. Selisih ini hanya sedikit di atas
+  R dan tidak konsisten antar fold, jadi diperlakukan sebagai kandidat penghapusan yang perlu dikonfirmasi
+  pada seed lain, bukan sebagai temuan.
+
+**E4: permutation importance** (baseline pada tiap fold uji, 5 pengulangan, penurunan EM answerable; 909 detik)
+
+| set | penurunan EM (mean ± sd antar fold) |
+|---|---|
+| [kelompok] G1 tipe jawaban | 15,40 ± 2,36 |
+| qword_type | 14,81 ± 2,06 |
+| [kelompok] G5 panjang dan bentuk | 14,10 ± 2,06 |
+| n_words | 12,84 ± 2,20 |
+| [kelompok] G4 overlap leksikal | 9,82 ± 1,13 |
+| [kelompok] G3 posisi | 6,82 ± 1,55 |
+| [kelompok] G6 tepi kandidat | 6,81 ± 1,61 |
+| has_year | 5,92 ± 3,39 |
+| dist_q | 4,46 ± 1,62 |
+| qword | 4,42 ± 1,03 |
+| rel_start | 4,05 ± 0,94 |
+| cand_q_overlap | 3,54 ± 0,88 |
+| first_func | 3,23 ± 0,91 |
+| q_overlap_sent | 2,98 ± 1,30 |
+| at_sent_end | 2,91 ± 1,02 |
+| [kelompok] G2 skor retrieval | 2,39 ± 0,93 |
+| last_func | 2,16 ± 0,85 |
+| first_cap | 2,07 ± 1,82 |
+| window_q_overlap | 2,06 ± 0,88 |
+| next_punct | 1,97 ± 1,29 |
+| sent_score | 1,71 ± 0,56 |
+| sent_score_ratio | 1,57 ± 0,73 |
+| sent_idx | 1,54 ± 0,90 |
+| has_digit | 0,15 ± 0,17 |
+| at_sent_start | 0,13 ± 0,22 |
+| sent_rank | 0,12 ± 0,30 |
+| cand_type | 0,08 ± 0,40 |
+| prev_punct | -0,06 ± 0,29 |
+
+- Terbukti: fitur dengan penurunan ≈ 0 saat diacak (`has_digit`, `at_sent_start`, `sent_rank`, `cand_type`,
+  `prev_punct`) tidak dipakai model yang sudah dilatih, dan penghapusannya (E3) tidak mengubah EM
+  untuk `has_digit` dan `cand_type`.
+- Perbedaan metode: `qword_type` saat diacak menurunkan EM 14,81, tetapi saat dihapus (E3) EM tidak berubah
+  (+0,24). Dugaan (hipotesis): model yang dilatih tanpa `qword_type` memperoleh informasi yang sama dari
+  `qword` + `cand_type`, sedangkan model yang sudah dilatih dengannya bergantung pada kolom itu. Ini sesuai
+  catatan protokol bahwa fitur yang berkaitan sulit dibaca dari satu metode. Urutan permutation tidak dipakai sendirian untuk memilih fitur
+  yang dihapus.
+- Kandidat untuk dihapus pada Langkah 4 (hipotesis, perlu diuji CV): `has_year`, `prev_punct`,
+  `sent_rank`, `at_sent_start`, `has_digit` (semuanya lemah di E3/E4). Keputusan akhir mengikuti aturan protokol
+  (EM CV tertinggi, seri: F1, lalu fitur lebih sedikit).
+
+**Ringkasan E0-E4**
+
+- Fitur yang paling berpengaruh: `n_words` (G5) dan kelompok tipe jawaban (G1, lewat `qword_type`).
+- G2 (skor retrieval) dan G3 (posisi) tidak menurunkan EM melebihi noise saat dihapus (EM CV baseline 18,88).
+- Batasan: satu dataset, 5 fold, sd antar fold 1-3 poin EM; hanya baseline yang diulang dengan 3 seed, jadi R
+  dihitung dari baseline dan dipakai untuk semua perbandingan.
