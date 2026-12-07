@@ -216,6 +216,13 @@ def summarize(rows):
     }
 
 
+def count_tokens(tok, messages):
+    """Jumlah token prompt chat. apply_chat_template(tokenize=True) di transformers 5 mengembalikan
+    dict (input_ids, attention_mask), bukan list, jadi prompt di-render sebagai teks lalu ditokenisasi."""
+    text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    return len(tok(text, add_special_tokens=False)["input_ids"])
+
+
 def kind_counts(rows):
     return collections.Counter(r["kind"] for r in rows)
 
@@ -268,9 +275,7 @@ def _check(split, tokenizer_name=None):
         if tokenizer_name:
             from transformers import AutoTokenizer
             tok = AutoTokenizer.from_pretrained(tokenizer_name)
-            ntok = sorted(len(tok.apply_chat_template(build_messages(x, sh), tokenize=True,
-                                                      add_generation_prompt=True))
-                          for x in records)
+            ntok = sorted(count_tokens(tok, build_messages(x, sh)) for x in records)
             print(f"{name}: token prompt median {ntok[len(ntok) // 2]}, "
                   f"p99 {ntok[int(0.99 * (len(ntok) - 1))]}, maks {ntok[-1]}")
     print("OK")
