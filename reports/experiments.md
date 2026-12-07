@@ -1778,3 +1778,70 @@ Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
   Sama dengan `src/evaluate.py` (EM 78,38, F1 84,96, score 81,67).
 - Dibanding submission keempat (3 model, 0,8185): -0,0018. Skor terbaik di Codabench tetap submission keempat.
 - Peringkat leaderboard belum dicek setelah submission ini.
+
+## 2026-12-07 — M3 langkah 1: Qwen3.5-2B zero-shot dan few-shot (Kaggle)
+
+- Kode: `src/m3_llm.py`; notebook `notebooks/08_m3_llm.ipynb` (Kaggle, GPU T4, transformers 5.25.1). Tidak ada training;
+  `train.jsonl` hanya sumber contoh few-shot. Ringkasan di `outputs/m3/step1_*`; keluaran per soal di
+  `outputs/predictions/m3_*` (tidak di-commit).
+- Model: `Qwen/Qwen3.5-2B`, dimuat dengan `AutoModelForCausalLM` -> `Qwen3_5ForCausalLM` (bagian teks saja; 1,88 miliar
+  parameter, VRAM 3,5 GiB setelah dimuat). fp16 lolos cek logit finite, jadi fallback fp32 tidak dipakai.
+- Kernel cepat untuk Gated DeltaNet tidak tersedia (`causal_conv1d` dan `flash-linear-attention` tidak terpasang);
+  transformers memakai implementasi PyTorch referensi (benar tetapi lebih lambat, menurut pesan transformers).
+- Decoding: greedy, maksimal 64 token baru, batch 8 (prompt diurutkan menurut panjang, padding kiri). Uji 6 soal: keluaran
+  batch sama dengan satu per satu (6/6); 0,40 detik/soal (batch) vs 0,63 (satu per satu).
+- Postprocessing (ditetapkan sebelum eksperimen, docstring `src/m3_llm.py`): penanda `TIDAK ADA` atau kosong -> kosong;
+  substring persis -> dipakai; sama jika huruf besar/kecil diabaikan -> potongan asli context (`beda_huruf`); selain itu
+  rentang kata context dengan F1 token tertinggi, panjang n-2..n+2 kata (`mirip`, jika F1 >= 0,5) atau kosong (`dibuang`).
+- Prompt (ditetapkan sebelum melihat hasil): `zs` tanpa contoh; `fs2` = 1 contoh berjawaban + 1 tanpa jawaban;
+  `fs3` = 2 berjawaban + 1 tanpa jawaban. Contoh dari train dengan seed 0, context <= 600 karakter
+  (`qa_6e9c8bd6921f0c42bc05`, `qa_963e6cf137de94f90fb0`, `qa_23067d2f40da49498c67`). Panjang prompt (token) median/maks:
+  zs 213/1.212, fs2 390/1.389, fs3 529/1.528.
+- Aturan pilih (ditetapkan sebelumnya): score tertinggi di 300 soal validation acak (`sample_ids(2003, 300, seed=0)`), seri: EM.
+
+Pemilihan prompt (300 soal validation; detik/soal = waktu generasi total / jumlah soal dengan batch 8):
+
+| Prompt | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable | Dijawab (%) | Bukan substring persis (%) | Detik/soal |
+|---|---|---|---|---|---|---|---|---|---|
+| zs | 51,00 | 60,50 | 55,75 | 61,03 | 75,64 | 32,38 | 87,67 | 5,00 | 0,23 |
+| **fs2 (terpilih)** | 55,00 | 64,54 | 59,77 | 54,36 | 69,03 | 56,19 | 76,33 | 3,33 | 0,30 |
+| fs3 | 53,00 | 64,36 | 58,68 | 52,82 | 70,30 | 53,33 | 79,00 | 3,00 | 0,33 |
+
+Jenis keluaran (% dari 300): zs kosong 12,00 / persis 83,00 / beda_huruf 2,00 / mirip 2,67 / dibuang 0,33; fs2 23,67 / 73,00 /
+1,67 / 1,67 / 0,00; fs3 21,00 / 76,00 / 2,00 / 1,00 / 0,00.
+
+Prompt `fs2` di seluruh validation (n = 2003; 604 detik generasi):
+
+| Konfigurasi | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable | Dijawab (%) | Bukan substring persis (%) | Detik/soal |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen3.5-2B fs2, greedy | 51,87 | 64,37 | 58,12 | 50,70 | 70,24 | 53,95 | 77,23 | 5,04 | 0,30 |
+
+- Jenis keluaran: kosong 22,32%, persis 72,64%, beda_huruf 1,80%, mirip 2,80%, dibuang 0,45%.
+- `src.evaluate` pada `m3_validation_fs2.csv`: EM 51,87, F1 64,37, score 58,12 (sama dengan ringkasan); semua jawaban
+  kosong atau substring persis context (assert lolos).
+
+### Pengamatan
+
+- Terbukti pada data ini: Qwen3.5-2B tanpa fine-tuning (58,12) jauh di atas M1 final (39,81) dan jawaban kosong (36,00),
+  tetapi jauh di bawah M2 (ensemble 81,85; XLM-R large 81,25). Setara dengan XLM-R base zero-shot SQuAD 2.0 (58,91).
+- Kelemahan terbesar adalah no-answer: model menjawab 77,23% soal padahal 36% soal unanswerable; EM unanswerable 53,95
+  (M2 XLM-R large: 94,73). Di uji 6 soal, 4 dari 5 soal unanswerable dijawab dengan potongan context yang tampak masuk akal.
+- Contoh few-shot menggeser model ke arah mengosongkan: dibanding zs, fs2 menaikkan EM unanswerable (32,38 -> 56,19) dan
+  menurunkan EM answerable (61,03 -> 54,36) di subset yang sama.
+- Selisih fs2 vs fs3 (1,09 score) berasal dari 300 soal (1 soal = 0,33 poin EM); belum bisa dianggap nyata. fs2 dipilih
+  sesuai aturan, bukan karena terbukti lebih baik dari fs3.
+- F1 answerable (70,24) jauh di atas EM answerable (50,70): banyak jawaban beririsan dengan gold tetapi batasnya berbeda.
+  Contoh keluaran `beda_huruf` menunjukkan model kadang menyalin satu kalimat penuh. Hipotesis (belum dihitung): jawaban
+  model cenderung lebih panjang dari gold.
+- Postprocessing hanya mengubah 5,04% keluaran (beda_huruf + mirip + dibuang); 94,96% keluaran sudah substring persis atau
+  penanda kosong. Contoh `mirip`: model menambah kata yang tidak ada di context ("Alkitab Kristen" -> "Alkitab") atau
+  mengganti kata ("tidak memiliki" -> "tidak ada").
+- Skor subset fs2 (59,77) dan seluruh validation (58,12) berbeda 1,65 poin; subset 300 soal cukup untuk memilih prompt
+  tetapi bukan estimasi skor akhir.
+- Kecepatan 0,30 detik/soal dengan batch 8 walaupun memakai jalur PyTorch referensi; seluruh validation sekitar 10 menit.
+
+### Eksperimen berikutnya (langkah 2)
+
+- Decoding pada subset 300 yang sama dengan prompt fs2: greedy vs beam search; constrained decoding (hanya potongan context
+  atau `TIDAK ADA`); keputusan no-answer dari selisih log-prob jawaban terbaik vs `TIDAK ADA` dengan threshold dipilih lewat
+  CV 5-fold per passage. Dugaan: threshold no-answer memberi kenaikan terbesar karena EM unanswerable paling rendah.
