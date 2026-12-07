@@ -31,6 +31,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-07 | M2 fine-tuned mDeBERTa seed 13 (Colab) | lr 3e-5, 3 epoch, threshold 0; epoch terbaik 3; score 79.38 | 75.79 | 82.97 |
 | 2026-12-07 | M2 fine-tuned mDeBERTa seed 13 (sama) | threshold 2.0557 dituning di validation; score 79.74 (CV 5-fold: EM 75.64, F1 82.61) | 76.29 | 83.20 |
 | 2026-12-07 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa s42 + s13 | bobot sama rata 1/4 (ditetapkan sebelum melihat hasil), threshold 0; score 81.67 | 78.38 | 84.96 |
+| 2026-12-07 | M3 Qwen2.5-7B-Instruct zero-shot (dipilih di pilot train) | greedy, vLLM, alignment F1 >= 0,5; score 58.47 | 50.72 | 66.22 |
+| 2026-12-07 | M3 Qwen2.5-7B-Instruct few-shot (3 answerable + 2 unanswerable) | sama; score 58.21 | 50.02 | 66.39 |
 
 ---
 
@@ -1778,3 +1780,121 @@ Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
   Sama dengan `src/evaluate.py` (EM 78,38, F1 84,96, score 81,67).
 - Dibanding submission keempat (3 model, 0,8185): -0,0018. Skor terbaik di Codabench tetap submission keempat.
 - Peringkat leaderboard belum dicek setelah submission ini.
+
+## 2026-12-07 — M3: LLM instruct Qwen2.5-7B, zero-shot vs few-shot (Kaggle)
+
+- Kode: `src/m3_llm.py` (prompt, contoh few-shot, parsing, alignment ke span context, skor);
+  notebook `notebooks/08_m3_llm_kaggle.ipynb`. Prediksi: `outputs/predictions/m3_validation_zero-shot.csv`,
+  `outputs/predictions/m3_validation_few-shot.csv` (dan `_raw.csv` berisi keluaran mentah per soal).
+- Model: `Qwen/Qwen2.5-7B-Instruct` (Apache-2.0), tanpa training. Pendekatan: LLM; arsitektur: end-to-end
+  (satu model langsung dari passage + pertanyaan ke jawaban).
+- Lingkungan: Kaggle, GPU Tesla T4 x2 (tensor parallel 2); Python 3.13.16, torch 2.14.0+cu130,
+  transformers 5.20.2, vLLM 0.34.0 (+ `nvidia-cutlass-dsl`). `dtype = float16` karena T4 tidak mendukung
+  bfloat16 (vLLM memberi peringatan cast bfloat16 -> float16). Attention backend: TRITON_ATTN
+  (FlashAttention 2 butuh compute capability >= 8).
+- Prompt (bahasa Indonesia, `src/m3_llm.py`): system prompt "jawab hanya berdasarkan teks"; pesan user berisi
+  teks, pertanyaan, dan tiga aturan: salin potongan teks PERSIS dan sesingkat mungkin, tanpa kalimat atau
+  penjelasan, tulis `TIDAK ADA` jika jawaban tidak ada di teks.
+- Decoding: greedy (`temperature = 0`), `max_tokens = 96`, `max_model_len = 8192`, seed 0.
+- Few-shot: 5 contoh dari train sebagai giliran chat user/assistant (3 answerable + 2 unanswerable,
+  passage <= 80 kata, passage berbeda, `random.Random(0)`), ditetapkan sebelum eksperimen:
+  `qa_90e8d44403e5cde69be7`, `qa_9e306be01de66e0f4294`, `qa_0f76750dad7e50318592` (answerable),
+  `qa_313aad725c0feb7f5abe`, `qa_cbbe575030873b89cb66` (unanswerable).
+- Alignment keluaran ke context (`align`): baris pertama, buang awalan "Jawaban:" dan kutip/markdown di tepi;
+  `TIDAK ADA` -> kosong; lalu berurutan cocok persis, persis setelah tanda baca ujung dibuang, cocok tanpa
+  beda huruf besar/kecil, span context dengan F1 token >= 0,5 (panjang = jumlah kata keluaran ± 2);
+  selain itu kosong. Jawaban akhir selalu kosong atau substring persis context.
+- Protokol: konfigurasi final dipilih di **pilot train** (300 soal acak, seed 0, passage contoh few-shot
+  dikeluarkan; 173 answerable, 127 unanswerable) dengan aturan score tertinggi, seri -> zero-shot.
+  Validation dijalankan sekali untuk kedua konfigurasi setelah pilihan ditetapkan.
+
+**Pilot train (n = 300)**
+
+| Konfigurasi | Dijawab (%) | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| zero-shot | 54,00 | 55,00 | 65,63 | 60,32 | 39,31 | 57,75 | 76,38 |
+| few-shot | 62,00 | 53,67 | 66,96 | 60,31 | 42,77 | 65,83 | 68,50 |
+
+Konfigurasi final (aturan protokol): **zero-shot**.
+
+**Validation (n = 2003)**
+
+| Konfigurasi | Dijawab (%) | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable |
+|---|---|---|---|---|---|---|---|
+| **zero-shot (final)** | 60,36 | 50,72 | 66,22 | 58,47 | 35,57 | 59,78 | 77,67 |
+| few-shot | 69,20 | 50,02 | 66,39 | 58,21 | 40,72 | 66,28 | 66,57 |
+
+Jenis alignment (jumlah soal):
+
+| Jenis | Pilot zero-shot | Pilot few-shot | Val zero-shot | Val few-shot |
+|---|---|---|---|---|
+| persis | 149 | 167 | 1109 | 1271 |
+| tidak_ada | 138 | 113 | 791 | 613 |
+| beda_huruf | 5 | 4 | 39 | 36 |
+| tanpa_tanda_baca | 0 | 0 | 3 | 2 |
+| mirip | 8 | 15 | 58 | 77 |
+| gagal | 0 | 1 | 3 | 4 |
+
+Per kata tanya (validation, zero-shot; EM, F1, dan % dijawab):
+
+| Kata tanya | Soal | EM | F1 | Dijawab (%) |
+|---|---|---|---|---|
+| apa | 679 | 43,30 | 64,70 | 65,98 |
+| kapan | 387 | 50,13 | 64,90 | 50,65 |
+| siapa | 329 | 64,44 | 72,91 | 58,36 |
+| berapa | 317 | 59,31 | 71,89 | 64,35 |
+| di mana | 154 | 35,71 | 53,12 | 62,99 |
+| mana | 56 | 62,50 | 70,55 | 41,07 |
+| mengapa | 26 | 57,69 | 61,04 | 38,46 |
+| bagaimana | 24 | 33,33 | 46,22 | 62,50 |
+| lainnya | 23 | 43,48 | 61,23 | 86,96 |
+| dari mana | 8 | 62,50 | 72,50 | 50,00 |
+
+Waktu dan panjang prompt (vLLM, 2 x T4):
+
+| | Pilot zero-shot | Pilot few-shot | Val zero-shot | Val few-shot |
+|---|---|---|---|---|
+| Waktu inferensi (detik) | 54 | 112 | 307 | 616 |
+| Token prompt median / maks | 343 / 1.995 | 1.753 / 3.405 | 337 / 1.649 | 1.747 / 3.059 |
+
+- `evaluate`: zero-shot EM 50,72, F1 66,22, score 58,47; few-shot EM 50,02, F1 66,39, score 58,21.
+  `make_submission`: kedua ZIP OK, 2003 baris; zero-shot kosong 794 (39,64%), terisi 1209 (60,36%);
+  few-shot kosong 617 (30,80%), terisi 1386 (69,20%).
+
+### Kendala teknis
+
+- vLLM 0.34.0 gagal saat *kernel warmup* (`ModuleNotFoundError: No module named 'cutlass'`, dari modul warmup
+  model lain, MiniMax-M3); model Qwen sudah termuat (7,16 GiB per GPU). Perbaikan: pasang `nvidia-cutlass-dsl`.
+- `apply_chat_template(tokenize=True)` di transformers 5 mengembalikan dict, sehingga hitungan token prompt
+  pada run pertama salah (tercetak 2). Diperbaiki dengan `count_tokens` (render teks lalu tokenisasi).
+  Skor tidak terpengaruh; pilot yang dijalankan ulang setelah perbaikan memberi angka skor identik.
+
+### Pengamatan
+
+- Terbukti: dengan greedy decoding, pilot yang dijalankan ulang setelah restart sesi memberi skor dan jenis
+  alignment yang sama persis, jadi hasil M3 dapat direproduksi pada lingkungan yang sama.
+- Terbukti: zero-shot dan few-shot setara pada skor utama, baik di pilot (60,32 vs 60,31) maupun validation
+  (58,47 vs 58,21, selisih 0,26). Selisih ini tidak dianggap nyata; tidak ada uji signifikansi.
+- Terbukti: contoh few-shot mengubah **komposisi** kesalahan secara konsisten di pilot dan validation: model
+  lebih sering menjawab (validation 60,36% -> 69,20% dijawab), sehingga soal answerable membaik (EM +5,15,
+  F1 +6,50) tetapi soal unanswerable memburuk (EM -11,10). Keuntungan dan kerugian ini hampir saling meniadakan.
+- Terbukti: LLM hampir selalu mematuhi format salinan. Di validation zero-shot, 1109 dari 1209 jawaban terisi
+  sudah persis substring; hanya 3 dari 2003 soal gagal diselaraskan. Kelemahan M3 bukan di format keluaran.
+- Terbukti: selisih F1 dan EM besar (66,22 vs 50,72; pada answerable 59,78 vs 35,57). Dari 10 contoh
+  pilot yang diperiksa, dua jawaban memuat kata tambahan (`tahun 1442`, `dikatakan dapat melebihi 8.5 meter`).
+  Hipotesis (belum diukur di seluruh data): kesalahan utama M3 adalah jawaban terlalu panjang dibanding
+  konvensi anotasi; diuji di analisis kesalahan berikutnya.
+- Terbukti: "di mana" adalah kata tanya terlemah di antara kata tanya dengan >= 100 soal (EM 35,71), sama dengan
+  M2 (XLM-R large "di mana" EM 62,99).
+- Hipotesis (belum diuji): contoh few-shot kedua memiliki jawaban panjang (12 kata) dan dua contoh unanswerable
+  saja tidak cukup mengimbangi kecenderungan menjawab; pengaruh pilihan contoh tidak dipisahkan dalam run ini.
+- Posisi antar model di validation (score): M1 39,81 < M3 58,47 < M2 XLM-R large 81,25 / ensemble 81,85.
+  M3 tidak memakai data latih selain 5 contoh few-shot, sedangkan M2 di-fine-tune dengan 8.042 soal, jadi
+  perbandingan ini tidak setara dari sisi data latih.
+
+### Eksperimen berikutnya (belum dijalankan)
+
+- Analisis kesalahan M3 dengan kategori yang sama seperti M2 (terlalu panjang/pendek, salah no-answer,
+  salah total), per panjang jawaban gold, dan kesepakatan dengan M2 XLM-R large.
+- Prompt v2 yang menekankan jawaban inti terpendek; dibandingkan dengan v1 pada pilot train seed baru,
+  lalu validation sekali.
