@@ -1898,3 +1898,80 @@ Waktu dan panjang prompt (vLLM, 2 x T4):
   salah total), per panjang jawaban gold, dan kesepakatan dengan M2 XLM-R large.
 - Prompt v2 yang menekankan jawaban inti terpendek; dibandingkan dengan v1 pada pilot train seed baru,
   lalu validation sekali.
+
+  ## 2026-12-07 — Codabench Validation Phase: submission ke-8 (M3 Qwen2.5-7B zero-shot)
+
+- File: `m3_validation_zero-shot.zip` (notebook 08, konfigurasi final zero-shot yang dipilih di pilot train),
+  sama isinya dengan `outputs/predictions/m3_qwen7b_v1_validation_zeroshot.csv`.
+- Hasil Codabench: Exact Match 0,5072; Token F1 0,6622; Score 0,5847 (submission ID 1087204, 2026-12-07).
+  Sama dengan `src/evaluate.py` (EM 50,72, F1 66,22, score 58,47).
+- Tujuan: konfirmasi skor resmi M3, bukan menaikkan peringkat. Skor terbaik tim tetap submission keempat (0,8185).
+- Posisi saat dicek: peringkat 53 dari 67 baris leaderboard validation (leaderboard menampilkan beberapa
+  submission per tim).
+
+## 2026-12-07 — M3: analisis kesalahan Qwen2.5-7B zero-shot vs M2 XLM-R large (validation)
+
+- Kode: `src/m2_errors.py` (dipakai apa adanya; kategori sama dengan analisis M2 2026-12-03).
+- Perintah: `python -m src.m2_errors data/raw/validation.jsonl outputs/predictions/m3_qwen7b_v1_validation_zeroshot.csv
+  --compare outputs/predictions/m2_large_validation_thr0.csv --examples 3`.
+- Data: validation, 2003 soal (1282 answerable, 721 unanswerable). Angka M2 diambil dari entri 2026-12-03.
+
+| Kategori | M3 (soal) | M3 (%) | M2 XLM-R large (soal) |
+|---|---|---|---|
+| benar | 1016 | 50,72 | 1557 |
+| unanswerable dijawab | 161 | 8,04 | 38 |
+| answerable dikosongkan | 234 | 11,68 | 94 |
+| jawaban terlalu panjang (memuat seluruh gold) | 429 | 21,42 | 91 |
+| jawaban terlalu pendek (bagian dari gold) | 48 | 2,40 | 102 |
+| beririsan lain | 46 | 2,30 | 45 |
+| salah total (F1 = 0) | 69 | 3,44 | 76 |
+
+M3, answerable per panjang jawaban gold (token):
+
+| Panjang gold | Soal | EM | F1 | Dikosongkan (%) |
+|---|---|---|---|---|
+| 1 | 337 | 36,50 | 48,40 | 25,52 |
+| 2-3 | 496 | 45,36 | 62,57 | 18,15 |
+| 4-6 | 169 | 34,91 | 64,05 | 16,57 |
+| 7-10 | 96 | 26,04 | 66,43 | 9,38 |
+| >10 | 184 | 13,04 | 65,73 | 11,41 |
+
+Kesepakatan EM M3 vs M2 XLM-R large: keduanya benar 954 (47,63%); hanya M3 benar 62 (3,10%); hanya M2 benar
+603 (30,10%); keduanya salah 384 (19,17%). Batas atas oracle (bukan skor nyata): EM 80,83.
+
+Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
+
+- Terlalu panjang: gold `Pempek`, prediksi `Pempek atau empek-empek`; gold `1954`, prediksi `Setelah resmi menjadi
+  prajurit TNI Angkatan Udara pada tahun 1954`; gold `garis khayal ...`, prediksi `sebuah garis khayal ...`.
+- Unanswerable dijawab: "Siapa suami Teungku Bakthy?" -> `Tengku Ahmad Anuek Glee`; "Apa nama bandara Inggris?" ->
+  `Sultan Iskandar Muda International Airport`.
+- Salah total: "Dimana Partai Nazi didirikan?", gold `Jerman`, prediksi `München`; "Kapan negara Belize berdiri?",
+  gold `21 September 1981`, prediksi kalimat tentang 1964 dan 1973.
+
+### Pengamatan
+
+- Terbukti: kesalahan terbesar M3 adalah jawaban **terlalu panjang**, 429 soal (21,42%), hampir 5 kali M2
+  (91 soal). Hipotesis di entri M3 sebelumnya terkonfirmasi. Kesalahan batas jawaban M3 secara total
+  (terlalu panjang + terlalu pendek + beririsan) = 523 soal (26,11%), dibanding M2 238 soal (11,88%).
+- Terbukti: arah kesalahan batas berlawanan dengan M2. M2 lebih sering terlalu pendek (102) daripada terlalu panjang
+  (91), sedangkan M3 hampir selalu terlalu panjang (429 vs 48).
+- Terbukti: EM M3 turun tajam seiring panjang gold (2-3 token 45,36 -> >10 token 13,04), sedangkan F1 tetap
+  62-66 untuk gold >= 2 token. Pada jawaban panjang, isi jawaban biasanya benar tetapi batasnya tidak persis.
+- Terbukti: M3 juga lemah pada keputusan menjawab, di kedua arah: 22,33% soal unanswerable dijawab (161/721; M2 5,27%)
+  dan 18,25% soal answerable dikosongkan (234/1282; M2 7,33%). Untuk gold 1 token, 25,52% dikosongkan.
+- Terbukti: M3 hampir tidak punya keunggulan yang tidak dimiliki M2. Hanya 62 soal (3,10%) benar di M3 tetapi salah
+  di M2, sedangkan 603 soal sebaliknya. Ensemble M2 + M3 paling banyak menaikkan EM 3,10 poin (oracle), dan
+  skor nyata hampir pasti di bawah itu.
+- Hipotesis (belum diuji): sebagian jawaban terlalu panjang berasal dari perbedaan konvensi, bukan salah paham.
+  Model menambahkan kata pengantar (`sebuah`, `pada tahun`, `Setelah ...`) atau alternatif (`atau empek-empek`),
+  sedangkan anotasi memakai frasa inti terpendek. Beberapa "salah total" juga tampak beda granularitas
+  (`München` vs `Jerman`), bukan jawaban yang tidak relevan. Jumlah kasus seperti ini belum dihitung.
+- Hipotesis (belum diuji): soal unanswerable yang dijawab M3 menyebut entitas yang memang ada di passage tetapi
+  untuk relasi yang berbeda, sejalan dengan dugaan M1 bahwa soal unanswerable dibuat mirip soal answerable.
+
+### Eksperimen berikutnya (belum dijalankan)
+
+- Prompt v2 yang meminta frasa inti terpendek (tanpa kata pengantar, tanpa alternatif). Dibandingkan dengan v1 pada
+  pilot train seed baru (seed 1), lalu validation sekali untuk konfigurasi terpilih.
+- Pembanding tanpa GPU: pemangkasan kata pengantar di awal jawaban (mis. `sebuah`, `pada`, `tahun`) dengan aturan
+  yang daftarnya disusun dari train saja, dievaluasi pada keluaran mentah yang sudah ada.
