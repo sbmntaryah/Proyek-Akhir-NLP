@@ -1781,7 +1781,8 @@ Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
 
 ## 2026-12-07 — M3 langkah 1: Qwen3.5-2B zero-shot dan few-shot (Kaggle)
 
-- Kode: `src/m3_llm.py`; notebook `notebooks/08_m3_llm.ipynb` (Kaggle, GPU T4, transformers 5.25.1). Tidak ada training;
+- Kode: `src/m3_qwen35.py` (nama awal `src/m3_llm.py`; diganti 2026-12-08 supaya tidak bentrok dengan M3 Qwen2.5-7B anggota
+  lain yang memakai nama yang sama); notebook `notebooks/08_m3_llm.ipynb` (Kaggle, GPU T4, transformers 5.25.1). Tidak ada training;
   `train.jsonl` hanya sumber contoh few-shot. Ringkasan di `outputs/m3/step1_*`; keluaran per soal di
   `outputs/predictions/m3_*` (tidak di-commit).
 - Model: `Qwen/Qwen3.5-2B`, dimuat dengan `AutoModelForCausalLM` -> `Qwen3_5ForCausalLM` (bagian teks saja; 1,88 miliar
@@ -1790,7 +1791,7 @@ Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
   transformers memakai implementasi PyTorch referensi (benar tetapi lebih lambat, menurut pesan transformers).
 - Decoding: greedy, maksimal 64 token baru, batch 8 (prompt diurutkan menurut panjang, padding kiri). Uji 6 soal: keluaran
   batch sama dengan satu per satu (6/6); 0,40 detik/soal (batch) vs 0,63 (satu per satu).
-- Postprocessing (ditetapkan sebelum eksperimen, docstring `src/m3_llm.py`): penanda `TIDAK ADA` atau kosong -> kosong;
+- Postprocessing (ditetapkan sebelum eksperimen, docstring `src/m3_qwen35.py`): penanda `TIDAK ADA` atau kosong -> kosong;
   substring persis -> dipakai; sama jika huruf besar/kecil diabaikan -> potongan asli context (`beda_huruf`); selain itu
   rentang kata context dengan F1 token tertinggi, panjang n-2..n+2 kata (`mirip`, jika F1 >= 0,5) atau kosong (`dibuang`).
 - Prompt (ditetapkan sebelum melihat hasil): `zs` tanpa contoh; `fs2` = 1 contoh berjawaban + 1 tanpa jawaban;
