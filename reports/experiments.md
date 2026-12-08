@@ -1846,3 +1846,86 @@ Prompt `fs2` di seluruh validation (n = 2003; 604 detik generasi):
 - Decoding pada subset 300 yang sama dengan prompt fs2: greedy vs beam search; constrained decoding (hanya potongan context
   atau `TIDAK ADA`); keputusan no-answer dari selisih log-prob jawaban terbaik vs `TIDAK ADA` dengan threshold dipilih lewat
   CV 5-fold per passage. Dugaan: threshold no-answer memberi kenaikan terbesar karena EM unanswerable paling rendah.
+
+## 2026-12-08 — M3 langkah 2: strategi decoding Qwen3.5-2B (Kaggle)
+
+- Notebook `notebooks/09_m3_decoding.ipynb` (Kaggle, GPU T4; Python 3.13.16, torch 2.11.0+cu130, transformers 5.25.1);
+  kode `src/m3_qwen35.py`. Tanpa training. Prompt `fs2` dan subset 300 soal sama dengan langkah 1; fp16, batch 8, maksimal
+  64 token baru. Ringkasan di `outputs/m3/step2_*`; keluaran per soal di `outputs/predictions/m3_step2_*` (tidak di-commit).
+- Konfigurasi dan aturan pilih ditetapkan sebelum melihat hasil:
+  - `greedy`: greedy bebas (= langkah 1);
+  - `beam4`: beam search 4 berkas, bebas (`length_penalty` bawaan 1,0);
+  - `cons_greedy` / `cons_beam4`: constrained decoding (`prefix_allowed_tokens_fn` + trie token): keluaran hanya boleh potongan
+    context yang dimulai di awal kata (kata = `word_tokens`, sama dengan kandidat M1) dan berakhir di batas kata, atau `TIDAK ADA`;
+  - `logprob`: span terbaik dari constrained greedy **tanpa** penanda, lalu diff = log p(span + EOS) − log p(`TIDAK ADA` + EOS)
+    (jumlah log-prob token, teacher forcing); jawab jika diff > threshold. Threshold dengan fungsi M2 (`best_threshold`,
+    `cv_threshold`, GroupKFold 5 per passage).
+  - Pilih score tertinggi di subset; untuk `logprob` dipakai angka CV, bukan threshold yang dituning; seri: lebih cepat.
+- Cek sebelum dijalankan (lokal, tokenizer Qwen3.5): 15.000 jalan acak di trie 300 soal semuanya substring persis context atau
+  penanda; 191 dari 195 jawaban gold answerable di subset dapat dicapai lewat trie (sisanya gold yang mulai/berakhir di tengah
+  kata, mis. "alah sebuah mesin ...", atau "1560" di "1519-1560)").
+- Uji cepat 8 soal (notebook): beam search berjalan pada model hybrid; keluaran constrained semuanya substring persis atau
+  penanda; log-prob `generate` vs `sequence_logprobs` −1,235 / −0,616 vs −1,236 / −0,610; padding kanan batch 8 vs satu per
+  satu selisih maksimal 0,020 (fp16). Penanda `TIDAK ADA` = 4 token (`T`, `ID`, `AK`, ` ADA`).
+
+Subset 300 soal (detik/soal = generasi + penilaian log-prob, batch 8):
+
+| Konfigurasi | EM | F1 | Score | EM answerable | EM unanswerable | Dijawab (%) | Bukan substring persis (%) | Detik/soal | Threshold |
+|---|---|---|---|---|---|---|---|---|---|
+| greedy | 55,00 | 64,54 | 59,77 | 54,36 | 56,19 | 76,33 | 3,33 | 0,29 | - |
+| beam4 | 49,67 | 60,61 | 55,14 | 49,74 | 49,52 | 79,67 | 3,00 | 1,19 | - |
+| cons_greedy | 54,67 | 64,15 | 59,41 | 53,85 | 56,19 | 76,00 | 0,00 | 0,63 | - |
+| cons_beam4 | 0,00 | 12,28 | 6,14 | 0,00 | 0,00 | 100,00 | 0,00 | 1,24 | - |
+| logprob, threshold 0 | 55,67 | 64,72 | 60,19 | 53,85 | 59,05 | 73,00 | 0,00 | 0,89 | 0 |
+| logprob, threshold dituning (optimistis) | 59,67 | 67,91 | 63,79 | 49,74 | 78,10 | 58,67 | 0,00 | 0,89 | 2,6087 |
+| **logprob, CV 5-fold per passage (terpilih)** | 58,00 | 65,79 | **61,89** | 48,21 | 76,19 | 58,00 | 0,00 | 0,89 | per fold 4,371; 2,609; 4,371; 1,955; 2,609 |
+
+- `greedy` mereproduksi langkah 1 (score 59,77).
+- AUC diff (answerable vs unanswerable, subset): 0,852. Rata-rata diff: answerable 5,68 (median 6,74), unanswerable −2,73
+  (median −1,36).
+
+Seluruh validation, `logprob` (n = 2003; generasi constrained 1.196 detik + penilaian log-prob):
+
+| Konfigurasi | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable | Dijawab (%) | Detik/soal | Threshold |
+|---|---|---|---|---|---|---|---|---|---|
+| logprob, threshold 0 | 52,67 | 64,08 | 58,37 | 49,14 | 66,96 | 58,95 | 72,74 | 0,89 | 0 |
+| logprob, threshold dituning (optimistis) | 58,56 | 67,75 | 63,16 | 43,68 | 58,04 | 85,02 | 52,42 | 0,89 | 3,9196 |
+| **logprob, CV 5-fold per passage** | 58,31 | 67,48 | **62,90** | 42,98 | 57,30 | 85,58 | 51,57 | 0,89 | per fold |
+
+- Semua jawaban substring persis context atau kosong (bukan substring 0%; assert lolos).
+- `evaluate` pada file prediksi: threshold 0 EM 52,67, F1 64,08, score 58,37 (sama). Threshold dituning: EM 58,51, F1 67,70,
+  score 63,11, selisih 1 soal dari ringkasan (58,56 / 67,75 / 63,16). Penyebab: notebook membulatkan threshold ke 4 desimal
+  (3,9196) sebelum menulis file prediksi, sedangkan ringkasan memakai threshold tanpa pembulatan. Diperbaiki setelah run ini
+  (`notebooks/09_m3_decoding.ipynb` menyimpan threshold tanpa pembulatan); angka ringkasan di atas yang dipakai.
+
+### Pengamatan
+
+- Terbukti pada data ini: keputusan no-answer berbasis log-prob adalah satu-satunya strategi decoding yang menaikkan skor.
+  Di seluruh validation, CV 62,90 vs greedy langkah 1 58,12 (+4,78); kenaikan berasal dari soal unanswerable
+  (53,95 → 85,58), dengan EM answerable turun (50,70 → 42,98) karena lebih banyak soal dikosongkan.
+- Selisih log-prob membedakan answerable dari unanswerable jauh lebih baik dari M1 (AUC 0,852 di subset vs 0,740 untuk
+  classifier M1 di validation; beda data, hanya sebagai gambaran).
+- Threshold terbaik positif (CV 1,96-4,37; seluruh validation 3,92): pada threshold 0 model masih memilih span untuk sebagian
+  besar soal unanswerable. Dengan threshold 0, `logprob` setara greedy (58,37 vs 58,12).
+- Constrained decoding saja tidak menaikkan skor (59,41 vs 59,77, beda sekitar 1 soal): postprocessing langkah 1 sudah
+  memetakan hampir semua keluaran yang bukan substring. Nilainya ada pada jaminan substring dan sebagai cara mencari span
+  terbaik untuk `logprob`.
+- Beam search bebas lebih buruk dari greedy (55,14 vs 59,77): pada uji cepat jawaban beam lebih panjang (contoh "40 tahun 6
+  bulan dan 8 hari" vs greedy "40 tahun 6 bulan"), dan EM unanswerable turun (49,52).
+- `cons_beam4` gagal (score 6,14; EM 0, semua soal dijawab, tidak pernah memilih penanda). Dicek dari keluaran per soal:
+  jawaban sangat panjang (median 35 kata, rata-rata 32,0; 67,3% jawaban >= 30 kata, yaitu terpotong batas 64 token), contoh
+  "40 tahun 6 bulan dan 8 hari ketika ayat pertama sekaligus pengangkatannya ...". Pembanding (jawaban tidak kosong):
+  greedy median 2 / rata-rata 4,3 kata; cons_greedy 2 / 4,2; beam4 3 / 7,5 (4,3% >= 30 kata); logprob 2 / 4,8.
+  Hipotesis penyebab (belum diuji, mis. dengan `length_penalty` 0): skor beam = rata-rata log-prob per token
+  (`length_penalty` 1,0), dan menyalin context token demi token hampir tanpa biaya, sehingga berkas terpanjang selalu menang.
+  Beam bebas memperlihatkan kecenderungan yang sama dalam bentuk lebih ringan.
+- Biaya: `logprob` 0,89 detik/soal, sekitar 3 kali greedy (0,29), karena constrained decoding memakai fungsi Python per langkah
+  dan ada satu forward pass tambahan per soal. Beam 4 sekitar 4 kali greedy.
+- Pembanding dalam tim (M3 Qwen2.5-7B-Instruct 4-bit, 4-shot, threshold dari peluang token `NULL` pertama; dicatat anggota lain):
+  dituning 65,54, CV EM 59,36 / F1 70,03. Qwen3.5-2B `logprob` CV 62,90 dengan model lebih kecil (2B vs 7B), fp16, tanpa
+  aturan pemotongan jawaban. Prompt, contoh few-shot, dan postprocessing berbeda, jadi ini bukan perbandingan terkontrol.
+
+### Eksperimen berikutnya (langkah 3)
+
+- LoRA pada Qwen3.5-2B dengan `train.jsonl` saja, dievaluasi dengan decoding terpilih (`logprob`, threshold lewat CV per passage)
+  dan greedy sebagai pembanding.
