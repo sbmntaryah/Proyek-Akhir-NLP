@@ -1929,3 +1929,416 @@ Seluruh validation, `logprob` (n = 2003; generasi constrained 1.196 detik + peni
 
 - LoRA pada Qwen3.5-2B dengan `train.jsonl` saja, dievaluasi dengan decoding terpilih (`logprob`, threshold lewat CV per passage)
   dan greedy sebagai pembanding.
+
+## 2026-12-12 — M1 Fase 1: validitas CV dan analisis soal vs passage (protokol, ditulis sebelum eksperimen dijalankan)
+
+Bagian ini hanya berisi verifikasi baseline dari file hasil yang sudah ada, pengamatan dari catatan lama, dan protokol.
+Belum ada angka hasil baru. Perubahan protokol setelah eksperimen berjalan dicatat sebagai revisi bertanggal.
+Kode: `src/m1_diag.py`, `src/paired_bootstrap.py` (modul baru; kode M1 lama tidak diubah). Notebook:
+`notebooks/02o_m1_cv_validity_probe.ipynb` (langkah 1 dan 2; dijalankan lokal). Langkah 3-5 dikerjakan di notebook 02p setelah
+hasil 02o (langkah 3 bergantung pada langkah 2). Keluaran: `outputs/m1_cvcheck/` (nama baru; tidak ada file lama yang ditimpa).
+
+### Verifikasi baseline dari file asli (tanpa menjalankan ulang)
+
+Sumber: `outputs/m1_ablation/validation_final.csv`, `noans_results.csv`, dan catatan E7-E9 di atas.
+
+| besaran | nilai tercatat |
+|---|---|
+| validation: final 26 + classifier D | EM 38,54; F1 41,07; score **39,81**; AUC 0,740 |
+| validation: baseline 22 + classifier D | score 39,71; AUC 0,741 |
+| validation: jawaban kosong semua soal | 36,00 |
+| CV train: EM top-1 answerable, baseline 22 / final 26 (seed 0 / 1 / 2) | 18,88 / 19,80 / 19,53 dan 25,96 / 25,90 / 25,01 |
+| CV train: score classifier D, baseline 22 / final 26 (seed 0) | 46,40 dan 46,85; AUC 0,741 / 0,742 (rata-rata 3 seed) |
+| CV train: jawaban kosong semua soal | 44,16 |
+| validation: EM top-1 answerable (tanpa keputusan no-answer), baseline 22 / final 26 | 19,03 dan 22,54 |
+
+AUC 0,742 pada permintaan adalah AUC CV train classifier D (final 26); AUC di validation 0,740. Score pembanding validation 39,81
+cocok dengan file hasil. Tidak ada perbedaan antara permintaan dan file asli.
+
+### Pengamatan dari catatan lama (bukan hasil baru)
+
+1. **CV E0-E9 sudah GroupKFold per passage**: `m1_cv.fold_assignments` (grup = string `context`) untuk ranker, dan CV bersarang
+   `classifier_cv` juga `GroupKFold` per passage. Kebocoran "passage yang sama di fold latih dan uji" tidak terjadi pada angka E0-E9.
+2. **25,96 dan angka validation tidak sejenis jika dibandingkan dengan EM keseluruhan.** 25,96 = EM top-1 pada soal answerable di
+   CV train; pembanding sejenis di validation = 22,54 (bukan EM 38,54, yang memasukkan 36% soal unanswerable). Selisihnya 3,42.
+3. **Kesenjangan hanya muncul pada ranker 26 fitur**: baseline 22 fitur CV 18,88 vs validation 19,03 (selisih -0,15), sedangkan
+   kenaikan oleh 4 fitur kapitalisasi +7,08 di CV vs +3,51 di validation (selisih dihitung dari angka tercatat).
+4. **Classifier no-answer tidak menunjukkan kenaikan semu**: kenaikan atas jawaban kosong +2,69 di CV (46,85 - 44,16) vs +3,81
+   di validation (39,81 - 36,00); AUC 0,742 vs 0,740.
+
+HIPOTESIS penyebab kesenjangan ranker 26 fitur (belum diuji): H1 seleksi fitur dilakukan di CV yang sama (sudah dicatat di E7
+sebagai optimisme); H2 kebocoran lewat passage berbeda dari artikel yang sama (data tidak punya id artikel); H3 pergeseran
+distribusi train-validation. Langkah 1 menguji H2 (dan sekaligus mengukur seberapa besar kebocoran jika grup per passage
+dilepas). H1 dan H3 tidak diuji langkah ini.
+
+### Langkah 1: validitas CV (notebook 02o, bagian 1-4)
+
+Skema fold (5 fold, semua tetap `GroupKFold` kecuali `per_soal`):
+
+| skema | definisi | fungsi |
+|---|---|---|
+| `per_soal` | `KFold` acak per soal (seed 0); passage yang sama bisa di fold latih dan uji | pembanding atas (bocor sengaja) |
+| `per_passage` | grup = passage (skema E0-E9) | pembanding |
+| `per_klaster` | grup = klaster passage: dua passage terhubung jika cosine TF-IDF kata (IDF dari passage train) >= **0,3**; klaster = komponen terhubung | pendekatan "artikel sama" |
+
+Ambang 0,3 ditetapkan sebelum eksperimen (0,2 dan 0,5 hanya dilaporkan sebagai sensitivitas: jumlah klaster dan ukuran terbesar).
+
+Yang diukur:
+
+- Ranker: EM top-1 answerable (OOF) untuk baseline 22 dan final 26, seed sampling negatif 0, 1, 2 (HGB default; resep E0).
+- Classifier no-answer D (hiperparameter E8; tau lewat CV bersarang dengan grup sesuai skema) dan threshold saja: score, AUC.
+- Kedekatan data uji ke data latih: untuk tiap soal, cosine maksimum passage-nya ke passage di fold latih; pembanding: cosine
+  maksimum tiap passage validation ke seluruh passage train. Dilaporkan median, p90, dan porsi >= 0,2 / 0,3 / 0,5.
+- Selisih `per_soal` dan `per_klaster` terhadap `per_passage` per seed: paired bootstrap 1000x (resample soal), interval 95%.
+  Noise untuk verdict: ranker 0,91 poin EM (E0); no-answer 0,25 poin score (rentang tiga seed classifier D final 26 di E8).
+  "Tidak terbukti" jika |selisih| <= noise atau interval memuat 0.
+- Reproduksi: `per_passage` seed 0 harus memberi EM 18,88 dan 25,96 serta score classifier D 46,40 dan 46,85 (assert di notebook).
+
+Aturan baca dan keputusan (ditetapkan sekarang):
+
+- `per_soal` lebih tinggi dari `per_passage` melewati noise dan interval > 0 -> kebocoran lewat passage memang menaikkan CV
+  (artinya pengelompokan per passage perlu dan sudah dipakai); bukan bukti bahwa E0-E9 bocor.
+- `per_klaster` lebih rendah dari `per_passage` melewati noise dan interval < 0 di mayoritas putaran -> ada kebocoran lewat passage
+  mirip (H2 terdukung); skema `per_klaster` dipakai untuk eksperimen M1 berikutnya. Jika tidak terdukung, `per_passage`
+  dipertahankan supaya sebanding dengan E0-E9.
+- Median kedekatan `per_passage` dibanding validation: jika kedekatan fold uji ke fold latih (porsi >= 0,3) lebih tinggi dari
+  validation ke train, CV lebih mudah daripada validation (mendukung H2); jika tidak, tidak mendukung.
+- Tidak ada penyetelan di validation: tau berasal dari train (CV), validation hanya dibaca untuk kedekatan passage dan di langkah 2.
+
+Perkiraan waktu notebook 02o: sekitar 20-25 menit (18 putaran ranker sekitar 30 detik, classifier 8-16 detik per putaran, memuat
+fitur beberapa menit; dari waktu 02m). Di bawah 1 jam.
+
+### Langkah 2: analisis soal vs passage (notebook 02o, bagian 5-8)
+
+Definisi (ditetapkan sekarang; `src/m1_diag.py`):
+
+- **Tebakan bahasa** teks: `en` jika jumlah kata fungsi Inggris > Indonesia dan >= 2; `id` jika kata fungsi Indonesia >= Inggris
+  dan >= 1; selain itu `unk`. Ini heuristik daftar kata fungsi buatan sendiri, bukan detektor bahasa; soal pendek (median 5 kata)
+  sering `unk`. `beda_bahasa` = tepat satu dari soal/passage bertebakan `en`, atau soal/passage > 30% huruf non-Latin.
+- **overlap** = porsi kata isi soal (kata tanya dibuang) yang ada di passage (= 1 - `q_miss_frac`). "Hampir tidak ada kata
+  sama" = overlap <= 0,2; overlap = 0 dilaporkan terpisah.
+- **zero_score** = skor TF-IDF kalimat teratas = 0. Kata soal yang tidak ada di kosakata train tidak dihitung, jadi soal dengan
+  semua kata OOV juga zero_score. Saat semua skor 0, retriever mengurutkan kalimat menurut posisi (urutan stabil).
+
+Yang dilaporkan: jumlah dan persen per split dan label untuk beda_bahasa, overlap <= 0,2, overlap = 0, zero_score; tebakan bahasa
+soal x passage; untuk soal answerable, persen kalimat gold di top-1 dan top-3 pada zero_score vs lainnya; contoh nyata (5 per
+kategori, diambil acak seed 0 dari train, bukan dipilih).
+
+**HIPOTESIS langkah 5** (diuji di bagian 8 notebook 02o dengan jawaban yang sudah ada): TF-IDF tidak dapat mencocokkan soal dan
+passage lintas bahasa/ejaan, sedangkan model multibahasa (XLM-R) dapat. Uji: pada validation, per soal EM M2 (XLM-R large, thr 0)
+minus EM M1 final; selisih rata-rata di kelompok bertanda (`beda_bahasa`, `overlap_rendah`, `zero_score`) dikurangi di soal tidak
+bertanda, per label, dengan bootstrap. Hipotesis hanya dianggap didukung jika kelompok >= 30 soal dan interval selisih-ganda tidak
+memuat 0. Jika kelompok `beda_bahasa` hampir kosong, hipotesis lintas bahasa tidak punya cukup kasus untuk diuji dan dicatat
+begitu.
+
+### Catatan untuk langkah 3-5 (dirinci di notebook 02p setelah hasil 02o)
+
+Beberapa fitur yang diminta sudah ada di 14 fitur level soal E8, sehingga bukan fitur baru: similarity maksimum soal ke kalimat
+= `sent_tfidf` (TF-IDF kalimat teratas); selisih top-1 dan top-2 = `sent_gap`; porsi kata soal yang ada di passage = 1 -
+`q_miss_frac` (juga `overlap_top`, `overlap_max`). Yang benar-benar baru dan akan diuji: kemiripan n-gram karakter (3-5)
+soal-kalimat beserta selisih top-1/top-2 (tidak terpengaruh ejaan dan imbuhan), cosine soal-seluruh passage, porsi kata soal yang
+di luar kosakata train, dan penanda beda bahasa jika langkah 2 menunjukkan ada kasusnya. Pembanding: (i) aturan "similarity < t"
+dengan t dipilih di train; (ii) classifier D 14 fitur; (iii) classifier D + fitur baru. Metrik: AUC (acuan 0,742 CV train dan
+0,740 validation) dan score validation (acuan 39,81), tau dari train (jadi tidak ada penyetelan di validation), beberapa seed,
+paired bootstrap terhadap 39,81.
+
+### Hasil langkah 1-2 (notebook 02o, dijalankan lokal 2026-12-12; keluaran `outputs/m1_cvcheck/`)
+
+Reproduksi: assert `per_passage` seed 0 lolos (EM top-1 answerable 18,88 dan 25,96; score classifier D 46,40 dan 46,85).
+Total 18 putaran CV sekitar 8,2 menit.
+
+**Cacat pada 02o (ditemukan saat membaca hasil).** Vektor EM per soal untuk bootstrap disimpan sebagai 0/1 (pecahan), padahal
+label kolom "(poin)" dan noise 0,91 memakai skala persen. Akibatnya kolom "EM top-1 answerable" di `cv_schemes_bootstrap.csv`
+100x terlalu kecil (mis. per_soal vs per_passage seed 0 baseline 22 tertulis +0,01, padahal selisih nyata 20,00 - 18,88 = +1,12)
+dan semua verdict EM di file itu **tidak sah**. Verdict score classifier D tidak terpengaruh (vektor score sudah dalam persen;
+selisih bootstrap cocok dengan selisih rata-rata di `cv_schemes_summary.csv`). Perbaikan: notebook
+`notebooks/02o2_m1_cv_bootstrap_koreksi.ipynb` (bagian 1-4 02o dengan `em_vec = 100 * em_a[~imp]`, keluaran
+`outputs/m1_cvcheck_r2/`, file 02o tidak ditimpa). Verdict EM di bawah sementara dibaca dari rata-rata per seed di
+`cv_schemes_summary.csv` dan harus diganti oleh hasil 02o2.
+
+**Kedekatan data uji ke data latih** (cosine TF-IDF passage maksimum; `leak_similarity.csv`):
+
+| skema | median | p90 | >= 0,2 | >= 0,3 | >= 0,5 |
+|---|---|---|---|---|---|
+| per_soal | 1,000 | 1,000 | 90,8% | 85,3% | 82,9% |
+| per_passage | 0,197 | 0,343 | 48,9% | 17,5% | 1,0% |
+| per_klaster (theta 0,3) | 0,186 | 0,269 | 42,7% | 0,0% | 0,0% |
+| validation -> seluruh train | 0,232 | 0,383 | 65,5% | 27,6% | 2,2% |
+
+Klaster passage (`cluster_info.csv`; 3271 passage unik): theta 0,2 -> 1894 klaster, 50,2% passage di klaster > 1, terbesar 638
+(rantai terlalu longgar); theta 0,3 -> 2891 klaster, 17,7%, terbesar 46; theta 0,5 -> 3238 klaster, 2,0%, terbesar 3.
+
+**Perbandingan skema (rata-rata 3 seed; `cv_schemes_summary.csv`)**:
+
+| skema | EM top-1 ans baseline 22 | EM top-1 ans final 26 | score cls D (22 / 26) | AUC cls D (22 / 26) | threshold saja |
+|---|---|---|---|---|---|
+| per_soal | 20,07 | 26,29 | 46,51 / 47,05 | 0,739 / 0,739 | 44,19 / 44,16 |
+| per_passage | 19,40 | 25,62 | 46,47 / 46,91 | 0,741 / 0,742 | 43,96 / 44,16 |
+| per_klaster | 19,46 | 24,76 | 46,47 / 47,04 | 0,741 / 0,741 | 44,11 / 44,12 |
+
+Selisih terhadap `per_passage` (rata-rata 3 seed; selisih per seed dalam kurung):
+
+| pembanding | ranker | selisih EM top-1 | noise | catatan |
+|---|---|---|---|---|
+| per_soal | baseline 22 | +0,67 (+1,12; +0,71; +0,18) | 0,91 | di bawah noise rata-rata; seed 0 di atas |
+| per_soal | final 26 | +0,67 (+0,29; +0,98; +0,73) | 0,91 | di bawah noise rata-rata; seed 1 di atas |
+| per_klaster | baseline 22 | +0,06 (-0,22; -0,21; +0,60) | 0,91 | tidak ada selisih |
+| per_klaster | final 26 | -0,86 (-1,02; -1,14; -0,43) | 0,91 | arah sama di 3 seed, besar mendekati noise; **tunggu 02o2** |
+
+Untuk score classifier D, 12 paired bootstrap (valid) semuanya "tidak terbukti berbeda": selisih terhadap `per_passage` antara
+-0,14 dan +0,27 (noise 0,25), semua interval memuat 0 (mis. per_klaster final 26 seed 1: +0,27 [-0,07; +0,62]). Skema fold
+tidak mengubah score maupun AUC classifier no-answer.
+
+Kesenjangan CV-validation ranker (EM top-1 answerable, rata-rata 3 seed vs validation 19,03 / 22,54):
+
+| ranker | per_passage | per_klaster | validation | CV - validation (per_passage) | (per_klaster) |
+|---|---|---|---|---|---|
+| baseline 22 | 19,40 | 19,46 | 19,03 | +0,37 | +0,43 |
+| final 26 | 25,62 | 24,76 | 22,54 | +3,08 | +2,22 |
+
+Kenaikan classifier D atas jawaban kosong: CV per_passage +2,32 (baseline 22) dan +2,76 (final 26), validation +3,71 dan +3,81;
+AUC CV 0,741 / 0,742, validation 0,741 / 0,740.
+
+**Pembacaan terhadap aturan yang ditetapkan sebelumnya:**
+
+1. `per_soal` (bocor sengaja) hanya +0,67 EM di atas `per_passage` untuk kedua ranker dan tidak mengubah classifier D. Kebocoran
+   lewat passage yang sama menaikkan CV ranker paling banyak sekitar 0,7 poin; pengelompokan per passage tetap benar dipakai,
+   tetapi dampak lepasnya tidak besar. Verdict resmi menunggu 02o2.
+2. **H2 (kebocoran lewat passage berbeda dari artikel yang sama) tidak terdukung oleh ukuran kedekatan**: validation justru lebih
+   dekat ke train (porsi >= 0,3: 27,6%; median 0,232) daripada fold uji `per_passage` ke fold latih (17,5%; 0,197). Jadi
+   CV `per_passage` bukan lebih mudah daripada validation menurut kemiripan passage. Pada ranker final 26, `per_klaster` memang
+   turun 0,86 (tiga seed searah), tetapi (a) besarnya di bawah noise 0,91, dan (b) bila nyata pun hanya menjelaskan sekitar 28% dari
+   kesenjangan 3,08 (0,86 / 3,08). HIPOTESIS: sisa kesenjangan berasal dari H1 (seleksi 4 fitur kapitalisasi di CV yang sama) dan
+   atau H3 (pergeseran distribusi); keduanya tidak diuji di sini.
+3. Keputusan skema: `per_passage` dipertahankan untuk semua eksperimen M1 berikutnya (sebanding dengan E0-E9). Syarat pindah ke
+   `per_klaster` (interval < 0 di mayoritas putaran setelah koreksi satuan) dinilai ulang dari 02o2; sampai itu, belum pindah.
+4. Classifier no-answer D tidak menunjukkan optimisme CV: selisih antar skema <= 0,14 poin score, AUC 0,739-0,742. Kenaikan di
+   validation (+3,81) justru lebih besar daripada di CV (+2,76).
+5. Skor `threshold saja` (s1) = 44,16 sama dengan jawaban kosong (44,16) di `per_passage`; AUC s1 sendirian 0,57. Jadi aturan
+   sederhana "similarity < t" sudah diperkirakan tidak lebih baik daripada menjawab kosong (diuji resmi di langkah 4).
+
+**Analisis soal vs passage** (`probe_summary.csv`, `retrieval_no_match.csv`; heuristik bahasa dari daftar kata fungsi, bukan
+detektor bahasa):
+
+| split | label | soal | beda_bahasa | overlap = 0 | overlap <= 0,2 | zero_score |
+|---|---|---|---|---|---|---|
+| train | answerable | 4491 | 18 (0,40%) | 94 | 190 (4,23%) | 84 (1,87%) |
+| train | unanswerable | 3551 | 10 (0,28%) | 180 | 316 (8,90%) | 143 (4,03%) |
+| validation | answerable | 1282 | 6 (0,47%) | 32 | 61 (4,76%) | 73 (5,69%) |
+| validation | unanswerable | 721 | 3 (0,42%) | 47 | 68 (9,43%) | 57 (7,91%) |
+
+Median overlap: answerable 0,667, unanswerable 0,500 (train dan validation sama). Tebakan bahasa di train (8042 soal): passage
+bertebakan `en` hanya 4 soal, soal bertebakan `en` 24 soal, soal `unk` 1053 (soal pendek); sisanya soal dan passage `id`.
+
+Pengamatan:
+
+- **Ketidakcocokan bahasa praktis tidak ada**: 28 soal di train (0,35%) dan 9 di validation (0,45%). Contoh nyata yang muncul
+  adalah judul berbahasa Inggris dalam soal Indonesia ("The Fast and the Furious", "Avatar: The Legend of Aang") dan sisa templat
+  wiki berbahasa Inggris dalam passage ("All {{zh-xx}} templates have been merged ..."). Bukan soal Inggris pada passage Indonesia.
+  Fitur penanda beda bahasa di langkah 3 hanya akan aktif pada 28 soal train: **tidak diuji** (terlalu kecil untuk dilatih).
+- **Soal unanswerable dengan sedikit kata sama lebih sering daripada answerable** (overlap <= 0,2: 8,9% vs 4,2% di train; 9,4%
+  vs 4,8% di validation; zero_score 4,0% vs 1,9% di train), tetapi tetap minoritas: 316 dari 3551 unanswerable train (8,9%). Contoh
+  acak (seed 0): "Berapa jumlah cabang dalam klan Miranda?" dengan passage tentang klan Minamoto (21 percabangan) - pertanyaan
+  tentang entitas lain yang namanya mirip; "Siapa suami George Anthony dieer née Monroe?" dengan passage tentang tokoh lain.
+  Artinya sebagian soal unanswerable dibuat dengan mengganti entitas, bukan dengan topik berbeda.
+- **Saat tidak ada kalimat yang cocok (zero_score), retrieval tidak gagal**: untuk soal answerable, kalimat gold ada di top-1
+  pada 66,7% (train, 84 soal) dan 72,6% (validation, 73 soal), lebih tinggi daripada soal dengan skor > 0 (50,8% dan 54,2%); di
+  top-3 95,2% dan 89,0% (semua answerable: 88,9% dan 89,4%). HIPOTESIS (belum diuji): saat semua skor 0, urutan jatuh ke posisi,
+  dan jawaban sering di kalimat pertama (definisi); passage zero_score juga lebih pendek (median 3-4 kalimat), jadi top-3 sudah
+  mencakup hampir seluruhnya. Contoh zero_score: "Apa itu stalakmit?" (ejaan soal "stalakmit" vs "Stalagmit" di passage).
+- Contoh `zero_score` di atas menunjukkan jenis ketidakcocokan yang nyata: **ejaan/imbuhan**, bukan bahasa.
+
+**Hipotesis langkah 5 (TF-IDF tidak bisa mencocokkan lintas bahasa, XLM-R bisa), uji pada validation** (`m1_vs_m2_flagged.csv`;
+M1 = `m1_validation_final.csv`, M2 = `m2_large_validation_thr0.csv`; selisih (M2 - M1) kelompok bertanda dikurangi tidak bertanda):
+
+| kelompok | label | n bertanda | EM M1 bertanda / lain | EM M2 bertanda / lain | selisih-ganda [interval 95%] | verdict |
+|---|---|---|---|---|---|---|
+| beda_bahasa | answerable | 6 | 0,0 / 6,03 | 66,67 / 68,18 | - | kelompok < 30 |
+| beda_bahasa | unanswerable | 3 | 100,0 / 96,38 | 66,67 / 94,85 | - | kelompok < 30 |
+| overlap_rendah | answerable | 61 | 0,0 / 6,31 | 68,85 / 68,14 | +7,02 [-6,25; +18,93] | tidak terbukti |
+| overlap_rendah | unanswerable | 68 | 100,0 / 96,02 | 89,71 / 95,25 | -9,53 [-18,06; -2,56] | berlawanan arah |
+| zero_score | answerable | 73 | 0,0 / 6,37 | 65,75 / 68,32 | +3,80 [-8,95; +14,85] | tidak terbukti |
+| zero_score | unanswerable | 57 | 100,0 / 96,08 | 91,23 / 95,03 | -7,72 [-16,22; -0,85] | berlawanan arah |
+
+- Hipotesis lintas bahasa **tidak dapat diuji**: kelompok `beda_bahasa` hanya 9 soal di validation (< 30).
+- Hipotesis versi "ejaan/overlap rendah": pada soal answerable, M2 tidak lebih buruk di kelompok bertanda (68,85 vs 68,14;
+  65,75 vs 68,32), tetapi M1 di kelompok bertanda 0,0 EM. Itu **bukan bukti kelemahan TF-IDF**: M1 hampir selalu menjawab
+  kosong (EM answerable keseluruhan hanya sekitar 6%), dan semua soal bertanda dijawab kosong. Selisih-ganda answerable memuat 0:
+  **tidak terbukti**.
+- Temuan tak terduga: pada soal **unanswerable** dengan overlap rendah / zero_score, M1 benar 100% (classifier D menjawab kosong
+  untuk semua soal bertanda) sedangkan M2 lebih sering salah di kelompok bertanda (89,7% dan 91,2% vs sekitar 95% di soal lain); selisih-ganda -9,5
+  dan -7,7 dengan interval < 0. Soal dengan sedikit kata sama justru lebih sulit bagi M2 untuk ditolak, sementara sinyal overlap
+  M1 memisahkannya dengan bersih. HIPOTESIS: fitur overlap/kemiripan leksikal M1 menambah informasi di luar skor no-answer M2;
+  diuji di Fase 5 (stacking) dan **bukan** disimpulkan di sini. Catatan: kelompok bertanda kecil (57-68 soal) dan interval
+  bootstrap per soal cenderung sedikit terlalu sempit.
+
+**Ringkasan Fase 1, langkah 1-2.**
+
+- Yang dijalankan: 18 putaran CV (3 skema x 2 ranker x 3 seed) dan probe 10.045 soal.
+- Angka utama: classifier D score 46,47 / 46,91 (per_passage) vs 46,51 / 47,05 (per_soal) vs 46,47 / 47,04 (per_klaster); AUC
+  0,739-0,742; EM top-1 final 26: 25,62 (per_passage), 26,29 (per_soal), 24,76 (per_klaster).
+- Selisih terhadap baseline (`per_passage`): classifier D tidak berbeda (<= 0,14, noise 0,25; 12 bootstrap, semua memuat 0).
+  Ranker: per_soal +0,67 dan per_klaster -0,86 (final 26), di bawah noise 0,91; verdict resmi menunggu 02o2.
+- Verdict: CV `per_passage` tidak terbukti bocor lewat passage mirip (H2 tidak terdukung; validation bahkan lebih dekat ke
+  train); no-answer classifier tidak optimistis di CV. `per_passage` dipertahankan. Hipotesis lintas bahasa tidak teruji (9
+  soal); ketidakcocokan bahasa hampir tidak ada; masalah nyata adalah soal unanswerable dengan sedikit kata sama (sekitar 9%).
+- Alasan (HIPOTESIS): kesenjangan CV-validation 3,08 poin pada ranker 26 fitur sebagian kecil dijelaskan H2 (maksimum sekitar
+  28%); sisanya H1/H3, tidak diuji.
+- Dibatalkan/tidak dijalankan: fitur penanda beda bahasa (28 kasus train).
+
+### Protokol langkah 3-5 (ditetapkan sebelum notebook 02p dijalankan)
+
+Kode: `src/m1_nafeat.py` (baru), `src/paired_bootstrap.py` (+ `auc_diff_bootstrap`). Notebook: `notebooks/02p_m1_noanswer_features.ipynb`
+(lokal, CPU; sekitar 10 menit; keluaran `outputs/m1_nafeat/`, nama baru). Tidak ada kode M1 lama yang diubah.
+
+**Fitur baru** (`NEW_QF`; model teks dilatih dari passage train saja): `cng_max` dan `cng_gap` (cosine TF-IDF n-gram karakter 3-5
+soal vs kalimat terbaik, dan selisih kalimat 1-2), `cng_pass` (soal vs seluruh passage, n-gram karakter), `w_pass` (soal vs
+seluruh passage, kata), `q_oov` (porsi kata soal di luar kosakata passage train), `q_soft_miss` (porsi kata soal >= 4 huruf tanpa
+kata passage berawalan 4 huruf sama; mencerminkan temuan langkah 2 bahwa ketidakcocokan utama adalah ejaan/imbuhan). Penanda beda
+bahasa **tidak dibuat** (28 soal train, langkah 2). Similarity maksimum, selisih top-1/top-2, dan porsi kata soal di passage sudah
+ada di classifier D (`sent_tfidf`, `sent_gap`, `q_miss_frac`) dan bukan fitur baru.
+
+Catatan jujur: saat menguji modul fitur, AUC univariat enam fitur baru sempat dicetak untuk train dan validation (sanity check).
+Himpunan enam fitur tidak diubah setelah itu; tidak ada fitur yang dibuang atau dipilih berdasarkan validation.
+
+**Varian yang dibandingkan** (ranker final 26; seed sampling negatif 0, 1, 2; semua latih di train, tau dari train):
+
+| kode | keputusan no-answer |
+|---|---|
+| `D` | classifier D, 14 fitur (baseline; seed 0 harus memberi score validation 39,81 dan AUC 0,740: assert) |
+| `D+baru` | classifier D + 6 fitur baru (20 fitur) |
+| `aturan <ukuran>` | jawab jika ukuran >= t; ukuran: `s1` (skor ranker), `sent_tfidf`, `cng_max`, `cng_pass`, `w_pass`, `1 - q_soft_miss`; t dipilih di train (EM-maksimum, pada skor OOF seluruh train, seperti tau E9) |
+
+Metrik: AUC (answerable positif) di CV train (per_passage, OOF) dan validation; score validation (EM+F1)/2; score CV train.
+Pembanding utama: `D+baru` vs `D` (seed sama). Pembanding sekunder: tiap `aturan` vs `D` dan vs jawaban kosong (36,00).
+
+**Aturan baca (ditetapkan sekarang):**
+
+- Paired bootstrap 1000x (resample soal validation) untuk selisih score per seed; noise score 0,25 (rentang antar seed classifier D, E8).
+  Untuk AUC: bootstrap selisih AUC; noise AUC 0,003 (rentang AUC antar seed 0,741-0,743 di E8, dibulatkan ke atas).
+- `D+baru` dinyatakan **terbukti lebih baik** hanya jika di sedikitnya 2 dari 3 seed selisih score > 0,25 dan interval > 0, dan
+  rata-rata selisih AUC > 0,003 dengan interval > 0. Selain itu: "tidak terbukti lebih baik". Selisih negatif beyond noise dan
+  interval < 0 ditulis "terbukti lebih buruk".
+- Aturan "similarity < t" dinyatakan lebih baik daripada jawaban kosong hanya jika interval score terhadap kosong > 0.
+- Tidak ada penyetelan di validation (tau dari train; hiperparameter classifier tetap seperti E8; validation hanya dibaca satu kali
+  per varian).
+- Pembacaan tambahan (deskriptif, bukan uji): AUC univariat tiap ukuran pada subkelompok overlap <= 0,2 (q_miss_frac >= 0,8)
+  untuk menjawab HIPOTESIS langkah 5 versi ejaan: ukuran n-gram karakter memisahkan answerable vs unanswerable lebih baik daripada
+  TF-IDF kata pada soal dengan sedikit kata sama.
+
+Keluaran tambahan untuk Fase 5: probabilitas answerable M1 pada validation per soal dan seed (`m1_val_noans_probs.csv`), hanya
+dilatih di train.
+
+### Hasil koreksi satuan (notebook 02o2, dijalankan lokal 2026-12-12; keluaran `outputs/m1_cvcheck_r2/`)
+
+Angka CV, kedekatan passage, dan klaster identik dengan 02o (proses deterministik; assert reproduksi E7/E8 lolos). Yang berubah hanya
+kolom bootstrap EM, sekarang dalam poin. Bagian "Hasil langkah 1-2" di atas yang bertanda "tunggu 02o2" digantikan oleh tabel ini
+(catatan bertanggal; teks lama tidak dihapus).
+
+Selisih EM top-1 answerable terhadap `per_passage`, paired bootstrap 1000x per seed (noise ranker 0,91; verdict tidak sah untuk
+verdict lama):
+
+| pembanding | ranker | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|---|
+| per_soal | baseline 22 | +1,11 [+0,13; +2,14] **lebih baik** | +0,71 [-0,27; +1,71] | +0,18 [-0,82; +1,20] |
+| per_soal | final 26 | +0,29 [-0,85; +1,38] | +0,98 [+0,00; +2,03] | +0,73 [-0,42; +1,83] |
+| per_klaster | baseline 22 | -0,22 [-1,31; +0,76] | -0,20 [-1,14; +0,74] | +0,60 [-0,40; +1,63] |
+| per_klaster | final 26 | -1,02 [-2,09; +0,07] | -1,14 [-2,21; -0,11] **lebih buruk** | -0,42 [-1,49; +0,62] |
+
+Hitungan verdict (6 putaran = 2 ranker x 3 seed): per_soal EM 5 tidak terbukti + 1 lebih baik; per_klaster EM 5 tidak terbukti + 1
+lebih buruk; score classifier D (kedua skema) 6 dari 6 tidak terbukti.
+
+Pembacaan terhadap aturan yang ditetapkan sebelumnya:
+
+- **H2 tidak terdukung.** Aturan: `per_klaster` di bawah `per_passage` melewati noise dengan interval < 0 di mayoritas putaran. Hasil: 1
+  dari 6 putaran (final 26 seed 1, -1,14 [-2,21; -0,11]); pada final 26 arahnya negatif di ketiga seed tetapi dua interval memuat 0
+  dan rata-rata (-0,86) di bawah noise 0,91. Skema fold **tetap `per_passage`**.
+- Kebocoran lewat passage yang sama (`per_soal`, bocor sengaja) paling banyak menaikkan EM sekitar 0,7 poin dan hanya terbukti di 1 dari 6
+  putaran: pengelompokan per passage benar dipakai, tetapi dampak lepasnya kecil.
+- Kesimpulan tentang kesenjangan CV-validation ranker 26 fitur (3,08 poin): H2 paling banyak menjelaskan 0,86 (sekitar 28%), dan itu pun
+  tidak terbukti; **sisa penyebab tetap HIPOTESIS** (H1 seleksi fitur di CV yang sama, H3 pergeseran distribusi) dan tidak diuji.
+- Catatan: soal dari passage yang sama berkorelasi sehingga interval bootstrap per soal cenderung sedikit terlalu sempit; verdict
+  "tidak terbukti" karena itu lebih kokoh daripada "terbukti".
+
+### Hasil langkah 3-5 (notebook 02p, dijalankan lokal 2026-12-12; keluaran `outputs/m1_nafeat/`)
+
+Reproduksi: `D` seed 0 memberi score validation 39,81 dan AUC 0,740 (assert lolos). Total 1,9 menit untuk 3 seed (cache fitur
+memuat 40 detik).
+
+**AUC univariat** (answerable positif; `new_features_univariate_auc.csv`):
+
+| ukuran | AUC train | AUC validation | AUC train, overlap <= 0,2 (n=506) | AUC validation, overlap <= 0,2 (n=129) |
+|---|---|---|---|---|
+| sent_tfidf (kata, sudah ada) | 0,618 | 0,574 | 0,528 | 0,553 |
+| 1 - q_miss_frac (sudah ada) | 0,637 | 0,629 | 0,541 | 0,602 |
+| cng_max | 0,618 | 0,601 | 0,513 | 0,585 |
+| cng_gap | 0,537 | 0,532 | 0,462 | 0,493 |
+| cng_pass | 0,623 | 0,608 | 0,528 | 0,597 |
+| w_pass | 0,625 | 0,582 | 0,532 | 0,582 |
+| 1 - q_oov | 0,541 | 0,519 | 0,525 | 0,507 |
+| 1 - q_soft_miss | 0,637 | 0,626 | 0,540 | 0,543 |
+
+**Varian (rata-rata 3 seed; `variants_summary.csv`; kosong validation = 36,00)**:
+
+| varian | AUC CV train | score CV train | AUC validation | score validation (min-maks) | selisih vs kosong |
+|---|---|---|---|---|---|
+| `D` (baseline) | 0,742 | 46,91 | 0,740 | 39,90 (39,66-40,24) | +3,91 |
+| `D+baru` | 0,747 | 47,68 | 0,749 | 40,12 (39,99-40,24) | +4,12 |
+| aturan s1 (ranker) | 0,571 | 44,16 | 0,567 | 35,94 | -0,06 |
+| aturan sent_tfidf | 0,618 | 44,14 | 0,574 | 36,05 | +0,06 |
+| aturan cng_max | 0,618 | 44,13 | 0,601 | 36,00 | +0,01 |
+| aturan cng_pass | 0,623 | 44,11 | 0,608 | 36,08 | +0,09 |
+| aturan w_pass | 0,625 | 44,15 | 0,582 | 36,30 | +0,30 |
+| aturan 1 - q_soft_miss | 0,637 | 46,06 | 0,626 | 38,47 | +2,47 |
+
+Score validation per seed (0/1/2): `D` 39,81 / 40,24 / 39,66; `D+baru` 40,24 / 40,12 / 39,99.
+
+**Paired bootstrap, `D+baru` vs `D` (validation, 1000x, seed sama)**:
+
+| seed | selisih score [interval 95%] | verdict score (noise 0,25) | selisih AUC [interval 95%] | verdict AUC (noise 0,003) |
+|---|---|---|---|---|
+| 0 | +0,44 [-0,13; +1,03] | tidak terbukti | +0,0086 [+0,0023; +0,0155] | terbukti lebih baik |
+| 1 | -0,12 [-0,62; +0,41] | tidak terbukti | +0,0081 [+0,0016; +0,0151] | terbukti lebih baik |
+| 2 | +0,33 [-0,24; +0,83] | tidak terbukti | +0,0079 [+0,0005; +0,0155] | terbukti lebih baik |
+
+Aturan similarity: terhadap `D`, semua enam aturan **terbukti lebih buruk** di ketiga seed (selisih -1,38 sampai -4,24, interval < 0). Terhadap
+jawaban kosong: `1 - q_soft_miss` terbukti lebih baik di 3 seed (+2,41 [+1,25; +3,48], +2,87 [+1,71; +4,03], +2,14 [+1,06; +3,20]);
+`w_pass` terbukti lebih baik hanya di seed 0 (+0,32 [+0,07; +0,61]); seed 1 (+0,23 [+0,00; +0,49]) dan seed 2 (+0,34
+[-0,51; +1,24]) tidak, jadi secara keseluruhan tidak terbukti; `s1`, `sent_tfidf`, `cng_max`, `cng_pass` tidak terbukti berbeda dari kosong (tau memilih nyaris tidak
+pernah menjawab: 0-1,6% answerable dijawab).
+
+**Pembacaan terhadap aturan yang ditetapkan sebelumnya:**
+
+1. **`D+baru` terbukti lebih baik pada AUC** (+0,008, di atas noise 0,003, interval > 0 di 3 seed; AUC CV train juga naik 0,742 ->
+   0,747), **tetapi tidak terbukti lebih baik pada Score**: selisih rata-rata +0,22 (di bawah noise 0,25), interval memuat 0 di
+   ketiga seed. Syarat "terbukti lebih baik" (score dan AUC) tidak terpenuhi, jadi untuk Score: **tidak terbukti lebih baik**.
+   Seed 0 menunjukkan 40,24 vs 39,81 (+0,43), tetapi seed 1 turun (-0,12). Catatan: ketiga seed memakai soal validation yang sama,
+   sehingga bukan tiga bukti independen.
+2. Kenaikan di CV train (score +0,77, 46,91 -> 47,68) lebih besar daripada di validation (+0,22). HIPOTESIS (tidak diuji): pergeseran
+   proporsi unanswerable (train 44,2%, validation 36,0%) atau kejenuhan classifier; tidak disimpulkan.
+3. **Aturan "similarity < t" tidak lebih baik dari menjawab kosong untuk ukuran berbasis TF-IDF** (kata maupun karakter), dan tidak
+   lebih baik dari classifier D untuk ukuran mana pun. Satu-satunya aturan yang jelas lebih baik dari kosong adalah porsi kata soal yang
+   punya padanan berawalan sama di passage (`1 - q_soft_miss`): +2,47 (63% dari kenaikan `D` +3,91), tetapi tetap -1,40 sampai -1,52
+   di bawah `D`. Catatan: ukuran lama `1 - q_miss_frac` punya AUC univariat sama (0,637 train) dan **tidak dijalankan sebagai aturan**;
+   jadi tidak bisa dikatakan bahwa kecocokan awalan lebih baik daripada kecocokan kata persis. HIPOTESIS: ukuran overlap leksikal
+   tidak berbobot IDF memisahkan soal unanswerable (entitas diganti) lebih baik daripada kemiripan berbobot IDF; belum diuji.
+4. **HIPOTESIS langkah 5 versi ejaan tidak terdukung secara konsisten**: pada soal overlap <= 0,2, AUC `cng_max` lebih tinggi daripada
+   `sent_tfidf` di validation (0,585 vs 0,553, n=129) tetapi lebih rendah di train (0,513 vs 0,528, n=506); semuanya 0,46-0,60,
+   mendekati acak. Ukuran n-gram karakter tidak terbukti memisahkan lebih baik pada soal dengan sedikit kata sama.
+5. Fitur `cng_gap` (AUC 0,53) dan `1 - q_oov` (0,52-0,54) hampir tidak informatif secara univariat; tidak dilakukan ablasi per fitur
+   (tidak dalam protokol), jadi tidak diketahui fitur mana yang menyumbang kenaikan AUC `D+baru`.
+
+**Ringkasan Fase 1 (M1, lokal).**
+
+- Yang dijalankan: validitas CV (3 skema x 2 ranker x 3 seed, bootstrap), probe data 10.045 soal, 6 fitur no-answer baru, 8 varian
+  keputusan x 3 seed, dengan bootstrap 1000x.
+- Angka utama: CV `per_passage` tidak bocor lewat passage mirip (1 dari 6 putaran memenuhi); classifier D score validation 39,90 (rata-rata
+  3 seed; 39,81 seed 0); `D+baru` 40,12; aturan terbaik (`1 - q_soft_miss`) 38,47; jawaban kosong 36,00.
+- Selisih terhadap baseline: `D+baru` vs `D` Score +0,22 (tidak terbukti), AUC +0,008 (terbukti); aturan similarity -1,40 sampai
+  -4,24 vs `D` (terbukti lebih buruk).
+- Verdict: **tidak ada perbaikan Score M1 yang terbukti**; baseline M1 final (final 26 + classifier D, 39,81) dipertahankan. `D+baru`
+  hanya memperbaiki AUC kecil; probabilitasnya disimpan (`m1_val_noans_probs.csv`) untuk Fase 5 sebagai kandidat fitur stacking.
+- Alasan (HIPOTESIS): sinyal no-answer yang bisa diambil M1 dari kemiripan leksikal sudah hampir habis di 14 fitur; tambahan
+  n-gram karakter menambah informasi sedikit (AUC) tetapi tidak cukup mengubah keputusan menjawab/kosong.
+- Tidak dijalankan: penanda beda bahasa (28 soal), uji lintas bahasa (kelompok < 30), ablasi per fitur baru, aturan `1 - q_miss_frac`,
+  uji H1 dan H3.
