@@ -2342,3 +2342,134 @@ pernah menjawab: 0-1,6% answerable dijawab).
   n-gram karakter menambah informasi sedikit (AUC) tetapi tidak cukup mengubah keputusan menjawab/kosong.
 - Tidak dijalankan: penanda beda bahasa (28 soal), uji lintas bahasa (kelompok < 30), ablasi per fitur baru, aturan `1 - q_miss_frac`,
   uji H1 dan H3.
+
+## 2026-12-12 — Test dan skrip penilaian resmi tersedia; M2 Fase 2/4: inferensi validation + test (protokol)
+
+### File baru di `data/raw/` (diabaikan Git)
+
+- `test.jsonl`: 1.935 soal, 1.326 passage unik, kolom hanya `id`, `context`, `question` (tanpa label). Tidak ada id maupun passage
+  yang sama dengan train atau validation.
+- `scoring_script.py`: skrip evaluasi resmi. Format submission: CSV `id,answer` (sama dengan yang kita pakai).
+
+**Perbandingan `src/evaluate.py` dengan skrip resmi** pada CSV validation yang sudah ada. Normalisasi resmi berbeda: NFKC, buang
+karakter tak terlihat, titik ribuan digabung ("1.500" = "1500"), tanda baca **dan simbol** jadi spasi.
+
+| prediksi | score `src/evaluate.py` | score skrip resmi |
+|---|---|---|
+| kosong | 36,00 | 36,00 |
+| M1 final | 39,81 | 39,78 |
+| M2 XLM-R base thr0 | 76,43 | 76,42 |
+| M2 XLM-R large thr0 | 81,25 | 81,23 |
+| M3 fs2 greedy | 58,12 | 58,17 |
+| M3 logprob thr0 / tuned | 58,37 / 63,11 | 58,41 / 63,14 |
+
+Selisih paling besar 0,05 poin, di bawah noise. `src/evaluate.py` tidak diubah (angka lama tetap sebanding); notebook baru
+melaporkan keduanya. Catatan: skor Codabench validation sebelumnya cocok dengan `src/evaluate.py` (mis. 0,8125 = 81,25), bukan
+81,23; apakah leaderboard test memakai skrip ini tidak bisa diverifikasi dari sini.
+
+### Protokol (ditetapkan sebelum notebook 10 dijalankan)
+
+- Notebook: `notebooks/10_m2_infer_test_kaggle.ipynb` (Kaggle GPU T4; inferensi saja, tidak ada training).
+- Anggota dari Hugging Face `bddaax/*`: `xl42`, `xl13`, `mdb`, `mdb13` (run yang sama dengan notebook 07).
+- **Konfigurasi submission test: 3 model (`xl42`, `xl13`, `mdb`), bobot sama, threshold 0.** Ini konfigurasi dengan skor validation
+  tertinggi (81,85; Codabench validation 0,8185), ditetapkan 2026-12-04, sebelum test ada. Tidak ada keputusan yang diambil dari test.
+- Reproduksi validation (toleransi 0,1 poin): xl42 81,25; xl13 81,14; mdb 79,58; mdb13 79,38; 3 model 81,85; 4 model 81,67. ZIP test
+  hanya dibuat jika ensemble 3 model cocok.
+- Disimpan untuk eksperimen Fase 2 lanjutan (tanpa GPU): logit start/end per window, `example_idx` dan offset (`.npz`), dan kandidat
+  span per model, untuk validation dan test.
+- Perubahan dari rencana Fase 2/4 semula: rekonstruksi pickle yang hilang dan pipeline test digabung dalam satu run.
+
+### Hasil inferensi validation + test (`notebooks/10_m2_infer_test_kaggle.ipynb`, Kaggle T4)
+
+Reproduksi pada validation (threshold 0):
+
+| Konfigurasi | EM | F1 | Score | Tercatat | Selisih | Kosong % | Score skrip resmi |
+|---|---|---|---|---|---|---|---|
+| xl42 | 77.73 | 84.76 | 81.25 | 81.25 | 0.00 | 38.79 | 81.23 |
+| xl13 | 77.58 | 84.70 | 81.14 | 81.14 | 0.00 | 38.94 | 81.12 |
+| mdb | 76.04 | 83.12 | 79.58 | 79.58 | 0.00 | 36.99 | 79.56 |
+| mdb13 | 75.79 | 82.97 | 79.38 | 79.38 | 0.00 | 37.29 | 79.35 |
+| **3 model** | 78.43 | 85.27 | **81.85** | 81.85 | 0.00 | 39.14 | 81.83 |
+| 4 model | 78.38 | 84.96 | 81.67 | 81.67 | 0.00 | 38.94 | 81.66 |
+
+- Semua konfigurasi mereproduksi angka tercatat (selisih 0.00).
+- Jumlah window (validation/test): XLM-R 2036/1964, mDeBERTa 2079/2079. Angka mDeBERTa yang kembar
+  diperiksa ulang secara lokal dengan tokenizer yang sama (transformers 5.25.1): hasilnya identik dan
+  semua soal tiap split tercakup, jadi kebetulan, bukan kesalahan data.
+- Prediksi test ensemble 3 model: 1935 baris, 652 kosong (33.70%). Pada validation 784 kosong (39.14%),
+  sedangkan proporsi soal tanpa jawaban di validation 36.00%.
+- Test tidak berlabel, jadi penyebab selisih persentase kosong tidak bisa dipastikan. HIPOTESIS: proporsi
+  soal tanpa jawaban di test lebih kecil, atau model lebih sering menjawab pada passage test.
+  Threshold tidak diubah berdasarkan angka ini.
+- File submission: `m2_ens_span_xl42_xl13_mdb_thr0_test.zip`.
+
+## 2026-12-18 — Hasil test Codabench: ensemble M2 3 model + diagnosis pergeseran distribusi
+
+**Hasil resmi test** (submission ID 1130559, ensemble 3 model xl42+xl13+mdb, bobot sama, threshold 0;
+submission pertama ID 1104285 dibatalkan sebelum selesai):
+
+| Set | EM | F1 | Score |
+|---|---|---|---|
+| validation (Codabench = lokal) | 78.43 | 85.27 | 81.85 |
+| **test (Codabench)** | **63.98** | **72.09** | **68.03** |
+| selisih | −14.45 | −13.18 | −13.82 |
+
+Pada saat dicatat tim berada di urutan 25 papan peringkat test (jumlah peserta tidak diketahui).
+Konfigurasi dipilih sebelum test ada (2026-12-04) dan tidak diubah sesudah melihat skor test.
+
+### Diagnosis pergeseran distribusi (hanya memakai teks soal/passage test, tanpa label)
+
+| Statistik | train | validation | test |
+|---|---|---|---|
+| jumlah soal | 8042 | 2003 | 1935 |
+| passage unik | 3271 | 968 | 1326 |
+| soal per passage | 2.46 | 2.07 | 1.46 |
+| panjang context, median (kata) | 68 | 68 | **104** |
+| panjang context, rata-rata / persentil 90 | 79 / 132 | 81 / 140 | **107 / 177** |
+| panjang soal, median (kata) | 5 | 6 | **9** |
+| panjang soal, rata-rata | 5.8 | 5.9 | **9.7** |
+| fraksi kata soal yang ada di context | 0.486 | 0.494 | **0.572** |
+| soal tanpa jawaban (gold) | 44.2% | 36.0% | tidak diketahui |
+| jawaban kosong (prediksi 3 model) | — | 39.14% | 33.70% |
+
+- Sebaran kata tanya berbeda: "kapan" 16.3% → 8.2%, "apakah" 14.3% → 7.2%, "berapakah" 5.2% → 1.6%
+  (validation → test).
+- Persentase prediksi kosong per kata tanya turun di test (mis. "apa" 39.6 → 26.6, "siapa" 56.3 → 40.4,
+  "di" 80.2 → 51.4), tetapi tanpa label tidak bisa dipastikan apakah itu benar atau model terlalu sering menjawab.
+- Panjang jawaban terisi sama (median 2 kata, rata-rata 4.6 vs 4.4).
+
+Skor validation per panjang context / soal (ensemble 3 model, skrip resmi, per soal):
+
+| Panjang context (kata) | n | Skor | Skor soal berjawaban | Skor soal tanpa jawaban |
+|---|---|---|---|---|
+| < 50 | 567 | 83.4 | 77.5 | 95.2 |
+| 50–79 | 622 | 82.8 | 76.4 | 93.9 |
+| 80–109 | 395 | 82.5 | 73.6 | 97.3 |
+| 110–149 | 255 | 79.1 | 68.4 | 96.9 |
+| ≥ 150 | 164 | 75.2 | 63.2 | 96.6 |
+
+| Panjang soal (kata) | n | Skor | Skor soal berjawaban |
+|---|---|---|---|
+| < 5 | 488 | 86.8 | 82.2 |
+| 5–6 | 929 | 80.4 | 73.0 |
+| 7–8 | 413 | 79.2 | 68.4 |
+| 9–11 | 143 | 82.8 | 66.2 |
+| ≥ 12 | 30 | 78.1 | 70.7 |
+
+**Temuan (fakta):** test berbeda dari train dan validation (passage ±50% lebih panjang, soal ±60% lebih
+panjang, tumpang-tindih kata soal–context lebih tinggi, campuran kata tanya berbeda). Di validation,
+skor menurun untuk context panjang dan, pada soal berjawaban, untuk soal panjang.
+
+**Kesimpulan:** skor validation (81.85) tidak mewakili skor test (68.03); validation dan train tampaknya
+berasal dari distribusi yang sama sedangkan test tidak. Tren panjang di validation hanya menjelaskan
+sebagian kecil penurunan (context 110–149 kata ±79 dan ≥150 kata ±75, masih jauh di atas 68).
+
+**HIPOTESIS (belum terbukti, tidak ada label test):**
+1. Sisa penurunan berasal dari proses pembuatan soal test yang berbeda (soal lebih panjang dan lebih
+   mirip passage, sehingga lebih sulit dibedakan dari jawaban sebenarnya).
+2. Proporsi soal tanpa jawaban di test berbeda dari validation sehingga threshold 0 tidak lagi pas.
+3. Model lebih sering menjawab pada soal test yang tak berjawaban karena kata soal banyak muncul di context.
+
+**Dampak pada rencana:** perbaikan Fase 2 yang dituning di validation (bobot, threshold, stacking) hanya
+bisa dipercaya sejauh validation mewakili test; perlu validasi yang menyerupai test (mis. subset
+validation dengan context/soal panjang) dan perbedaan harus dibandingkan terhadap noise M2 (~0.5).
