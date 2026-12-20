@@ -1,0 +1,61 @@
+varian,seed,arah,konfigurasi,threshold
+3a-1 threshold saja (bobot sama),0,A->B,"xl42=1,xl13=1,mdb=1,mdb13=0",0.355
+3a-1 threshold saja (bobot sama),0,B->A,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.817
+3a-1 threshold saja (bobot sama),1,A->B,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.724
+3a-1 threshold saja (bobot sama),1,B->A,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.832
+3a-1 threshold saja (bobot sama),2,A->B,"xl42=1,xl13=1,mdb=1,mdb13=0",0.193
+3a-1 threshold saja (bobot sama),2,B->A,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.726
+3a-1 threshold saja (bobot sama),3,A->B,"xl42=1,xl13=1,mdb=1,mdb13=0",-1.3
+3a-1 threshold saja (bobot sama),3,B->A,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.719
+3a-1 threshold saja (bobot sama),4,A->B,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.719
+3a-1 threshold saja (bobot sama),4,B->A,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.817
+3a-2 bobot saja (thr 0),0,A->B,"xl42=0,xl13=2,mdb=0,mdb13=1",0.0
+3a-2 bobot saja (thr 0),0,B->A,"xl42=0,xl13=2,mdb=2,mdb13=1",0.0
+3a-2 bobot saja (thr 0),1,A->B,"xl42=2,xl13=1,mdb=1,mdb13=1",0.0
+3a-2 bobot saja (thr 0),1,B->A,"xl42=0,xl13=1,mdb=0,mdb13=0",0.0
+3a-2 bobot saja (thr 0),2,A->B,"xl42=1,xl13=1,mdb=1,mdb13=0",0.0
+3a-2 bobot saja (thr 0),2,B->A,"xl42=2,xl13=1,mdb=1,mdb13=1",0.0
+3a-2 bobot saja (thr 0),3,A->B,"xl42=1,xl13=2,mdb=1,mdb13=1",0.0
+3a-2 bobot saja (thr 0),3,B->A,"xl42=2,xl13=1,mdb=1,mdb13=1",0.0
+3a-2 bobot saja (thr 0),4,A->B,"xl42=0,xl13=1,mdb=1,mdb13=0",0.0
+3a-2 bobot saja (thr 0),4,B->A,"xl42=2,xl13=1,mdb=1,mdb13=1",0.0
+3a-3 bobot + threshold,0,A->B,"xl42=1,xl13=2,mdb=0,mdb13=0",-1.448
+3a-3 bobot + threshold,0,B->A,"xl42=1,xl13=1,mdb=2,mdb13=0",-0.294
+3a-3 bobot + threshold,1,A->B,"xl42=0,xl13=2,mdb=1,mdb13=1",-0.416
+3a-3 bobot + threshold,1,B->A,"xl42=1,xl13=2,mdb=0,mdb13=0",-1.617
+3a-3 bobot + threshold,2,A->B,"xl42=2,xl13=2,mdb=0,mdb13=1",-1.118
+3a-3 bobot + threshold,2,B->A,"xl42=0,xl13=2,mdb=1,mdb13=1",-1.001
+3a-3 bobot + threshold,3,A->B,"xl42=2,xl13=2,mdb=1,mdb13=1",-1.072
+3a-3 bobot + threshold,3,B->A,"xl42=2,xl13=2,mdb=2,mdb13=1",-0.307
+3a-3 bobot + threshold,4,A->B,"xl42=0,xl13=1,mdb=1,mdb13=0",-0.031
+3a-3 bobot + threshold,4,B->A,"xl42=2,xl13=2,mdb=2,mdb13=1",-0.308
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",0,A->B,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",0,B->A,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",1,A->B,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",1,B->A,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",2,A->B,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",2,B->A,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",3,A->B,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",3,B->A,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",4,A->B,"xlavg=2,mdb=1,mdb13=0",0.0
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)",4,B->A,"xlavg=2,mdb=1,mdb13=0",0.0
+3b-2 xlavg:mdb=2:1 + threshold,0,A->B,"xlavg=2,mdb=1,mdb13=0",0.509
+3b-2 xlavg:mdb=2:1 + threshold,0,B->A,"xlavg=2,mdb=1,mdb13=0",-0.865
+3b-2 xlavg:mdb=2:1 + threshold,1,A->B,"xlavg=2,mdb=1,mdb13=0",-0.944
+3b-2 xlavg:mdb=2:1 + threshold,1,B->A,"xlavg=2,mdb=1,mdb13=0",-0.69
+3b-2 xlavg:mdb=2:1 + threshold,2,A->B,"xlavg=2,mdb=1,mdb13=0",0.509
+3b-2 xlavg:mdb=2:1 + threshold,2,B->A,"xlavg=2,mdb=1,mdb13=0",-0.835
+3b-2 xlavg:mdb=2:1 + threshold,3,A->B,"xlavg=2,mdb=1,mdb13=0",-1.331
+3b-2 xlavg:mdb=2:1 + threshold,3,B->A,"xlavg=2,mdb=1,mdb13=0",-0.718
+3b-2 xlavg:mdb=2:1 + threshold,4,A->B,"xlavg=2,mdb=1,mdb13=0",-0.722
+3b-2 xlavg:mdb=2:1 + threshold,4,B->A,"xlavg=2,mdb=1,mdb13=0",-0.835
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",0,A->B,"xlavg=2,mdb=1,mdb13=0",0.509
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",0,B->A,"xlavg=2,mdb=1,mdb13=0",-0.865
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",1,A->B,"xlavg=2,mdb=1,mdb13=0",-0.944
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",1,B->A,"xlavg=2,mdb=1,mdb13=0",-0.69
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",2,A->B,"xlavg=1,mdb=0,mdb13=0",-2.358
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",2,B->A,"xlavg=2,mdb=1,mdb13=0",-0.835
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",3,A->B,"xlavg=2,mdb=0,mdb13=1",-0.931
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",3,B->A,"xlavg=1,mdb=1,mdb13=0",-0.029
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",4,A->B,"xlavg=2,mdb=1,mdb13=0",-0.722
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold",4,B->A,"xlavg=2,mdb=0,mdb13=1",-0.871

@@ -2473,3 +2473,152 @@ sebagian kecil penurunan (context 110–149 kata ±79 dan ≥150 kata ±75, masi
 **Dampak pada rencana:** perbaikan Fase 2 yang dituning di validation (bobot, threshold, stacking) hanya
 bisa dipercaya sejauh validation mewakili test; perlu validasi yang menyerupai test (mis. subset
 validation dengan context/soal panjang) dan perbedaan harus dibandingkan terhadap noise M2 (~0.5).
+
+## 2026-12-20 — Aturan submission dan protokol Fase 2 langkah 3a-3b (bobot, threshold, rata-rata logit)
+
+**Aturan submission (konfirmasi pengguna dari halaman Codabench, 2026-12-20):** batas 5 submission per hari di Test Phase;
+untuk peringkat akhir yang dihitung submission terbaik dan yang dipilih (bukan yang terakhir). Halaman Codabench menampilkan fase
+berakhir 24 Des 12.00 WIB, Timeline menulis 23 Des; dipakai 23 Des sebagai batas aman. Hanya konfigurasi yang terdokumentasi di
+catatan ini yang boleh disubmit. Stacking (3d, Fase 5) ditahan sampai ada kepastian bahwa label validation boleh dipakai melatih
+meta-model; bila dijalankan, laporan harus menyebut meta-model memakai label validation. Pemakaian AI wajib dideklarasikan di laporan.
+
+**Protokol (`notebooks/11_m2_combo_weights_logitavg.ipynb`, lokal CPU, hanya validation, tanpa label test):**
+- Pembanding: 3 model (xl42, xl13, mdb), bobot sama, threshold 0 = Score 81,85 (dicek ulang di notebook; 4 model 81,67).
+- Varian: 3a-1 threshold saja; 3a-2 bobot saja (grid bilangan bulat 0-2 untuk xl42, xl13, mdb, mdb13, duplikat kelipatan dibuang, thr 0);
+  3a-3 bobot + threshold; 3b-1 rata-rata logit start/end xl42+xl13 per token sebelum memilih span (xlavg), digabung dengan mdb
+  berbobot 2:1 (bobot total setara pembanding), thr 0; 3b-2 sama + threshold; 3b-3 grid bobot (xlavg, mdb, mdb13) 0-2 + threshold.
+- Tuning: validation dibelah per passage menjadi dua separuh; bobot/threshold dipilih di satu separuh (Score tertinggi, seri ->
+  threshold terdekat 0), dinilai di separuh lainnya, lalu dibalik; tiap soal dinilai oleh konfigurasi dari separuh yang tidak
+  memuatnya. Seed belahan 0 utama (ditetapkan sebelum run); seed 1-4 cek ketahanan.
+- Statistik: paired bootstrap 1000x (resample soal) pada selisih Score per soal terhadap 81,85; verdict "tidak terbukti" bila
+  interval memuat 0 atau |selisih| <= noise 0,5.
+- Kolom laporan (bukan dasar memilih): subset passage >= 100 kata (mirip karakter test, lihat diagnosis 2026-12-18).
+- Pemeriksaan: kandidat xl42 dari logit tersimpan harus sama dengan pickle notebook 10; 81,85 dan 81,67 harus tereproduksi.
+- Model soup (3c) memerlukan Kaggle (notebook terpisah); stacking (3d) tidak dijalankan (lihat aturan di atas).
+
+### Hasil Fase 2 langkah 3a-3b (`notebooks/11_m2_combo_weights_logitavg.ipynb`, lokal, 2026-12-20)
+
+Pemeriksaan lolos: kandidat xl42 dari logit tersimpan identik dengan pickle notebook 10 (0 soal berbeda); pembanding 81,85 dan
+4 model 81,67 tereproduksi. 84 konfigurasi bobot dihitung. Skor di bawah = out-of-sample (tuning di separuh validation per passage,
+dinilai di separuh lainnya, dibalik, seed belahan 0), selisih terhadap pembanding 81,85, paired bootstrap 1000x.
+
+| Varian | Score | Selisih vs 81,85 | Interval 95% | Selisih tiap seed 0-4 | Subset passage >= 100 kata (n=508): Score / selisih | Verdict |
+|---|---|---|---|---|---|---|
+| Pembanding: 3 model sama rata, thr 0 | 81,85 | - | - | - | 77,57 / - | - |
+| 3a-1 threshold saja (bobot sama) | 81,45 | -0,39 | [-0,88; +0,08] | -0,39 +0,13 -0,18 -0,18 +0,10 | 77,37 / -0,20 | tidak terbukti berbeda |
+| 3a-2 bobot saja (thr 0) | 80,89 | -0,96 | [-1,66; -0,29] | -0,96 -0,91 -0,03 -0,13 -0,55 | 76,12 / -1,45 | terbukti lebih buruk |
+| 3a-3 bobot + threshold | 81,15 | -0,70 | [-1,42; -0,02] | -0,70 -0,87 -0,45 -0,34 -0,39 | 76,47 / -1,09 | terbukti lebih buruk |
+| 3b-1 rata-rata logit xl42+xl13 (xlavg:mdb 2:1, thr 0) | 81,54 | -0,31 | [-0,72; +0,08] | -0,31 (tetap; tanpa tuning) | 77,20 / -0,37 | tidak terbukti berbeda |
+| 3b-2 xlavg:mdb 2:1 + threshold | 81,67 | -0,18 | [-0,70; +0,30] | -0,18 +0,04 -0,17 -0,22 +0,29 | 77,59 / +0,03 | tidak terbukti berbeda |
+| 3b-3 grid bobot (xlavg, mdb, mdb13) + threshold | 81,67 | -0,18 | [-0,70; +0,30] | -0,18 +0,04 -0,61 -0,29 +0,08 | 77,59 / +0,03 | tidak terbukti berbeda |
+
+(3b-3 memilih konfigurasi yang sama dengan 3b-2 pada seed 0, sehingga angkanya identik.)
+
+Angka in-sample (tuning dan evaluasi di seluruh validation; optimistis, bukan hasil): 3 model + threshold -0,719 = 82,15;
+bobot saja (xl42:xl13:mdb:mdb13 = 2:1:1:1) = 81,93; xlavg:mdb 2:1 + threshold -0,835 = 82,21. Selisih in-sample (+0,08 s.d. +0,36
+terhadap 81,85) menghilang atau berbalik saat dinilai di separuh yang tidak dipakai menuning.
+
+**Temuan (fakta):**
+- Tidak ada variasi 3a-3b yang terbukti lebih baik dari 81,85. Dua varian bobot terbukti lebih buruk (bobot dipilih di separuh
+  validation tidak bertahan di separuh lainnya).
+- Konfigurasi terpilih tidak stabil antar belahan: bobot xl42:xl13:mdb:mdb13 terpilih berbeda total (mis. 0:2:0:1 vs 0:2:2:1);
+  threshold terpilih berbeda tanda (3 model: +0,355 vs -0,817; xlavg: +0,509 vs -0,865).
+- Rata-rata logit xl42+xl13 sebelum memilih span: -0,31 [-0,72; +0,08], tidak terbukti lebih baik dari rata-rata probabilitas span
+  yang sudah dipakai (ensemble 3 model).
+- Pada subset passage >= 100 kata tidak ada varian yang lebih baik dari pembanding (selisih -1,45 s.d. +0,03).
+
+**HIPOTESIS (belum terbukti):** permukaan Score terhadap threshold/bobot datar di sekitar 0 dan sama rata, sehingga optimum di separuh
+validation (~1000 soal) lebih banyak mengikuti noise sampel daripada sifat model; ini sejalan dengan optimum yang berbeda tanda antar
+belahan, tetapi belum diuji dengan jumlah soal lebih besar.
+
+**Verdict:** pertahankan ensemble 3 model, bobot sama, threshold 0. Tidak ada alasan menyubmit varian 3a-3b ke test.
+Berkas: `outputs/m2_combo/m2_combo_3ab_{results,chosen,insample}.csv`.
+
+### Protokol Fase 2 langkah 3c: model soup dua XLM-R large (2026-12-20)
+
+- **Notebook 12** (`12_m2_soup_kaggle.ipynb`, Kaggle T4, sekitar 12-18 menit): rata-rata bobot uniform (alpha 0,5, tidak dituning)
+  `xl42` dan `xl13` (keduanya dari `deepset/xlm-roberta-large-squad2`, beda seed) menjadi satu model; inferensi validation dan test;
+  logit dan kandidat disimpan di `m2_soup_logits_cands.zip`. Pemeriksaan: kunci/bentuk tensor identik, tensor non-float identik,
+  kedua induk benar-benar berbeda.
+- **Notebook 13** (`13_m2_soup_compare_local.ipynb`, lokal, sekitar 2 menit): semua varian threshold 0 dan bobot tetap (tanpa tuning,
+  tanpa belahan validation); paired bootstrap 1000x. Varian: 3c-1 soup sendiri vs xl42 sendiri (81,25) dan vs 3 model (81,85);
+  3c-2 soup:mdb = 2:1 vs 81,85; 3c-3 soup:mdb:mdb13 = 2:1:1 vs 81,85. Verdict: "tidak terbukti" bila interval memuat 0 atau
+  |selisih| <= 0,5. Kolom subset passage >= 100 kata hanya laporan.
+- Soup hanya dipertimbangkan untuk submission test bila terbukti lebih baik dari 81,85 di validation; run test hanya inferensi.
+
+### Hasil notebook 12 (Kaggle T4, 2026-12-20): model soup xl42 + xl13
+
+- Pemeriksaan lolos: 391 tensor float dirata-rata, 0 tensor non-float, selisih bobot maksimum antar induk 0,003572 (kedua induk berbeda
+  tetapi sangat dekat, sama-sama berasal dari `deepset/xlm-roberta-large-squad2`).
+- Inferensi: validation 2036 window (145 detik), test 1964 window (147 detik); VRAM puncak 2,6 GiB.
+- Soup sendiri di validation, thr 0: EM 77,73, F1 84,76, **Score 81,25**, dijawab 61,5%.
+  Pembanding tercatat: xl42 81,25 (dijawab 61,21%), xl13 81,14, 3 model 81,85.
+- Catatan: EM dan F1 soup sama dengan xl42 sampai dua desimal, tetapi persen dijawab berbeda (61,5% vs 61,21%), jadi soup bukan salinan
+  xl42; kesamaan skor kemungkinan kebetulan. Perbandingan dengan bootstrap menunggu notebook 13.
+
+### Hasil Fase 2 langkah 3c (`notebooks/13_m2_soup_compare_local.ipynb`, lokal, 2026-12-20)
+
+Pemeriksaan lolos (3 model = 81,85; xl42 sendiri = 81,25). Semua varian thr 0, bobot tetap, tanpa tuning; paired bootstrap 1000x.
+
+| Varian | Pembanding | Score | Dijawab % | Selisih | Interval 95% | Subset >= 100 kata: Score / selisih | Verdict |
+|---|---|---|---|---|---|---|---|
+| 3c-1 soup sendiri | xl42 sendiri (81,25) | 81,25 | 61,5 | +0,00 | [-0,75; +0,72] | 76,55 / -0,45 | tidak terbukti berbeda |
+| 3c-1b soup sendiri | 3 model (81,85) | 81,25 | 61,5 | -0,60 | [-1,26; +0,04] | 76,55 / -1,01 | tidak terbukti berbeda |
+| 3c-2 soup:mdb = 2:1 | 3 model (81,85) | 81,56 | 61,2 | -0,29 | [-0,79; +0,20] | 77,74 / +0,18 | tidak terbukti berbeda |
+| 3c-3 soup:mdb:mdb13 = 2:1:1 | 3 model (81,85) | 81,55 | 61,0 | -0,30 | [-0,86; +0,27] | 77,67 / +0,10 | tidak terbukti berbeda |
+
+Berkas: `outputs/m2_soup/m2_soup_3c_results.csv`.
+
+**Temuan (fakta):** soup tidak lebih baik dari xl42 sendiri (selisih +0,00) maupun dari ensemble 3 model (selisih -0,29 s.d. -0,60,
+semua interval memuat 0).
+
+**HIPOTESIS (belum terbukti):** kedua induk berasal dari checkpoint yang sama dan sangat dekat di ruang bobot (selisih bobot maksimum
+0,0036), sehingga rata-rata bobot nyaris tidak menambah keragaman dibanding satu model; keragaman yang menguntungkan ensemble 3 model
+kemungkinan datang dari mDeBERTa (arsitektur dan tokenizer berbeda), bukan dari seed XLM-R.
+
+### Ringkasan Fase 2 (M2, penggabungan model)
+
+- **Dijalankan:** reproduksi 6 konfigurasi (selisih 0,00 dari catatan); 3a threshold dan bobot (out-of-sample per belahan passage);
+  3b rata-rata logit xl42+xl13; 3c model soup xl42+xl13. Tidak dijalankan: 3d stacking (ditahan, lihat aturan 2026-12-20).
+- **Angka utama:** pembanding 81,85. Terbaik di antara variasi: soup:mdb 2:1 = 81,56 (-0,29) dan logit-avg + threshold = 81,67 (-0,18).
+- **Verdict:** tidak ada variasi yang terbukti lebih baik dari 81,85; dua varian bobot terbukti lebih buruk (-0,96 dan -0,70).
+- **Alasan:** lihat HIPOTESIS di atas dan di 3a-3b (permukaan skor datar, optimum di separuh validation mengikuti noise, ensemble sudah
+  menangkap keragaman utama lewat mDeBERTa).
+- **Konfigurasi M2 untuk test tetap:** 3 model, bobot sama, threshold 0 (test 68,03). Soup dan varian lain tidak layak disubmit.
+
+## 2026-12-20 — M3 Fase 3 langkah 1-2: pemilihan kandidat dan protokol perbandingan model terbuka kecil
+
+**Verifikasi ID, lisensi, ukuran (API Hugging Face, 2026-12-20; tidak menebak nama):**
+
+| Model | ID | Lisensi | Gated | Parameter total (safetensors) | Catatan |
+|---|---|---|---|---|---|
+| Pembanding | `Qwen/Qwen3.5-2B` | Apache-2.0 | tidak | 2.274.069.824 | dipakai di Fase M3 sebelumnya |
+| Gemma 4 E2B | `google/gemma-4-E2B-it` | Apache-2.0 | tidak | 5.123.178.051 | kartu model: 2,3 miliar parameter "efektif", 5,1 miliar dengan embedding; ada encoder vision (~150 jt) dan audio (~300 jt) |
+| Gemma lebih kecil | `google/gemma-3-1b-it` | Gemma | ya (manual) | 999.885.952 | perlu menyetujui lisensi di akun pemilik `HF_TOKEN` |
+| Lain 1 | `Qwen/Qwen3-1.7B` | Apache-2.0 | tidak | 2.031.739.904 | model hybrid thinking; `enable_thinking=False` lewat chat template |
+| Lain 2 | `ibm-granite/granite-4.0-1b` | Apache-2.0 | tidak | 1.631.750.144 | arsitektur `GraniteMoeHybridForCausalLM` |
+
+Tidak dipilih: `meta-llama/Llama-3.2-1B-Instruct` (lisensi Llama 3.2, gated), `HuggingFaceTB/SmolLM2-1.7B-Instruct` dan `LiquidAI/LFM2-1.2B`
+(lisensi "other"). Kartu model tidak menyebut bahasa Indonesia secara eksplisit untuk kandidat mana pun yang dapat dibaca; dukungan bahasa
+Indonesia tidak diasumsikan dan hanya diukur lewat hasil.
+
+**Temuan awal dari config (fakta):** "lebih kecil" tidak berarti lebih ringan. `gemma-4-E2B-it` memiliki tabel embedding per-layer
+berukuran vocab 262.144 x (35 layer x 256) = 2.348.810.240 parameter (`vocab_size_per_layer_input` 262144,
+`hidden_size_per_layer_input` 256), ditambah embedding utama 262.144 x 1.536 = 402.653.184 parameter, sehingga total 5,1 miliar
+dan berat bf16 sekitar 10,2 GB walaupun komputasi per token setara model 2,3 miliar. KV-cache Gemma 4 E2B: 35 layer, 1 kepala KV,
+head_dim 256 (batas atas penuh 35 x 2 x 1 x 256 x 2 byte = 35 KB/token), jauh lebih kecil dari Qwen3-1.7B (28 layer, 8 kepala KV,
+head_dim 128: 112 KB/token). Angka VRAM aktual diukur di notebook 14.
+
+**Protokol (`notebooks/14_m3_phase3_models_kaggle.ipynb`, Kaggle T4, sekitar 25-35 menit; di bawah batas 1 jam):**
+- Prompt `fs2` yang sama (1 answerable + 1 unanswerable dari train, seed 0), decoding greedy bebas, 300 soal validation yang sama
+  (`sample_ids(seed=0)`), postprocessing `to_context_span` yang sama. Pembanding: Qwen3.5-2B diulang di notebook, harus 59,77
+  (langkah 2 `greedy`); bila berbeda dilaporkan.
+- Dicatat per model: EM, F1, Score, persen dijawab, EM answerable/unanswerable, persen bukan substring persis, VRAM setelah muat dan VRAM puncak,
+  detik per soal, jumlah parameter total dan embedding, lima tensor terbesar, dtype (fp16; bila logit tidak finite -> bf16, dicatat).
+- Paired bootstrap 1000x terhadap Qwen3.5-2B pada 300 soal yang sama; "tidak terbukti" bila interval memuat 0 atau |selisih| <= 0,5.
+  Dengan 300 soal interval lebar; ini seleksi eksplorasi.
+- Model terbaik (Score tertinggi di 300 soal) kemudian dijalankan di seluruh validation di notebook terpisah, dibandingkan dengan 58,12
+  (Qwen3.5-2B fs2 greedy di validation penuh). Bila terbaiknya Qwen3.5-2B sendiri, tidak ada run baru.
+- Langkah 3 (menjawab terlalu sering): hasil langkah M3 sebelumnya (log-prob threshold, constrained decoding, beam, subset 300 dan
+  validation penuh) akan dirangkum dalam satu tabel dengan bootstrap terhadap 58,12 dari berkas baris yang sudah ada, tanpa komputasi baru.
+  LoRA/QLoRA: hanya ditulis konfigurasi dan estimasi waktunya, dijalankan setelah persetujuan pengguna.

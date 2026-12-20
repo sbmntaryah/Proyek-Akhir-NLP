@@ -1,0 +1,7 @@
+varian,konfigurasi (seluruh validation),threshold,Score in-sample (optimistis),dijawab_%
+3a-1 threshold saja (bobot sama),"xl42=1,xl13=1,mdb=1,mdb13=0",-0.719,82.1509696070479,62.905641537693455
+3a-2 bobot saja (thr 0),"xl42=2,xl13=1,mdb=1,mdb13=1",0.0,81.92926313745679,61.10833749375936
+3a-3 bobot + threshold,"xl42=1,xl13=1,mdb=1,mdb13=0",-0.719,82.1509696070479,62.905641537693455
+"3b-1 logit xl42+xl13 (xlavg:mdb=2:1, thr 0)","xlavg=2,mdb=1,mdb13=0",0.0,81.53615808690779,61.058412381427864
+3b-2 xlavg:mdb=2:1 + threshold,"xlavg=2,mdb=1,mdb13=0",-0.835,82.21236762401954,63.15526709935098
+"3b-3 bobot (xlavg, mdb, mdb13) + threshold","xlavg=2,mdb=1,mdb13=0",-0.835,82.21236762401954,63.15526709935098
