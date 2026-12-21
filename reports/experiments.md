@@ -28,6 +28,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-04 | M2 fine-tuned (timpal0l/mdeberta-v3-base-squad2) | lr 3e-5, 3 epoch, threshold 0; epoch terbaik 2; score 79.58 | 76.04 | 83.12 |
 | 2026-12-04 | M2 fine-tuned mDeBERTa (sama) | threshold 1.4251 dituning di validation; score 79.99 (CV 5-fold: EM 76.24, F1 83.14) | 76.54 | 83.45 |
 | 2026-12-04 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa | bobot sama rata 1/3 (ditetapkan sebelum melihat hasil), threshold 0; score 81.85 | 78.43 | 85.27 |
+| 2026-12-05 | M3 LLM few-shot (Qwen2.5-7B-Instruct 4-bit, 4-shot) | tanpa training, snap + trim_span, threshold 0; score 63.38 | 57.56 | 69.19 |
+| 2026-12-05 | M3 LLM (sama) | threshold 12.173 dituning di validation; score 65.54 (CV 5-fold: EM 59.36, F1 70.03) | 60.26 | 70.83 |
 | 2026-12-07 | M2 fine-tuned mDeBERTa seed 13 (Colab) | lr 3e-5, 3 epoch, threshold 0; epoch terbaik 3; score 79.38 | 75.79 | 82.97 |
 | 2026-12-07 | M2 fine-tuned mDeBERTa seed 13 (sama) | threshold 2.0557 dituning di validation; score 79.74 (CV 5-fold: EM 75.64, F1 82.61) | 76.29 | 83.20 |
 | 2026-12-07 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa s42 + s13 | bobot sama rata 1/4 (ditetapkan sebelum melihat hasil), threshold 0; score 81.67 | 78.38 | 84.96 |
@@ -1975,3 +1977,173 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
   pilot train seed baru (seed 1), lalu validation sekali untuk konfigurasi terpilih.
 - Pembanding tanpa GPU: pemangkasan kata pengantar di awal jawaban (mis. `sebuah`, `pada`, `tahun`) dengan aturan
   yang daftarnya disusun dari train saja, dievaluasi pada keluaran mentah yang sudah ada.
+
+## 2026-12-05 — M3 persiapan: LLM few-shot prompting (belum ada skor validation)
+
+- Kode: `src/m3_llm_colab.py`; notebook GPU: `notebooks/08_m3_llm_colab.ipynb` (Colab/Kaggle, T4).
+- Pendekatan: LLM instruct open-weight tanpa fine-tuning (end-to-end). Default
+  `Qwen/Qwen2.5-7B-Instruct`, kuantisasi 4-bit NF4 (bitsandbytes), greedy decoding,
+  `max_new_tokens` 64 (p99 panjang jawaban gold = 29 kata).
+- Prompt: instruksi sistem bahasa Indonesia (salin jawaban persis dari context, atau tulis `NULL`
+  jika jawaban tidak ada) + 4 contoh few-shot dari train (2 answerable, 2 unanswerable, context
+  <= 80 kata, seed 42, sama untuk semua soal) sebagai pasangan pesan user/assistant.
+- Penanda no-answer `NULL`: satu token di tokenizer Qwen2.5 dan tidak ada jawaban gold train yang
+  diawali token itu. Penanda awal "TIDAK ADA" diganti karena token pertamanya "T" juga mengawali
+  44 dari 4.555 jawaban gold train, sehingga peluang token pertama tidak murni no-answer.
+- Skor no-answer: `p_noans` = peluang token `NULL` pada langkah decoding pertama;
+  `diff = log((1 - p_noans) / p_noans)` lalu threshold dituning dengan fungsi M2
+  (`outcome_table`, `best_threshold`, `cv_threshold`). Threshold 0 = keputusan greedy LLM.
+- Post-processing (`snap_to_context`): output dipaskan ke substring persis context: cocok persis
+  sejajar batas kata -> tanpa beda huruf besar-kecil -> substring yang memotong kata (~1% jawaban
+  gold validation memotong kata, mis. "704km" dari "704km2") -> jendela kata dengan token F1 >= 0,5
+  -> kosong.
+- Cek lokal tanpa GPU (`python -m src.m3_llm_colab check`, jawaban gold dimasukkan sebagai output LLM):
+
+| Variasi output | EM | F1 | bukan substring |
+| --- | --- | --- | --- |
+| gold apa adanya | 100,00 | 100,00 | 0 |
+| huruf kecil | 100,00 | 100,00 | 0 |
+| berkutip + awalan "Jawaban:" | 100,00 | 100,00 | 0 |
+| tanda baca dihapus | 99,55 | 99,90 | 0 |
+
+- Smoke test alur generasi di CPU dengan `Qwen/Qwen2.5-0.5B-Instruct` (16 soal validation, hanya
+  untuk mengecek kode, skornya tidak bermakna): generasi batch, `p_noans`, snap, dan lanjut-dari-file
+  (8 soal yang sudah ada dilewati) berjalan.
+- Bug yang ditemukan smoke test lalu diperbaiki: output "Ya" sempat dipaskan ke potongan di dalam
+  kata lain; sekarang kecocokan yang sejajar batas kata diutamakan.
+
+## 2026-12-05 — M3 uji coba di Kaggle (100 soal validation pertama) dan aturan gaya span
+
+- Kaggle, GPU T4 (x2, `device_map="auto"`), torch 2.11.0+cu130, transformers 5.25.1, python 3.13.
+  Kode diambil dari dataset Kaggle privat `shofie/pbm-mrc-m3` (src/*.py + train/validation),
+  notebook `08_m3_llm_colab.ipynb` dengan `LIMIT = 100`. Run pertama tertahan di antrean
+  (status QUEUED ~35 menit walaupun kuota GPU 30 jam masih penuh); push ulang langsung RUNNING.
+- Token prompt validation: median 1.118, p95 1.348, maks 2.430. Generasi 100 soal: 3,2 menit
+  (batch 8), jadi seluruh validation diperkirakan ~65 menit.
+- Hasil (threshold 0, n = 100, terlalu kecil untuk kesimpulan kuat): EM 49,0, F1 64,28.
+  Answerable EM 36,1 / F1 61,1; unanswerable EM 69,2. Unanswerable yang tetap dijawab 12/39;
+  answerable yang dikosongkan 10/61.
+- Pola kesalahan answerable: kebanyakan informasinya benar tetapi batas span beda gaya dengan
+  gold, mis. "Pura adalah istilah ..." (gold: "istilah ..."), "Pada tahun 1903" (gold: "1903"),
+  "Bahasa Inggris" (gold: "Inggris"), atau span terlalu panjang/pendek.
+- Statistik gold **train** (4.491 answerable) untuk aturan pemotongan, supaya aturan tidak
+  diturunkan dari validation: tidak ada gold diawali "adalah"/"ialah"/"pada tahun"; "merupakan" 2,
+  "pada" 5, "tahun" 10; 547 gold dimulai tepat setelah "adalah " di context; " ialah " tidak
+  pernah ada di dalam gold, " adalah " 32 (0,7%), " merupakan " 29.
+- `trim_span` (dipanggil setelah snap): ambil bagian setelah " adalah "/" ialah " pertama, lalu
+  buang awalan "adalah"/"ialah"/"merupakan"/"pada tahun" dan "pada"/"tahun" sebelum angka.
+  Hasil tetap substring context.
+- Efek ke gold sendiri: train 41/4.491 gold ikut berubah, validation 5/1.282 (batas atas cek
+  lokal turun dari 100 ke 99,75 EM). Efek ke output uji coba (100 soal yang sama):
+
+| Post-processing | EM | F1 | score |
+| --- | --- | --- | --- |
+| snap saja | 49,0 | 64,28 | 56,64 |
+| snap + `trim_span` | 53,0 | 65,10 | 59,05 |
+
+- Catatan: 100 soal ini juga dipakai untuk melihat pola kesalahan, jadi angka +4 EM di atas
+  sedikit optimistis; aturan sendiri diturunkan dari statistik train.
+
+## 2026-12-05 — M3: run validation lengkap (Kaggle) dan hasil
+
+- Run 1 (Kaggle versi 3) berhenti dengan `CUDA out of memory` setelah 400 soal tersimpan: soal
+  diurutkan per potongan 200 menurut panjang prompt, dan batch terakhir potongan ketiga berisi 8 prompt
+  ~2.400 token (alokasi attention 4,92 GiB di GPU T4 14,56 GiB). Uji coba 100 soal tidak memuat prompt
+  sepanjang itu.
+- Perbaikan di `src/m3_llm_colab.py`: `make_batches` membatasi batch dengan `MAX_BATCH_TOKENS = 10000`
+  (jumlah soal x prompt terpanjang di batch) selain `batch_size = 8`; `_generate_batch` membelah batch
+  jadi dua jika tetap OOM. Notebook menyetel `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
+  dan melanjutkan dari `raw_validation.jsonl` yang ada di dataset input (400 soal run 1 dipakai ulang,
+  jadi generasi run 1 dan run 2 sama-sama greedy dengan prompt yang sama).
+- Run 2 (Kaggle versi 4): 1.603 soal sisa, selesai tanpa OOM. Hasil mentah lengkap 2.003 soal.
+- Skor dihitung ulang lokal dari `raw_validation.jsonl` (sama dengan CSV yang ditulis di Kaggle):
+
+| Konfigurasi | dijawab % | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+| --- | --- | --- | --- | --- | --- | --- |
+| threshold 0, tanpa trim_span | 71,34 | 55,22 | 68,68 | 49,53 | 70,56 | 65,33 |
+| threshold 0, trim_span | 71,34 | 57,56 | 69,19 | 53,20 | 71,37 | 65,33 |
+| threshold 12,173 (dituning), trim_span | 55,17 | 60,26 | 70,83 | 46,57 | 63,08 | 84,60 |
+| CV 5-fold per passage, trim_span | 57,31 | 59,36 | 70,03 | 47,04 | 63,71 | 81,28 |
+
+- Threshold per fold CV: 11,429; 12,173; 11,926; 4,424; 12,173.
+- Cara snap (trim_span aktif): exact 1.212, kosong 587, fuzzy 124, casefold 46, exact_partial 22,
+  drop 11, casefold_partial 1.
+- Submission: `m3_qwen7b_4shot_thr0_validation.zip` (kosong 598 = 29,86%) dan
+  `m3_qwen7b_4shot_tuned_validation.zip` (kosong 901 = 44,98%), lolos `src.make_submission`.
+
+### Pengamatan
+
+- `trim_span` (aturan dari train) menaikkan EM +2,34 di seluruh validation (+3,67 di answerable),
+  konsisten dengan uji coba 100 soal (+4,0).
+- LLM terlalu sering menjawab: pada threshold 0, 34,7% soal unanswerable tetap dijawab. Threshold
+  dituning sangat tinggi (12,17 = menjawab hanya jika p_noans < ~5e-6), artinya keyakinan token pertama
+  masih memisahkan sebagian soal unanswerable. EM naik +2,70 tetapi EM answerable turun 6,63.
+- Perkiraan tanpa bias (CV) 59,36 / 70,03, sekitar 0,9 EM di bawah angka dituning di seluruh validation.
+  Threshold fold ke-4 (4,42) jauh dari fold lain, jadi threshold belum stabil.
+- M3 jauh di bawah M2 (ensemble 78,43 / 85,27) dan di atas M1 (36,25 / 38,13). F1 answerable
+  (71,4 pada threshold 0) lebih dekat ke M2 daripada EM-nya: banyak jawaban LLM benar isinya tetapi beda
+  batas span dengan gold.
+
+## 2026-12-06 — Codabench Validation Phase: submission M3 (LLM, threshold dituning)
+
+- File: `m3_qwen7b_4shot_tuned_validation.zip` (threshold 12,173 dituning di validation).
+- Hasil Codabench: Score 0,6554, sama dengan `src/evaluate.py` (EM 60,26, F1 70,83, score 65,54).
+  ID submission, EM/F1 per metrik di Codabench, dan peringkat belum dicatat.
+- Karena threshold dipilih di validation, skor ini sedikit optimistis; perkiraan tanpa bias (CV 5-fold)
+  EM 59,36, F1 70,03.
+
+## 2026-12-06 — M1: negatif sulit dan tuning hiperparameter HGB
+
+- Kode: `src/m1_hard.py` (`tables`, `tune`, `final`). Retriever, kandidat (top-3 kalimat), dan 22 fitur
+  sama dengan M1 sebelumnya; yang diubah hanya negatif latih dan hiperparameter HGB.
+- Tuning tanpa validation: passage train dibelah 80/20 dengan hash md5 context (fit 6.373 soal,
+  dev 1.669 soal / 664 passage, tanpa passage bersama). Model dilatih di fit, dipilih dengan EM top-1
+  soal answerable dev. Model final dilatih ulang di seluruh train; validation dinilai sekali.
+- Strategi negatif: `random` = 50 negatif acak per soal (sama dengan sebelumnya); `hard` = semua
+  negatif yang beririsan dengan span gold + hingga 30 negatif lain di kalimat gold + 50 acak
+  (fit: 841.491 baris vs 321.784; positif sama 3.591).
+- Grid HGB: learning_rate {0,05; 0,1} x max_leaf_nodes {31; 63} x max_iter {200; 500} x
+  min_samples_leaf {20; 100}, plus default. `max_iter` 200 dan 500 selalu identik (early stopping
+  otomatis HGB untuk data > 10.000 baris).
+
+Dev, EM / F1 top-1 soal answerable (rentang dari 17 konfigurasi):
+
+| Negatif | default | terbaik | rentang EM |
+| --- | --- | --- | --- |
+| random | 18,22 / 35,17 | 20,87 / 38,64 (lr 0,05, leaf 31, min_leaf 100) | 17,48-20,87 |
+| hard | 13,88 / 29,82 | 18,01 / 34,56 (lr 0,05, leaf 63, min_leaf 100) | 13,88-18,01 |
+
+- Reproduksi M1 lama lewat `src/m1_hard.py` (negatif acak, HGB default, seluruh train): 406.048
+  baris (catatan 29 Nov: 406.003), top-1 answerable validation EM 19,27 / F1 37,71 (catatan 1 Des:
+  18,95 / 34,78). Selisih karena label dan skor kini memakai normalisasi kompetisi (perubahan 3 Des).
+  Pembanding di bawah memakai reproduksi ini (`outputs/predictions/m1_hgb_default_repro_validation.csv`).
+
+Validation (2.003 soal), konfigurasi terpilih (negatif acak, lr 0,05, max_leaf_nodes 31,
+min_samples_leaf 100, max_iter 500):
+
+| Model | top-1 EM answerable | tau | EM | F1 | CV 5-fold EM / F1 |
+| --- | --- | --- | --- | --- | --- |
+| baseline kosong | - | - | 36,00 | 36,00 | - |
+| M1 HGB default (reproduksi) | 19,27 | 0,9098 | 36,15 | 37,50 | 35,55 / 36,53 |
+| M1 HGB dituning | 21,61 | 0,7071 | 37,14 | 39,49 | 37,09 / 39,44 |
+
+- tau per fold CV: default 0,9555 / 0,9049 / 0,972 / 0,9087 / 0,9098; dituning 0,7071 / 0,7071 /
+  0,7071 / 0,7065 / 0,7071 (jauh lebih stabil). Dituning: dijawab 14,18%, EM answerable 7,49,
+  EM unanswerable 89,88.
+- Bootstrap per passage (5.000 sampel), selisih EM M1 dituning terhadap:
+  reproduksi default +1,00 [0,00; +2,00] (menang 63, kalah 43); CSV M1 lama di repo +0,90
+  [-0,05; +1,86]; baseline kosong +1,15 [+0,05; +2,32] (menang 96, kalah 73).
+- Submission: `submissions/m1_hgb_tuned_validation.zip` (`outputs/predictions/m1_hgb_tuned_validation.csv`),
+  lolos `src.make_submission`; kosong 1.719 (85,82%).
+
+### Pengamatan
+
+- Negatif sulit memperburuk ranker di semua konfigurasi (EM dev terbaik 18,01 vs 20,87). Dugaan
+  (belum diuji): fitur saat ini hampir sama untuk span yang beririsan (mis. "Phillips" vs "oleh
+  Phillips"), jadi ratusan negatif yang mirip positif hanya menambah noise dan memperparah
+  ketidakseimbangan kelas (positif 0,43% vs 1,12%). Negatif sulit butuh fitur batas span yang lebih
+  tajam dulu.
+- Learning rate lebih kecil (0,05) konsisten lebih baik dari 0,1 untuk negatif acak.
+- Untuk pertama kali estimasi CV M1 (37,09) berada di atas baseline kosong, dan interval bootstrap
+  terhadap baseline kosong tidak memuat 0, walau batas bawahnya tipis (+0,05).
+- Batas utama tetap sama: 64% soal answerable masih salah di top-1, jadi model menjawab hanya 14% soal.
