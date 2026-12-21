@@ -1980,7 +1980,7 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
 
 ## 2026-12-05 — M3 persiapan: LLM few-shot prompting (belum ada skor validation)
 
-- Kode: `src/m3_llm_colab.py`; notebook GPU: `notebooks/08_m3_llm_colab.ipynb` (Colab/Kaggle, T4).
+- Kode: `src/m3_llm_4bit.py`; notebook GPU: `notebooks/08_m3_llm_4bit.ipynb` (Colab/Kaggle, T4).
 - Pendekatan: LLM instruct open-weight tanpa fine-tuning (end-to-end). Default
   `Qwen/Qwen2.5-7B-Instruct`, kuantisasi 4-bit NF4 (bitsandbytes), greedy decoding,
   `max_new_tokens` 64 (p99 panjang jawaban gold = 29 kata).
@@ -1997,7 +1997,7 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
   sejajar batas kata -> tanpa beda huruf besar-kecil -> substring yang memotong kata (~1% jawaban
   gold validation memotong kata, mis. "704km" dari "704km2") -> jendela kata dengan token F1 >= 0,5
   -> kosong.
-- Cek lokal tanpa GPU (`python -m src.m3_llm_colab check`, jawaban gold dimasukkan sebagai output LLM):
+- Cek lokal tanpa GPU (`python -m src.m3_llm_4bit check`, jawaban gold dimasukkan sebagai output LLM):
 
 | Variasi output | EM | F1 | bukan substring |
 | --- | --- | --- | --- |
@@ -2016,7 +2016,7 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
 
 - Kaggle, GPU T4 (x2, `device_map="auto"`), torch 2.11.0+cu130, transformers 5.25.1, python 3.13.
   Kode diambil dari dataset Kaggle privat `shofie/pbm-mrc-m3` (src/*.py + train/validation),
-  notebook `08_m3_llm_colab.ipynb` dengan `LIMIT = 100`. Run pertama tertahan di antrean
+  notebook `08_m3_llm_4bit.ipynb` dengan `LIMIT = 100`. Run pertama tertahan di antrean
   (status QUEUED ~35 menit walaupun kuota GPU 30 jam masih penuh); push ulang langsung RUNNING.
 - Token prompt validation: median 1.118, p95 1.348, maks 2.430. Generasi 100 soal: 3,2 menit
   (batch 8), jadi seluruh validation diperkirakan ~65 menit.
@@ -2050,7 +2050,7 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
   diurutkan per potongan 200 menurut panjang prompt, dan batch terakhir potongan ketiga berisi 8 prompt
   ~2.400 token (alokasi attention 4,92 GiB di GPU T4 14,56 GiB). Uji coba 100 soal tidak memuat prompt
   sepanjang itu.
-- Perbaikan di `src/m3_llm_colab.py`: `make_batches` membatasi batch dengan `MAX_BATCH_TOKENS = 10000`
+- Perbaikan di `src/m3_llm_4bit.py`: `make_batches` membatasi batch dengan `MAX_BATCH_TOKENS = 10000`
   (jumlah soal x prompt terpanjang di batch) selain `batch_size = 8`; `_generate_batch` membelah batch
   jadi dua jika tetap OOM. Notebook menyetel `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
   dan melanjutkan dari `raw_validation.jsonl` yang ada di dataset input (400 soal run 1 dipakai ulang,
