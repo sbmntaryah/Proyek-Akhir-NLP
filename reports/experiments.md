@@ -2622,3 +2622,196 @@ head_dim 128: 112 KB/token). Angka VRAM aktual diukur di notebook 14.
 - Langkah 3 (menjawab terlalu sering): hasil langkah M3 sebelumnya (log-prob threshold, constrained decoding, beam, subset 300 dan
   validation penuh) akan dirangkum dalam satu tabel dengan bootstrap terhadap 58,12 dari berkas baris yang sudah ada, tanpa komputasi baru.
   LoRA/QLoRA: hanya ditulis konfigurasi dan estimasi waktunya, dijalankan setelah persetujuan pengguna.
+
+### Hasil Fase 3 langkah 1-2 (`notebooks/14_m3_phase3_models_kaggle.ipynb`, Kaggle T4, 2026-12-21, commit 8c3c308)
+
+Pembanding tereproduksi: Qwen3.5-2B greedy fs2 di 300 soal = 59,77 (sama dengan langkah 2). Paired bootstrap 1000x terhadap pembanding.
+
+| Model | Parameter dimuat (juta) | Embedding (juta) | dtype | EM | F1 | Score | Dijawab % | EM ans | EM unans | Bukan substring % | VRAM muat / puncak (GiB) | detik/soal | Selisih vs Qwen3.5-2B | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen3.5-2B | 1882 | 509 | fp16 | 55,00 | 64,54 | 59,77 | 76,33 | 54,36 | 56,19 | 3,33 | 3,51 / 4,39 | 0,27 | - | pembanding |
+| Gemma 4 E2B | 5104 | 2771 | fp16 | 39,67 | 40,94 | 40,30 | 11,00 | 9,74 | 95,24 | 1,67 | 9,53 / 10,14 | 0,62 | -19,47 [-27,10; -12,04] | **belum sah, lihat catatan** |
+| Gemma 3 1B | 1000 | 302 | fp16 | 42,67 | 50,71 | 46,69 | 88,00 | 52,82 | 23,81 | 32,33 | 1,92 / 2,36 | 0,17 | -13,08 [-18,45; -7,44] | terbukti lebih buruk |
+| Qwen3-1.7B | 1721 | 311 | fp16 | 60,33 | 67,98 | **64,16** | 54,67 | 46,15 | 86,67 | 7,33 | 3,21 / 4,38 | 0,25 | +4,39 [-1,31; +9,96] | tidak terbukti berbeda |
+| Granite 4.0 1B | 1632 | 206 | bf16 | 46,00 | 54,17 | 50,09 | 84,00 | 52,82 | 33,33 | 10,33 | 3,05 / 5,80 | 1,05 | -9,68 [-15,71; -3,87] | terbukti lebih buruk |
+
+- **Catatan Gemma 4 E2B:** keluaran sering berupa string kosong (bukan penanda `TIDAK ADA`; 3 keluaran pertama semuanya kosong). Ini
+  kemungkinan artefak pipeline (dtype fp16 untuk model bf16, padding batch, atau token khusus yang dibuang saat decode), bukan kemampuan
+  model, sehingga angkanya **belum dipakai** untuk menilai model. Diperiksa di notebook 15.
+- Granite 4.0 1B: logit tidak finite di fp16, dijalankan di bf16 (T4 tanpa bf16 asli; 1,05 detik/soal).
+- Parameter dimuat lebih kecil dari angka safetensors API untuk model Qwen (bagian vision Qwen3.5 tidak dimuat oleh kelas causal LM;
+  pada Qwen3-1.7B bobot embedding dan lm_head terikat sehingga API menghitungnya dua kali: selisih 311 juta = tabel embedding).
+
+**Model "lebih kecil" yang lebih berat di memori (diukur):** Gemma 4 E2B (2,3 miliar parameter "efektif") memakai VRAM muat 9,53 GiB,
+2,7x Qwen3.5-2B (3,51 GiB). Penyebab (dari data): tabel `embed_tokens_per_layer` 2.349 juta parameter (= 4,4 GiB di fp16) ditambah
+`embed_tokens` 403 juta; embedding 54,3% dari seluruh parameter. 5.104 juta x 2 byte = 9,5 GiB, cocok dengan VRAM terukur.
+
+**Temuan:** dari model yang hasilnya sah, hanya Qwen3-1.7B yang skornya di atas pembanding (+4,39), tetapi interval memuat 0 pada 300
+soal. Perbedaan perilaku: Qwen3-1.7B menjawab 54,67% soal (Qwen3.5-2B 76,33%), EM unanswerable 86,67 vs 56,19, EM answerable 46,15 vs
+54,36. HIPOTESIS: keunggulannya terutama dari lebih sering menulis `TIDAK ADA`, bukan dari ekstraksi yang lebih tepat.
+
+### Protokol Fase 3 lanjutan (`notebooks/15_m3_gemma4_check_and_full_kaggle.ipynb`, Kaggle T4, sekitar 25 menit)
+
+- **Cek Gemma 4:** 8 soal pertama, empat kombinasi (fp16/bf16 x batch 8/1), keluaran mentah termasuk token khusus. Aturan yang ditetapkan
+  sebelum run: kombinasi dengan keluaran tak-kosong terbanyak dipakai (seri: fp16 batch 8, lalu urutan di atas); bila bukan fp16 batch 8,
+  300 soal diulang dengan kombinasi itu. Bila semua kombinasi kosong, Gemma 4 dicatat "tidak dapat dievaluasi dengan pipeline ini".
+- **Model terbaik di validation penuh:** Qwen3-1.7B (Score tertinggi di 300 soal), prompt dan decoding sama, dibandingkan dengan 58,12
+  (Qwen3.5-2B fs2 greedy, validation penuh) dengan paired bootstrap di lokal; juga dilaporkan pada 1.703 soal di luar subset pemilihan.
+
+### Fase 3 langkah 3 — rangkuman upaya mengatasi menjawab terlalu sering (dari berkas baris M3 yang sudah ada, tanpa komputasi baru, 2026-12-21)
+
+Skor per soal dihitung ulang dengan `src/evaluate.py`; paired bootstrap 1000x. Berkas: `outputs/m3/phase3_step3_table.csv`.
+
+| Set | Varian (Qwen3.5-2B) | Score | Dijawab % | Selisih | Interval 95% | Verdict |
+|---|---|---|---|---|---|---|
+| validation 2003 | fs2 greedy (pembanding) | 58,12 | 77,23 | - | - | - |
+| validation 2003 | log-prob, threshold 0 | 58,37 | 72,74 | +0,25 | [-0,50; +1,05] | tidak terbukti berbeda |
+| validation 2003 | log-prob, threshold dituning (optimistis) | 63,11 | 52,47 | +4,98 | [+3,27; +6,77] | terbukti lebih baik |
+| validation 2003 | log-prob, CV 5-fold per passage | **62,89** | 51,22 | **+4,77** | [+3,01; +6,60] | **terbukti lebih baik** |
+| subset 300 | fs2 greedy (pembanding) | 59,77 | 76,33 | - | - | - |
+| subset 300 | zero-shot | 55,75 | 87,67 | -4,02 | [-8,36; +0,42] | tidak terbukti berbeda |
+| subset 300 | few-shot 3 contoh | 58,68 | 79,00 | -1,09 | [-3,26; +1,19] | tidak terbukti berbeda |
+| subset 300 | beam 4 | 55,14 | 79,67 | -4,63 | [-7,46; -1,90] | terbukti lebih buruk |
+| subset 300 | constrained greedy | 59,41 | 76,00 | -0,36 | [-1,70; +0,82] | tidak terbukti berbeda |
+| subset 300 | constrained beam 4 | 6,14 | 100,00 | -53,63 | [-58,74; -48,16] | terbukti lebih buruk (keluaran rusak) |
+| subset 300 | ganti model: Qwen3-1.7B | 64,16 | 54,67 | +4,39 | [-1,31; +9,96] | tidak terbukti berbeda |
+
+**Temuan:** satu-satunya perbaikan yang terbukti adalah kalibrasi threshold log-prob (CV per passage: +4,77), yang menurunkan porsi
+dijawab dari 77% ke 51%. Constraint ekstraktif dan variasi prompt ringan tidak terbukti membantu; beam search merugikan.
+Threshold CV dipilih dari label validation (di luar fold yang dinilai), jadi angkanya perkiraan jujur tetapi tetap memakai label validation.
+
+**LoRA/QLoRA (langkah 3d): BELUM DIJALANKAN, menunggu persetujuan.** Rencana bila disetujui: LoRA (tanpa kuantisasi; model 2B muat di T4)
+pada Qwen3-1.7B, hanya `train.jsonl` (8.042 soal, target = `answers[0]` atau `TIDAK ADA`), r=16, alpha=32, dropout 0,05, target modul
+atensi dan MLP, 2 epoch, batch efektif 16, lr 2e-4, lalu evaluasi greedy di validation penuh. Perkiraan kasar 1-2 jam di T4 (belum
+diukur), di atas batas 1 jam sehingga perlu persetujuan.
+
+### Hasil Fase 3 lanjutan (`notebooks/15_m3_gemma4_check_and_full_kaggle.ipynb`, Kaggle T4, 2026-12-21)
+
+**Penyebab keluaran kosong Gemma 4 E2B (8 soal):**
+
+| Kombinasi | Keluaran tak-kosong | Isi keluaran mentah |
+|---|---|---|
+| fp16, batch 8 | 1/8 | 7 soal hanya berisi token `<pad>` |
+| fp16, batch 1 | 8/8 | jawaban normal diakhiri `<turn\|>` |
+| bf16, batch 8 | 8/8 | normal |
+| bf16, batch 1 | 8/8 | normal |
+
+Kegagalan hanya terjadi pada kombinasi fp16 + batch dengan padding (model aslinya bf16). HIPOTESIS: overflow atau NaN di fp16 pada
+posisi padding; tidak diperiksa lebih jauh. Dugaan awal bahwa mode thinking aktif **tidak benar** (0 keluaran diawali `thought`
+setelah diperbaiki). Angka Gemma 4 di notebook 14 (40,30) **tidak sah** dan diganti angka berikut.
+
+**Gemma 4 E2B, 300 soal, fp16 batch 1 (aturan pemilihan ditetapkan sebelum run):** EM 51,00, F1 61,74, Score 56,37, dijawab 87,67%,
+EM answerable 61,03, EM unanswerable 32,38, bukan substring 2,33%, 0,69 detik/soal, VRAM puncak 9,68 GiB.
+vs Qwen3.5-2B: -3,40 [-8,44; +1,60], tidak terbukti berbeda. vs Qwen3-1.7B: -7,79 [-13,82; -0,93], terbukti lebih buruk.
+
+**Qwen3-1.7B, validation penuh (2003 soal), fs2 greedy:** EM 58,56, F1 68,29, **Score 63,43**, dijawab 55,62%, EM answerable 44,07,
+EM unanswerable 84,33, bukan substring 9,24%, 0,26 detik/soal, VRAM puncak 4,66 GiB.
+
+| Perbandingan dengan Qwen3.5-2B fs2 greedy | Qwen3-1.7B | Qwen3.5-2B | Selisih | Interval 95% | Verdict |
+|---|---|---|---|---|---|
+| seluruh validation (2003) | 63,43 | 58,12 | +5,30 | [+3,10; +7,58] | terbukti lebih baik |
+| di luar 300 soal pemilihan (1703) | 63,29 | 57,83 | +5,46 | [+2,94; +7,88] | terbukti lebih baik |
+
+### Ringkasan Fase 3 (M3)
+
+- **Dijalankan:** 5 model terbuka (prompt fs2 sama, 300 soal sama), cek kegagalan Gemma 4, model terbaik di validation penuh, rangkuman
+  upaya mengatasi menjawab terlalu sering.
+- **Angka utama:** baseline 58,12. Qwen3-1.7B 63,43 (+5,30, terbukti). Qwen3.5-2B + threshold log-prob CV 62,89 (+4,77, terbukti).
+- **Model:** di 300 soal Qwen3-1.7B 64,16 > Qwen3.5-2B 59,77 > Gemma 4 E2B 56,37 > Granite 4.0 1B 50,09 > Gemma 3 1B 46,69.
+- **"Lebih kecil" tetapi lebih berat:** Gemma 4 E2B 9,53 GiB (muat) karena tabel embedding per-layer 2.349 juta parameter.
+- **Alasan:** Qwen3-1.7B lebih sering menulis `TIDAK ADA` (dijawab 55,6% vs 77,2%), EM unanswerable 84,33; EM answerable justru lebih
+  rendah. HIPOTESIS: keunggulannya terutama dari keputusan menolak, bukan ekstraksi yang lebih tepat.
+- **Belum dijalankan:** LoRA/QLoRA (menunggu persetujuan); threshold log-prob pada Qwen3-1.7B.
+
+### Protokol Fase 5 langkah 2: M3 sebagai "juri kedua" untuk keputusan no-answer M2 yang tipis (2026-12-21, HIPOTESIS)
+
+`notebooks/16_m2_m3_judge_local.ipynb` (lokal, CPU, < 2 menit). M2 = ensemble 3 model (81,85). Juri = Qwen3-1.7B fs2 greedy (kosong =
+"tidak ada jawaban"). Soal "tipis" = |diff M2| <= delta, delta dari {0; 0,25; 0,5; 1; 2; 3; 4}. Varian: (a) juri memutuskan jawab/kosong
+pada soal tipis; (b) veto saja (juri kosong -> kosongkan); (c) selamatkan saja (juri menjawab -> pakai span terbaik M2). Teks jawaban
+selalu dari M2. delta dipilih di separuh validation (per passage), dinilai di separuh lainnya, lalu dibalik; seed 0 utama, seed 1-4 cek
+ketahanan; paired bootstrap 1000x terhadap 81,85; "tidak terbukti" bila interval memuat 0 atau |selisih| <= 0,5.
+Langkah 5.1 (classifier no-answer M1 + skor M2 sebagai fitur stacking) tidak dijalankan: termasuk stacking yang ditahan.
+
+### Hasil Fase 5 langkah 2 (`notebooks/16_m2_m3_judge_local.ipynb`, lokal, 2026-12-21)
+
+Pembanding 81,85 tereproduksi; juri (Qwen3-1.7B) sepakat dengan keputusan jawab/kosong M2 pada 81,0% soal. Skor out-of-sample (delta
+dipilih di separuh validation, dinilai di separuh lainnya), seed 0, paired bootstrap 1000x.
+
+| Varian | Score | Selisih vs 81,85 | Interval 95% | Selisih seed 0-4 | delta terpilih (A->B / B->A) | Verdict |
+|---|---|---|---|---|---|---|
+| juri memutuskan | 81,72 | -0,13 | [-0,71; +0,43] | -0,13 -0,10 -0,19 -0,42 +0,11 | 1,0 / 0,25 | tidak terbukti berbeda |
+| veto saja | 81,65 | -0,20 | [-0,44; +0,02] | -0,20 -0,15 -0,29 -0,27 -0,11 | 0,5 / 0 | tidak terbukti berbeda |
+| selamatkan saja | 81,93 | +0,08 | [-0,45; +0,65] | +0,08 +0,07 +0,12 -0,01 +0,25 | 1,0 / 2,0 | tidak terbukti berbeda |
+
+Angka in-sample tertinggi (optimistis, bukan hasil): selamatkan saja, delta 1,0 = 82,10 (119 soal tipis).
+**Verdict:** M3 sebagai juri kedua tidak terbukti memperbaiki M2; selisih terbesar +0,08, di bawah noise 0,5. Tidak dipakai untuk submission.
+Berkas: `outputs/m2_m3_judge/`.
+
+## 2026-12-21 — Fase 6: rekap eksperimen Fase 1-5
+
+Baseline tiap model (validation): M1 final 26 fitur + classifier D = 39,81; M2 ensemble 3 model = 81,85; M3 Qwen3.5-2B fs2 greedy =
+58,12 (seluruh validation) atau 59,77 (300 soal). Interval = paired bootstrap 95%, 1000x. Skor per soal = (EM + F1) / 2.
+
+| Eksperimen | Alternatif yang dibandingkan | Score | Selisih vs baseline | Interval bootstrap | Verdict | Alasan singkat |
+|---|---|---|---|---|---|---|
+| M1: validitas CV | fold per soal / per klaster vs per passage (EM ranker) | - | -1,14 s.d. +1,11 (EM) | mayoritas memuat 0 | `per_passage` dipertahankan | kebocoran lewat passage mirip tidak terbukti |
+| M1: `D+baru` (+6 fitur) | vs classifier D, seed 0 | 40,24 | +0,44 | [-0,13; +1,03] | tidak terbukti (Score); AUC +0,0086 terbukti | tambahan informasi kecil, keputusan hampir tidak berubah |
+| M1: aturan `1 - q_soft_miss < t` | vs classifier D (39,90 rata-rata 3 seed) | 38,47 | -1,40 s.d. -1,52 | < 0 | terbukti lebih buruk (tetapi di atas kosong 36,00) | satu sinyal leksikal hanya menangkap sebagian |
+| M1: 5 aturan similarity lain | vs classifier D | 35,94-36,30 | -1,38 s.d. -4,24 | < 0 | terbukti lebih buruk | hampir tidak pernah menjawab |
+| M2 3a-1: threshold | vs 81,85 | 81,45 | -0,39 | [-0,88; +0,08] | tidak terbukti | threshold optimum tidak stabil antar belahan |
+| M2 3a-2: bobot | vs 81,85 | 80,89 | -0,96 | [-1,66; -0,29] | terbukti lebih buruk | bobot mengikuti separuh tuning |
+| M2 3a-3: bobot + threshold | vs 81,85 | 81,15 | -0,70 | [-1,42; -0,02] | terbukti lebih buruk | idem |
+| M2 3b-1: rata-rata logit xl42+xl13 | vs 81,85 | 81,54 | -0,31 | [-0,72; +0,08] | tidak terbukti | tidak lebih baik dari rata-rata probabilitas span |
+| M2 3b-2/3: logit + threshold | vs 81,85 | 81,67 | -0,18 | [-0,70; +0,30] | tidak terbukti | idem |
+| M2 3c-1b: soup sendiri | vs 81,85 | 81,25 | -0,60 | [-1,26; +0,04] | tidak terbukti | setara satu model (vs xl42: +0,00) |
+| M2 3c-2: soup:mdb 2:1 | vs 81,85 | 81,56 | -0,29 | [-0,79; +0,20] | tidak terbukti | soup tidak menambah keragaman |
+| M2 3c-3: soup:mdb:mdb13 | vs 81,85 | 81,55 | -0,30 | [-0,86; +0,27] | tidak terbukti | idem |
+| Fase 5.2: M3 memutuskan soal tipis | vs 81,85 | 81,72 | -0,13 | [-0,71; +0,43] | tidak terbukti | juri sepakat dengan M2 81,0% |
+| Fase 5.2: veto saja | vs 81,85 | 81,65 | -0,20 | [-0,44; +0,02] | tidak terbukti | idem |
+| Fase 5.2: selamatkan saja | vs 81,85 | 81,93 | +0,08 | [-0,45; +0,65] | tidak terbukti | di bawah noise 0,5 |
+| M3: log-prob, threshold 0 | vs 58,12 | 58,37 | +0,25 | [-0,50; +1,05] | tidak terbukti | tanpa kalibrasi hampir sama |
+| M3: log-prob, threshold CV | vs 58,12 | 62,89 | +4,77 | [+3,01; +6,60] | **terbukti lebih baik** | porsi dijawab turun 77% -> 51% |
+| M3: constrained greedy (300) | vs 59,77 | 59,41 | -0,36 | [-1,70; +0,82] | tidak terbukti | keluaran sudah hampir selalu substring |
+| M3: zero-shot / fs3 (300) | vs 59,77 | 55,75 / 58,68 | -4,02 / -1,09 | memuat 0 | tidak terbukti | - |
+| M3: beam 4 (300) | vs 59,77 | 55,14 | -4,63 | [-7,46; -1,90] | terbukti lebih buruk | - |
+| M3: constrained beam 4 (300) | vs 59,77 | 6,14 | -53,63 | [-58,74; -48,16] | terbukti lebih buruk | keluaran rusak |
+| M3: Gemma 4 E2B (300) | vs 59,77 | 56,37 | -3,40 | [-8,44; +1,60] | tidak terbukti | fp16 batch 1; berat karena embedding per-layer |
+| M3: Granite 4.0 1B (300) | vs 59,77 | 50,09 | -9,68 | [-15,71; -3,87] | terbukti lebih buruk | terlalu sering menjawab (84%) |
+| M3: Gemma 3 1B (300) | vs 59,77 | 46,69 | -13,08 | [-18,45; -7,44] | terbukti lebih buruk | menjawab 88%, sering berupa kalimat |
+| M3: Qwen3-1.7B (300) | vs 59,77 | 64,16 | +4,39 | [-1,31; +9,96] | tidak terbukti | dipilih untuk validation penuh |
+| M3: Qwen3-1.7B (2003) | vs 58,12 | 63,43 | +5,30 | [+3,10; +7,58] | **terbukti lebih baik** | lebih sering menolak (dijawab 56%) |
+
+**Hasil test (bukan perbandingan):** ensemble M2 3 model = 68,03 (validation 81,85). Lihat diagnosis 2026-12-18.
+
+**Catatan pembacaan:** banyak perbandingan dilakukan pada validation yang sama, sehingga satu-dua "terbukti" bisa terjadi kebetulan;
+dua perbaikan M3 yang terbukti selisihnya besar (+4,8 dan +5,3). Skor validation juga terbukti tidak mewakili skor test.
+
+### HIPOTESIS yang belum terbukti
+
+1. M1: kesenjangan CV-validation ranker (3,08 poin) paling banyak sekitar 28% dijelaskan passage mirip (H2); H1 dan H3 tidak diuji.
+2. M1: sinyal no-answer dari kemiripan leksikal sudah hampir habis di 14 fitur; kenaikan CV > validation karena proporsi unanswerable beda.
+3. M1: overlap tanpa bobot IDF memisahkan unanswerable lebih baik daripada kemiripan berbobot IDF.
+4. M1 -> M2: fitur overlap M1 menambah informasi di luar skor no-answer M2 (perlu stacking; tidak dijalankan).
+5. M2: permukaan Score terhadap bobot/threshold datar sehingga tuning di separuh validation mengikuti noise.
+6. M2: soup tidak membantu karena induk sangat dekat; keragaman ensemble terutama dari mDeBERTa.
+7. Test: penurunan 13,8 poin karena soal test dibuat berbeda, proporsi unanswerable berbeda, atau model terlalu sering menjawab.
+8. M3: keunggulan Qwen3-1.7B terutama dari keputusan menolak, bukan ekstraksi.
+9. M3: keluaran kosong Gemma 4 pada fp16 + batch karena overflow/NaN di posisi padding.
+
+### BELUM DIJALANKAN
+
+| Item | Alasan |
+|---|---|
+| Stacking M2 (3d) dan Fase 5.1 (fitur M1 + skor M2) | ditahan: belum ada kepastian label validation boleh melatih meta-model |
+| LoRA/QLoRA M3 | perkiraan > 1 jam, jadi perlu persetujuan; sudah ditanyakan dan belum disetujui; M3 tidak menentukan peringkat test |
+| Threshold log-prob pada Qwen3-1.7B | belum dijalankan; kandidat perbaikan M3 berikutnya |
+| Uji lintas bahasa M1 dan fitur penanda beda bahasa | kasus terlalu sedikit (9 soal validation, 28 soal train) |
+| Ablasi per fitur `D+baru`, uji H1 dan H3 | di luar protokol |
+| Prediksi test M1 dan M3 | tidak diminta untuk peringkat |
+
+### Rekomendasi konfigurasi akhir (hanya yang terbukti)
+
+- **Submission test: ensemble M2 3 model (xl42, xl13, mdb), bobot sama, threshold 0** (sudah disubmit, ID 1130559, test 68,03). Tidak ada
+  varian yang terbukti lebih baik, jadi tidak ada submission baru yang direkomendasikan.
+- **M1:** ranker final 26 fitur + classifier D (39,81).
+- **M3:** Qwen3-1.7B fs2 greedy (63,43). Qwen3.5-2B + threshold log-prob (62,89) sebagai hasil eksplorasi kalibrasi.
