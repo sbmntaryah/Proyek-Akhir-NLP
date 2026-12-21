@@ -1,15 +1,17 @@
 # EDA & utilitas
-pandas
-numpy
+pandas==3.1.1
+numpy==2.5.5
 matplotlib
 jupyter
 nbstripout
 
 # M1: ML tradisional
-scikit-learn
+scikit-learn==1.9.1
 
-# M2 & M3: PLM / LLM (aktifkan saat mulai, biasanya dipasang di Colab)
-# torch
-# transformers
-# datasets
-# accelerate
+# M2: PLM (tokenizer bisa jalan lokal; training dan inference model di Colab)
+transformers==5.25.1
+accelerate==1.15.0
+sentencepiece==0.2.3
+protobuf==7.36.2
+# torch sengaja tidak di-pin: Colab sudah menyediakan torch dengan build CUDA-nya sendiri.
+# transformers 5.x butuh torch >= 2.6 (versi yang dipakai dicetak di notebook Colab).

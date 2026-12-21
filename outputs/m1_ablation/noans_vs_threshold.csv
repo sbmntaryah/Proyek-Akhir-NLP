@@ -1,0 +1,9 @@
+ranker,classifier,selisih_score_vs_threshold,rentang_noise_threshold_saja,positif_di_3_seed
+baseline 22 fitur,classifier A: s1 saja,+0.00 / +0.30 / -0.01,0.3,False
+baseline 22 fitur,classifier B: + sebaran skor ranker,+0.18 / +0.30 / +0.00,0.3,False
+baseline 22 fitur,classifier C: + retrieval,+2.02 / +1.97 / +2.00,0.3,True
+baseline 22 fitur,classifier D: + soal vs passage,+2.55 / +2.60 / +2.40,0.3,True
+final 26 fitur,classifier A: s1 saja,-0.02 / -0.03 / -0.01,0.0,False
+final 26 fitur,classifier B: + sebaran skor ranker,-0.05 / -0.01 / -0.01,0.0,False
+final 26 fitur,classifier C: + retrieval,+2.10 / +2.23 / +2.35,0.0,True
+final 26 fitur,classifier D: + soal vs passage,+2.70 / +2.67 / +2.91,0.0,True

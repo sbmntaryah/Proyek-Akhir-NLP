@@ -1,0 +1,5 @@
+konfigurasi,tau_dari_train,EM,F1,score,AUC_answerable_vs_unans,answerable_dijawab_%,unans_dikosongkan_%,EM_answerable_saja_%,tau_terbaik_di_val,score_tau_terbaik_di_val,score_CV_di_val
+baseline 22 + threshold saja,1.01,36.0,36.0,36.0,0.573,0.0,100.0,0.0,0.9,37.13,36.88
+baseline 22 + classifier D,0.765,38.49,40.93,39.71,0.741,18.8,98.06,4.99,0.75,39.89,39.69
+final 26 + threshold saja,1.0,35.8,35.83,35.81,0.571,0.86,99.45,0.0,1.01,36.0,36.0
+final 26 + classifier D,0.75,38.54,41.07,39.81,0.74,22.62,96.39,6.01,0.745,39.94,39.7

@@ -1,8 +1,10 @@
 """Evaluasi lokal EM dan token-level F1 (gaya SQuAD 2.0).
 
-Catatan: normalisasi di bawah mengikuti skrip SQuAD (huruf kecil, hapus tanda
-baca, rapikan spasi). Normalisasi evaluator leaderboard resmi belum diketahui,
-jadi skor lokal bisa sedikit berbeda dari skor leaderboard.
+Normalisasi mengikuti deskripsi evaluasi kompetisi: casefold, setiap karakter tanda baca
+diganti spasi, lalu spasi dirapikan. Skor akhir = (EM + F1) / 2. Himpunan karakter
+"tanda baca" yang dipakai score.py resmi belum diketahui; di sini dipakai
+string.punctuation ditambah semua karakter Unicode berkategori P*. Cocokkan dengan
+score.py setelah tersedia.
 
 Pemakaian:
     python -m src.evaluate data/raw/validation.jsonl outputs/predictions/m1_val.csv
@@ -10,16 +12,23 @@ CSV prediksi berformat `id,answer` (answer kosong = unanswerable).
 """
 import collections
 import csv
-import re
 import string
 import sys
+import unicodedata
 
 from src.data_utils import load_jsonl
 
 
+_PUNCT = set(string.punctuation)
+
+
+def _is_punct(ch):
+    return ch in _PUNCT or unicodedata.category(ch).startswith("P")
+
+
 def normalize(text):
-    text = text.lower()
-    text = "".join(ch for ch in text if ch not in set(string.punctuation))
+    text = text.casefold()
+    text = "".join(" " if _is_punct(ch) else ch for ch in text)
     return " ".join(text.split())
 
 
@@ -52,7 +61,8 @@ def evaluate(records, preds):
         em += max(exact_match(pred, g) for g in golds)
         f += max(f1(pred, g) for g in golds)
     n = len(records)
-    return {"EM": round(100 * em / n, 2), "F1": round(100 * f / n, 2), "n": n}
+    em, f = 100 * em / n, 100 * f / n
+    return {"EM": round(em, 2), "F1": round(f, 2), "score": round((em + f) / 2, 2), "n": n}
 
 
 def read_predictions(path):

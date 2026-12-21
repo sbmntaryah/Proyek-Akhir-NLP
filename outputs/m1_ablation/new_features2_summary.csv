@@ -1,0 +1,14 @@
+konfigurasi,n_fitur,EM_ans,F1_ans,hit@3,selisih_EM,fold_lebih_baik,catatan
+baseline + N5 (pembanding),24,23.01 ± 2.17,39.16 ± 1.58,39.47 ± 1.62,0.0,0/5,baseline
++ N6 konteks tepi,30,24.27 ± 1.52,39.70 ± 1.83,40.95 ± 1.58,1.25,4/5,lebih baik
++ N1 BM25 kalimat,27,21.66 ± 2.45,38.04 ± 2.19,38.35 ± 2.32,-1.36,1/5,lebih buruk
++ N6 + N1,33,23.93 ± 1.71,39.15 ± 2.23,41.17 ± 1.20,0.92,4/5,lebih baik
++ prev_cap_in,25,24.20 ± 1.10,39.93 ± 2.60,40.08 ± 1.46,1.19,4/5,lebih baik
++ next_cap,25,23.39 ± 1.89,38.81 ± 1.59,39.30 ± 2.25,0.38,4/5,tidak berbeda nyata
++ prev_digit,25,22.24 ± 0.74,39.10 ± 0.99,39.30 ± 1.13,-0.77,2/5,tidak berbeda nyata
++ next_digit,25,22.23 ± 2.75,38.92 ± 2.70,38.91 ± 1.94,-0.79,1/5,tidak berbeda nyata
++ prev_func,25,22.19 ± 1.72,39.08 ± 1.44,38.81 ± 1.13,-0.82,1/5,tidak berbeda nyata
++ next_func,25,22.12 ± 2.23,38.41 ± 1.68,38.74 ± 1.45,-0.89,0/5,tidak berbeda nyata
++ bm25,25,22.15 ± 1.90,38.54 ± 1.97,38.67 ± 2.28,-0.87,1/5,tidak berbeda nyata
++ bm25_ratio,25,22.50 ± 2.24,38.81 ± 1.44,38.63 ± 2.17,-0.51,1/5,tidak berbeda nyata
++ bm25_rank,25,22.02 ± 1.28,38.26 ± 1.42,38.51 ± 1.71,-0.99,0/5,lebih buruk
