@@ -1,0 +1,9 @@
+jenis,varian,AUC_CV_train,score_CV_train,AUC_validation,score_validation,score_min,score_max,kosong validation,selisih vs kosong
+classifier,D,0.742,46.913,0.74,39.903,39.66,40.24,36.0,3.91
+classifier,D+baru,0.747,47.677,0.749,40.117,39.99,40.24,36.0,4.12
+aturan,aturan s1 (ranker),0.571,44.16,0.567,35.937,35.81,36.0,36.0,-0.06
+aturan,aturan sent_tfidf,0.618,44.137,0.574,36.053,36.05,36.06,36.0,0.06
+aturan,aturan cng_max,0.618,44.13,0.601,36.003,36.0,36.01,36.0,0.01
+aturan,aturan cng_pass,0.623,44.113,0.608,36.083,36.0,36.13,36.0,0.09
+aturan,aturan w_pass,0.625,44.147,0.582,36.297,36.23,36.34,36.0,0.3
+aturan,aturan 1 - q_soft_miss,0.637,46.063,0.626,38.467,38.14,38.86,36.0,2.47

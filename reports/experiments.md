@@ -1783,6 +1783,176 @@ Skor validation per konfigurasi (threshold 0, n = 2003, `score` = (EM+F1)/2):
 - Dibanding submission keempat (3 model, 0,8185): -0,0018. Skor terbaik di Codabench tetap submission keempat.
 - Peringkat leaderboard belum dicek setelah submission ini.
 
+## 2026-12-05 — M3 persiapan: LLM few-shot prompting (belum ada skor validation)
+
+- Kode: `src/m3_llm_4bit.py`; notebook GPU: `notebooks/08_m3_llm_4bit.ipynb` (Colab/Kaggle, T4).
+- Pendekatan: LLM instruct open-weight tanpa fine-tuning (end-to-end). Default
+  `Qwen/Qwen2.5-7B-Instruct`, kuantisasi 4-bit NF4 (bitsandbytes), greedy decoding,
+  `max_new_tokens` 64 (p99 panjang jawaban gold = 29 kata).
+- Prompt: instruksi sistem bahasa Indonesia (salin jawaban persis dari context, atau tulis `NULL`
+  jika jawaban tidak ada) + 4 contoh few-shot dari train (2 answerable, 2 unanswerable, context
+  <= 80 kata, seed 42, sama untuk semua soal) sebagai pasangan pesan user/assistant.
+- Penanda no-answer `NULL`: satu token di tokenizer Qwen2.5 dan tidak ada jawaban gold train yang
+  diawali token itu. Penanda awal "TIDAK ADA" diganti karena token pertamanya "T" juga mengawali
+  44 dari 4.555 jawaban gold train, sehingga peluang token pertama tidak murni no-answer.
+- Skor no-answer: `p_noans` = peluang token `NULL` pada langkah decoding pertama;
+  `diff = log((1 - p_noans) / p_noans)` lalu threshold dituning dengan fungsi M2
+  (`outcome_table`, `best_threshold`, `cv_threshold`). Threshold 0 = keputusan greedy LLM.
+- Post-processing (`snap_to_context`): output dipaskan ke substring persis context: cocok persis
+  sejajar batas kata -> tanpa beda huruf besar-kecil -> substring yang memotong kata (~1% jawaban
+  gold validation memotong kata, mis. "704km" dari "704km2") -> jendela kata dengan token F1 >= 0,5
+  -> kosong.
+- Cek lokal tanpa GPU (`python -m src.m3_llm_4bit check`, jawaban gold dimasukkan sebagai output LLM):
+
+| Variasi output | EM | F1 | bukan substring |
+| --- | --- | --- | --- |
+| gold apa adanya | 100,00 | 100,00 | 0 |
+| huruf kecil | 100,00 | 100,00 | 0 |
+| berkutip + awalan "Jawaban:" | 100,00 | 100,00 | 0 |
+| tanda baca dihapus | 99,55 | 99,90 | 0 |
+
+- Smoke test alur generasi di CPU dengan `Qwen/Qwen2.5-0.5B-Instruct` (16 soal validation, hanya
+  untuk mengecek kode, skornya tidak bermakna): generasi batch, `p_noans`, snap, dan lanjut-dari-file
+  (8 soal yang sudah ada dilewati) berjalan.
+- Bug yang ditemukan smoke test lalu diperbaiki: output "Ya" sempat dipaskan ke potongan di dalam
+  kata lain; sekarang kecocokan yang sejajar batas kata diutamakan.
+
+## 2026-12-05 — M3 uji coba di Kaggle (100 soal validation pertama) dan aturan gaya span
+
+- Kaggle, GPU T4 (x2, `device_map="auto"`), torch 2.11.0+cu130, transformers 5.25.1, python 3.13.
+  Kode diambil dari dataset Kaggle privat `shofie/pbm-mrc-m3` (src/*.py + train/validation),
+  notebook `08_m3_llm_4bit.ipynb` dengan `LIMIT = 100`. Run pertama tertahan di antrean
+  (status QUEUED ~35 menit walaupun kuota GPU 30 jam masih penuh); push ulang langsung RUNNING.
+- Token prompt validation: median 1.118, p95 1.348, maks 2.430. Generasi 100 soal: 3,2 menit
+  (batch 8), jadi seluruh validation diperkirakan ~65 menit.
+- Hasil (threshold 0, n = 100, terlalu kecil untuk kesimpulan kuat): EM 49,0, F1 64,28.
+  Answerable EM 36,1 / F1 61,1; unanswerable EM 69,2. Unanswerable yang tetap dijawab 12/39;
+  answerable yang dikosongkan 10/61.
+- Pola kesalahan answerable: kebanyakan informasinya benar tetapi batas span beda gaya dengan
+  gold, mis. "Pura adalah istilah ..." (gold: "istilah ..."), "Pada tahun 1903" (gold: "1903"),
+  "Bahasa Inggris" (gold: "Inggris"), atau span terlalu panjang/pendek.
+- Statistik gold **train** (4.491 answerable) untuk aturan pemotongan, supaya aturan tidak
+  diturunkan dari validation: tidak ada gold diawali "adalah"/"ialah"/"pada tahun"; "merupakan" 2,
+  "pada" 5, "tahun" 10; 547 gold dimulai tepat setelah "adalah " di context; " ialah " tidak
+  pernah ada di dalam gold, " adalah " 32 (0,7%), " merupakan " 29.
+- `trim_span` (dipanggil setelah snap): ambil bagian setelah " adalah "/" ialah " pertama, lalu
+  buang awalan "adalah"/"ialah"/"merupakan"/"pada tahun" dan "pada"/"tahun" sebelum angka.
+  Hasil tetap substring context.
+- Efek ke gold sendiri: train 41/4.491 gold ikut berubah, validation 5/1.282 (batas atas cek
+  lokal turun dari 100 ke 99,75 EM). Efek ke output uji coba (100 soal yang sama):
+
+| Post-processing | EM | F1 | score |
+| --- | --- | --- | --- |
+| snap saja | 49,0 | 64,28 | 56,64 |
+| snap + `trim_span` | 53,0 | 65,10 | 59,05 |
+
+- Catatan: 100 soal ini juga dipakai untuk melihat pola kesalahan, jadi angka +4 EM di atas
+  sedikit optimistis; aturan sendiri diturunkan dari statistik train.
+
+## 2026-12-05 — M3: run validation lengkap (Kaggle) dan hasil
+
+- Run 1 (Kaggle versi 3) berhenti dengan `CUDA out of memory` setelah 400 soal tersimpan: soal
+  diurutkan per potongan 200 menurut panjang prompt, dan batch terakhir potongan ketiga berisi 8 prompt
+  ~2.400 token (alokasi attention 4,92 GiB di GPU T4 14,56 GiB). Uji coba 100 soal tidak memuat prompt
+  sepanjang itu.
+- Perbaikan di `src/m3_llm_4bit.py`: `make_batches` membatasi batch dengan `MAX_BATCH_TOKENS = 10000`
+  (jumlah soal x prompt terpanjang di batch) selain `batch_size = 8`; `_generate_batch` membelah batch
+  jadi dua jika tetap OOM. Notebook menyetel `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
+  dan melanjutkan dari `raw_validation.jsonl` yang ada di dataset input (400 soal run 1 dipakai ulang,
+  jadi generasi run 1 dan run 2 sama-sama greedy dengan prompt yang sama).
+- Run 2 (Kaggle versi 4): 1.603 soal sisa, selesai tanpa OOM. Hasil mentah lengkap 2.003 soal.
+- Skor dihitung ulang lokal dari `raw_validation.jsonl` (sama dengan CSV yang ditulis di Kaggle):
+
+| Konfigurasi | dijawab % | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
+| --- | --- | --- | --- | --- | --- | --- |
+| threshold 0, tanpa trim_span | 71,34 | 55,22 | 68,68 | 49,53 | 70,56 | 65,33 |
+| threshold 0, trim_span | 71,34 | 57,56 | 69,19 | 53,20 | 71,37 | 65,33 |
+| threshold 12,173 (dituning), trim_span | 55,17 | 60,26 | 70,83 | 46,57 | 63,08 | 84,60 |
+| CV 5-fold per passage, trim_span | 57,31 | 59,36 | 70,03 | 47,04 | 63,71 | 81,28 |
+
+- Threshold per fold CV: 11,429; 12,173; 11,926; 4,424; 12,173.
+- Cara snap (trim_span aktif): exact 1.212, kosong 587, fuzzy 124, casefold 46, exact_partial 22,
+  drop 11, casefold_partial 1.
+- Submission: `m3_qwen7b_4shot_thr0_validation.zip` (kosong 598 = 29,86%) dan
+  `m3_qwen7b_4shot_tuned_validation.zip` (kosong 901 = 44,98%), lolos `src.make_submission`.
+
+### Pengamatan
+
+- `trim_span` (aturan dari train) menaikkan EM +2,34 di seluruh validation (+3,67 di answerable),
+  konsisten dengan uji coba 100 soal (+4,0).
+- LLM terlalu sering menjawab: pada threshold 0, 34,7% soal unanswerable tetap dijawab. Threshold
+  dituning sangat tinggi (12,17 = menjawab hanya jika p_noans < ~5e-6), artinya keyakinan token pertama
+  masih memisahkan sebagian soal unanswerable. EM naik +2,70 tetapi EM answerable turun 6,63.
+- Perkiraan tanpa bias (CV) 59,36 / 70,03, sekitar 0,9 EM di bawah angka dituning di seluruh validation.
+  Threshold fold ke-4 (4,42) jauh dari fold lain, jadi threshold belum stabil.
+- M3 jauh di bawah M2 (ensemble 78,43 / 85,27) dan di atas M1 (36,25 / 38,13). F1 answerable
+  (71,4 pada threshold 0) lebih dekat ke M2 daripada EM-nya: banyak jawaban LLM benar isinya tetapi beda
+  batas span dengan gold.
+
+## 2026-12-06 — Codabench Validation Phase: submission M3 (LLM, threshold dituning)
+
+- File: `m3_qwen7b_4shot_tuned_validation.zip` (threshold 12,173 dituning di validation).
+- Hasil Codabench: Score 0,6554, sama dengan `src/evaluate.py` (EM 60,26, F1 70,83, score 65,54).
+  ID submission, EM/F1 per metrik di Codabench, dan peringkat belum dicatat.
+- Karena threshold dipilih di validation, skor ini sedikit optimistis; perkiraan tanpa bias (CV 5-fold)
+  EM 59,36, F1 70,03.
+
+## 2026-12-06 — M1: negatif sulit dan tuning hiperparameter HGB
+
+- Kode: `src/m1_hard.py` (`tables`, `tune`, `final`). Retriever, kandidat (top-3 kalimat), dan 22 fitur
+  sama dengan M1 sebelumnya; yang diubah hanya negatif latih dan hiperparameter HGB.
+- Tuning tanpa validation: passage train dibelah 80/20 dengan hash md5 context (fit 6.373 soal,
+  dev 1.669 soal / 664 passage, tanpa passage bersama). Model dilatih di fit, dipilih dengan EM top-1
+  soal answerable dev. Model final dilatih ulang di seluruh train; validation dinilai sekali.
+- Strategi negatif: `random` = 50 negatif acak per soal (sama dengan sebelumnya); `hard` = semua
+  negatif yang beririsan dengan span gold + hingga 30 negatif lain di kalimat gold + 50 acak
+  (fit: 841.491 baris vs 321.784; positif sama 3.591).
+- Grid HGB: learning_rate {0,05; 0,1} x max_leaf_nodes {31; 63} x max_iter {200; 500} x
+  min_samples_leaf {20; 100}, plus default. `max_iter` 200 dan 500 selalu identik (early stopping
+  otomatis HGB untuk data > 10.000 baris).
+
+Dev, EM / F1 top-1 soal answerable (rentang dari 17 konfigurasi):
+
+| Negatif | default | terbaik | rentang EM |
+| --- | --- | --- | --- |
+| random | 18,22 / 35,17 | 20,87 / 38,64 (lr 0,05, leaf 31, min_leaf 100) | 17,48-20,87 |
+| hard | 13,88 / 29,82 | 18,01 / 34,56 (lr 0,05, leaf 63, min_leaf 100) | 13,88-18,01 |
+
+- Reproduksi M1 lama lewat `src/m1_hard.py` (negatif acak, HGB default, seluruh train): 406.048
+  baris (catatan 29 Nov: 406.003), top-1 answerable validation EM 19,27 / F1 37,71 (catatan 1 Des:
+  18,95 / 34,78). Selisih karena label dan skor kini memakai normalisasi kompetisi (perubahan 3 Des).
+  Pembanding di bawah memakai reproduksi ini (`outputs/predictions/m1_hgb_default_repro_validation.csv`).
+
+Validation (2.003 soal), konfigurasi terpilih (negatif acak, lr 0,05, max_leaf_nodes 31,
+min_samples_leaf 100, max_iter 500):
+
+| Model | top-1 EM answerable | tau | EM | F1 | CV 5-fold EM / F1 |
+| --- | --- | --- | --- | --- | --- |
+| baseline kosong | - | - | 36,00 | 36,00 | - |
+| M1 HGB default (reproduksi) | 19,27 | 0,9098 | 36,15 | 37,50 | 35,55 / 36,53 |
+| M1 HGB dituning | 21,61 | 0,7071 | 37,14 | 39,49 | 37,09 / 39,44 |
+
+- tau per fold CV: default 0,9555 / 0,9049 / 0,972 / 0,9087 / 0,9098; dituning 0,7071 / 0,7071 /
+  0,7071 / 0,7065 / 0,7071 (jauh lebih stabil). Dituning: dijawab 14,18%, EM answerable 7,49,
+  EM unanswerable 89,88.
+- Bootstrap per passage (5.000 sampel), selisih EM M1 dituning terhadap:
+  reproduksi default +1,00 [0,00; +2,00] (menang 63, kalah 43); CSV M1 lama di repo +0,90
+  [-0,05; +1,86]; baseline kosong +1,15 [+0,05; +2,32] (menang 96, kalah 73).
+- Submission: `submissions/m1_hgb_tuned_validation.zip` (`outputs/predictions/m1_hgb_tuned_validation.csv`),
+  lolos `src.make_submission`; kosong 1.719 (85,82%).
+
+### Pengamatan
+
+- Negatif sulit memperburuk ranker di semua konfigurasi (EM dev terbaik 18,01 vs 20,87). Dugaan
+  (belum diuji): fitur saat ini hampir sama untuk span yang beririsan (mis. "Phillips" vs "oleh
+  Phillips"), jadi ratusan negatif yang mirip positif hanya menambah noise dan memperparah
+  ketidakseimbangan kelas (positif 0,43% vs 1,12%). Negatif sulit butuh fitur batas span yang lebih
+  tajam dulu.
+- Learning rate lebih kecil (0,05) konsisten lebih baik dari 0,1 untuk negatif acak.
+- Untuk pertama kali estimasi CV M1 (37,09) berada di atas baseline kosong, dan interval bootstrap
+  terhadap baseline kosong tidak memuat 0, walau batas bawahnya tipis (+0,05).
+- Batas utama tetap sama: 64% soal answerable masih salah di top-1, jadi model menjawab hanya 14% soal.
+
 ## 2026-12-07 — M3: LLM instruct Qwen2.5-7B, zero-shot vs few-shot (Kaggle)
 
 - Kode: `src/m3_llm.py` (prompt, contoh few-shot, parsing, alignment ke span context, skor);
@@ -1978,175 +2148,973 @@ Contoh (random seed 42, 3 per kategori; tidak mewakili seluruh data):
 - Pembanding tanpa GPU: pemangkasan kata pengantar di awal jawaban (mis. `sebuah`, `pada`, `tahun`) dengan aturan
   yang daftarnya disusun dari train saja, dievaluasi pada keluaran mentah yang sudah ada.
 
-## 2026-12-05 — M3 persiapan: LLM few-shot prompting (belum ada skor validation)
+## 2026-12-07 — M3 langkah 1: Qwen3.5-2B zero-shot dan few-shot (Kaggle)
 
-- Kode: `src/m3_llm_4bit.py`; notebook GPU: `notebooks/08_m3_llm_4bit.ipynb` (Colab/Kaggle, T4).
-- Pendekatan: LLM instruct open-weight tanpa fine-tuning (end-to-end). Default
-  `Qwen/Qwen2.5-7B-Instruct`, kuantisasi 4-bit NF4 (bitsandbytes), greedy decoding,
-  `max_new_tokens` 64 (p99 panjang jawaban gold = 29 kata).
-- Prompt: instruksi sistem bahasa Indonesia (salin jawaban persis dari context, atau tulis `NULL`
-  jika jawaban tidak ada) + 4 contoh few-shot dari train (2 answerable, 2 unanswerable, context
-  <= 80 kata, seed 42, sama untuk semua soal) sebagai pasangan pesan user/assistant.
-- Penanda no-answer `NULL`: satu token di tokenizer Qwen2.5 dan tidak ada jawaban gold train yang
-  diawali token itu. Penanda awal "TIDAK ADA" diganti karena token pertamanya "T" juga mengawali
-  44 dari 4.555 jawaban gold train, sehingga peluang token pertama tidak murni no-answer.
-- Skor no-answer: `p_noans` = peluang token `NULL` pada langkah decoding pertama;
-  `diff = log((1 - p_noans) / p_noans)` lalu threshold dituning dengan fungsi M2
-  (`outcome_table`, `best_threshold`, `cv_threshold`). Threshold 0 = keputusan greedy LLM.
-- Post-processing (`snap_to_context`): output dipaskan ke substring persis context: cocok persis
-  sejajar batas kata -> tanpa beda huruf besar-kecil -> substring yang memotong kata (~1% jawaban
-  gold validation memotong kata, mis. "704km" dari "704km2") -> jendela kata dengan token F1 >= 0,5
-  -> kosong.
-- Cek lokal tanpa GPU (`python -m src.m3_llm_4bit check`, jawaban gold dimasukkan sebagai output LLM):
+- Kode: `src/m3_qwen35.py` (nama awal `src/m3_llm.py`; diganti 2026-12-08 supaya tidak bentrok dengan M3 Qwen2.5-7B anggota
+  lain yang memakai nama yang sama); notebook `notebooks/08_m3_llm.ipynb` (Kaggle, GPU T4, transformers 5.25.1). Tidak ada training;
+  `train.jsonl` hanya sumber contoh few-shot. Ringkasan di `outputs/m3/step1_*`; keluaran per soal di
+  `outputs/predictions/m3_*` (tidak di-commit).
+- Model: `Qwen/Qwen3.5-2B`, dimuat dengan `AutoModelForCausalLM` -> `Qwen3_5ForCausalLM` (bagian teks saja; 1,88 miliar
+  parameter, VRAM 3,5 GiB setelah dimuat). fp16 lolos cek logit finite, jadi fallback fp32 tidak dipakai.
+- Kernel cepat untuk Gated DeltaNet tidak tersedia (`causal_conv1d` dan `flash-linear-attention` tidak terpasang);
+  transformers memakai implementasi PyTorch referensi (benar tetapi lebih lambat, menurut pesan transformers).
+- Decoding: greedy, maksimal 64 token baru, batch 8 (prompt diurutkan menurut panjang, padding kiri). Uji 6 soal: keluaran
+  batch sama dengan satu per satu (6/6); 0,40 detik/soal (batch) vs 0,63 (satu per satu).
+- Postprocessing (ditetapkan sebelum eksperimen, docstring `src/m3_qwen35.py`): penanda `TIDAK ADA` atau kosong -> kosong;
+  substring persis -> dipakai; sama jika huruf besar/kecil diabaikan -> potongan asli context (`beda_huruf`); selain itu
+  rentang kata context dengan F1 token tertinggi, panjang n-2..n+2 kata (`mirip`, jika F1 >= 0,5) atau kosong (`dibuang`).
+- Prompt (ditetapkan sebelum melihat hasil): `zs` tanpa contoh; `fs2` = 1 contoh berjawaban + 1 tanpa jawaban;
+  `fs3` = 2 berjawaban + 1 tanpa jawaban. Contoh dari train dengan seed 0, context <= 600 karakter
+  (`qa_6e9c8bd6921f0c42bc05`, `qa_963e6cf137de94f90fb0`, `qa_23067d2f40da49498c67`). Panjang prompt (token) median/maks:
+  zs 213/1.212, fs2 390/1.389, fs3 529/1.528.
+- Aturan pilih (ditetapkan sebelumnya): score tertinggi di 300 soal validation acak (`sample_ids(2003, 300, seed=0)`), seri: EM.
 
-| Variasi output | EM | F1 | bukan substring |
-| --- | --- | --- | --- |
-| gold apa adanya | 100,00 | 100,00 | 0 |
-| huruf kecil | 100,00 | 100,00 | 0 |
-| berkutip + awalan "Jawaban:" | 100,00 | 100,00 | 0 |
-| tanda baca dihapus | 99,55 | 99,90 | 0 |
+Pemilihan prompt (300 soal validation; detik/soal = waktu generasi total / jumlah soal dengan batch 8):
 
-- Smoke test alur generasi di CPU dengan `Qwen/Qwen2.5-0.5B-Instruct` (16 soal validation, hanya
-  untuk mengecek kode, skornya tidak bermakna): generasi batch, `p_noans`, snap, dan lanjut-dari-file
-  (8 soal yang sudah ada dilewati) berjalan.
-- Bug yang ditemukan smoke test lalu diperbaiki: output "Ya" sempat dipaskan ke potongan di dalam
-  kata lain; sekarang kecocokan yang sejajar batas kata diutamakan.
+| Prompt | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable | Dijawab (%) | Bukan substring persis (%) | Detik/soal |
+|---|---|---|---|---|---|---|---|---|---|
+| zs | 51,00 | 60,50 | 55,75 | 61,03 | 75,64 | 32,38 | 87,67 | 5,00 | 0,23 |
+| **fs2 (terpilih)** | 55,00 | 64,54 | 59,77 | 54,36 | 69,03 | 56,19 | 76,33 | 3,33 | 0,30 |
+| fs3 | 53,00 | 64,36 | 58,68 | 52,82 | 70,30 | 53,33 | 79,00 | 3,00 | 0,33 |
 
-## 2026-12-05 — M3 uji coba di Kaggle (100 soal validation pertama) dan aturan gaya span
+Jenis keluaran (% dari 300): zs kosong 12,00 / persis 83,00 / beda_huruf 2,00 / mirip 2,67 / dibuang 0,33; fs2 23,67 / 73,00 /
+1,67 / 1,67 / 0,00; fs3 21,00 / 76,00 / 2,00 / 1,00 / 0,00.
 
-- Kaggle, GPU T4 (x2, `device_map="auto"`), torch 2.11.0+cu130, transformers 5.25.1, python 3.13.
-  Kode diambil dari dataset Kaggle privat `shofie/pbm-mrc-m3` (src/*.py + train/validation),
-  notebook `08_m3_llm_4bit.ipynb` dengan `LIMIT = 100`. Run pertama tertahan di antrean
-  (status QUEUED ~35 menit walaupun kuota GPU 30 jam masih penuh); push ulang langsung RUNNING.
-- Token prompt validation: median 1.118, p95 1.348, maks 2.430. Generasi 100 soal: 3,2 menit
-  (batch 8), jadi seluruh validation diperkirakan ~65 menit.
-- Hasil (threshold 0, n = 100, terlalu kecil untuk kesimpulan kuat): EM 49,0, F1 64,28.
-  Answerable EM 36,1 / F1 61,1; unanswerable EM 69,2. Unanswerable yang tetap dijawab 12/39;
-  answerable yang dikosongkan 10/61.
-- Pola kesalahan answerable: kebanyakan informasinya benar tetapi batas span beda gaya dengan
-  gold, mis. "Pura adalah istilah ..." (gold: "istilah ..."), "Pada tahun 1903" (gold: "1903"),
-  "Bahasa Inggris" (gold: "Inggris"), atau span terlalu panjang/pendek.
-- Statistik gold **train** (4.491 answerable) untuk aturan pemotongan, supaya aturan tidak
-  diturunkan dari validation: tidak ada gold diawali "adalah"/"ialah"/"pada tahun"; "merupakan" 2,
-  "pada" 5, "tahun" 10; 547 gold dimulai tepat setelah "adalah " di context; " ialah " tidak
-  pernah ada di dalam gold, " adalah " 32 (0,7%), " merupakan " 29.
-- `trim_span` (dipanggil setelah snap): ambil bagian setelah " adalah "/" ialah " pertama, lalu
-  buang awalan "adalah"/"ialah"/"merupakan"/"pada tahun" dan "pada"/"tahun" sebelum angka.
-  Hasil tetap substring context.
-- Efek ke gold sendiri: train 41/4.491 gold ikut berubah, validation 5/1.282 (batas atas cek
-  lokal turun dari 100 ke 99,75 EM). Efek ke output uji coba (100 soal yang sama):
+Prompt `fs2` di seluruh validation (n = 2003; 604 detik generasi):
 
-| Post-processing | EM | F1 | score |
-| --- | --- | --- | --- |
-| snap saja | 49,0 | 64,28 | 56,64 |
-| snap + `trim_span` | 53,0 | 65,10 | 59,05 |
+| Konfigurasi | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable | Dijawab (%) | Bukan substring persis (%) | Detik/soal |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen3.5-2B fs2, greedy | 51,87 | 64,37 | 58,12 | 50,70 | 70,24 | 53,95 | 77,23 | 5,04 | 0,30 |
 
-- Catatan: 100 soal ini juga dipakai untuk melihat pola kesalahan, jadi angka +4 EM di atas
-  sedikit optimistis; aturan sendiri diturunkan dari statistik train.
-
-## 2026-12-05 — M3: run validation lengkap (Kaggle) dan hasil
-
-- Run 1 (Kaggle versi 3) berhenti dengan `CUDA out of memory` setelah 400 soal tersimpan: soal
-  diurutkan per potongan 200 menurut panjang prompt, dan batch terakhir potongan ketiga berisi 8 prompt
-  ~2.400 token (alokasi attention 4,92 GiB di GPU T4 14,56 GiB). Uji coba 100 soal tidak memuat prompt
-  sepanjang itu.
-- Perbaikan di `src/m3_llm_4bit.py`: `make_batches` membatasi batch dengan `MAX_BATCH_TOKENS = 10000`
-  (jumlah soal x prompt terpanjang di batch) selain `batch_size = 8`; `_generate_batch` membelah batch
-  jadi dua jika tetap OOM. Notebook menyetel `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
-  dan melanjutkan dari `raw_validation.jsonl` yang ada di dataset input (400 soal run 1 dipakai ulang,
-  jadi generasi run 1 dan run 2 sama-sama greedy dengan prompt yang sama).
-- Run 2 (Kaggle versi 4): 1.603 soal sisa, selesai tanpa OOM. Hasil mentah lengkap 2.003 soal.
-- Skor dihitung ulang lokal dari `raw_validation.jsonl` (sama dengan CSV yang ditulis di Kaggle):
-
-| Konfigurasi | dijawab % | EM | F1 | EM answerable | F1 answerable | EM unanswerable |
-| --- | --- | --- | --- | --- | --- | --- |
-| threshold 0, tanpa trim_span | 71,34 | 55,22 | 68,68 | 49,53 | 70,56 | 65,33 |
-| threshold 0, trim_span | 71,34 | 57,56 | 69,19 | 53,20 | 71,37 | 65,33 |
-| threshold 12,173 (dituning), trim_span | 55,17 | 60,26 | 70,83 | 46,57 | 63,08 | 84,60 |
-| CV 5-fold per passage, trim_span | 57,31 | 59,36 | 70,03 | 47,04 | 63,71 | 81,28 |
-
-- Threshold per fold CV: 11,429; 12,173; 11,926; 4,424; 12,173.
-- Cara snap (trim_span aktif): exact 1.212, kosong 587, fuzzy 124, casefold 46, exact_partial 22,
-  drop 11, casefold_partial 1.
-- Submission: `m3_qwen7b_4shot_thr0_validation.zip` (kosong 598 = 29,86%) dan
-  `m3_qwen7b_4shot_tuned_validation.zip` (kosong 901 = 44,98%), lolos `src.make_submission`.
+- Jenis keluaran: kosong 22,32%, persis 72,64%, beda_huruf 1,80%, mirip 2,80%, dibuang 0,45%.
+- `src.evaluate` pada `m3_validation_fs2.csv`: EM 51,87, F1 64,37, score 58,12 (sama dengan ringkasan); semua jawaban
+  kosong atau substring persis context (assert lolos).
 
 ### Pengamatan
 
-- `trim_span` (aturan dari train) menaikkan EM +2,34 di seluruh validation (+3,67 di answerable),
-  konsisten dengan uji coba 100 soal (+4,0).
-- LLM terlalu sering menjawab: pada threshold 0, 34,7% soal unanswerable tetap dijawab. Threshold
-  dituning sangat tinggi (12,17 = menjawab hanya jika p_noans < ~5e-6), artinya keyakinan token pertama
-  masih memisahkan sebagian soal unanswerable. EM naik +2,70 tetapi EM answerable turun 6,63.
-- Perkiraan tanpa bias (CV) 59,36 / 70,03, sekitar 0,9 EM di bawah angka dituning di seluruh validation.
-  Threshold fold ke-4 (4,42) jauh dari fold lain, jadi threshold belum stabil.
-- M3 jauh di bawah M2 (ensemble 78,43 / 85,27) dan di atas M1 (36,25 / 38,13). F1 answerable
-  (71,4 pada threshold 0) lebih dekat ke M2 daripada EM-nya: banyak jawaban LLM benar isinya tetapi beda
-  batas span dengan gold.
+- Terbukti pada data ini: Qwen3.5-2B tanpa fine-tuning (58,12) jauh di atas M1 final (39,81) dan jawaban kosong (36,00),
+  tetapi jauh di bawah M2 (ensemble 81,85; XLM-R large 81,25). Setara dengan XLM-R base zero-shot SQuAD 2.0 (58,91).
+- Kelemahan terbesar adalah no-answer: model menjawab 77,23% soal padahal 36% soal unanswerable; EM unanswerable 53,95
+  (M2 XLM-R large: 94,73). Di uji 6 soal, 4 dari 5 soal unanswerable dijawab dengan potongan context yang tampak masuk akal.
+- Contoh few-shot menggeser model ke arah mengosongkan: dibanding zs, fs2 menaikkan EM unanswerable (32,38 -> 56,19) dan
+  menurunkan EM answerable (61,03 -> 54,36) di subset yang sama.
+- Selisih fs2 vs fs3 (1,09 score) berasal dari 300 soal (1 soal = 0,33 poin EM); belum bisa dianggap nyata. fs2 dipilih
+  sesuai aturan, bukan karena terbukti lebih baik dari fs3.
+- F1 answerable (70,24) jauh di atas EM answerable (50,70): banyak jawaban beririsan dengan gold tetapi batasnya berbeda.
+  Contoh keluaran `beda_huruf` menunjukkan model kadang menyalin satu kalimat penuh. Hipotesis (belum dihitung): jawaban
+  model cenderung lebih panjang dari gold.
+- Postprocessing hanya mengubah 5,04% keluaran (beda_huruf + mirip + dibuang); 94,96% keluaran sudah substring persis atau
+  penanda kosong. Contoh `mirip`: model menambah kata yang tidak ada di context ("Alkitab Kristen" -> "Alkitab") atau
+  mengganti kata ("tidak memiliki" -> "tidak ada").
+- Skor subset fs2 (59,77) dan seluruh validation (58,12) berbeda 1,65 poin; subset 300 soal cukup untuk memilih prompt
+  tetapi bukan estimasi skor akhir.
+- Kecepatan 0,30 detik/soal dengan batch 8 walaupun memakai jalur PyTorch referensi; seluruh validation sekitar 10 menit.
 
-## 2026-12-06 — Codabench Validation Phase: submission M3 (LLM, threshold dituning)
+### Eksperimen berikutnya (langkah 2)
 
-- File: `m3_qwen7b_4shot_tuned_validation.zip` (threshold 12,173 dituning di validation).
-- Hasil Codabench: Score 0,6554, sama dengan `src/evaluate.py` (EM 60,26, F1 70,83, score 65,54).
-  ID submission, EM/F1 per metrik di Codabench, dan peringkat belum dicatat.
-- Karena threshold dipilih di validation, skor ini sedikit optimistis; perkiraan tanpa bias (CV 5-fold)
-  EM 59,36, F1 70,03.
+- Decoding pada subset 300 yang sama dengan prompt fs2: greedy vs beam search; constrained decoding (hanya potongan context
+  atau `TIDAK ADA`); keputusan no-answer dari selisih log-prob jawaban terbaik vs `TIDAK ADA` dengan threshold dipilih lewat
+  CV 5-fold per passage. Dugaan: threshold no-answer memberi kenaikan terbesar karena EM unanswerable paling rendah.
 
-## 2026-12-06 — M1: negatif sulit dan tuning hiperparameter HGB
+## 2026-12-08 — M3 langkah 2: strategi decoding Qwen3.5-2B (Kaggle)
 
-- Kode: `src/m1_hard.py` (`tables`, `tune`, `final`). Retriever, kandidat (top-3 kalimat), dan 22 fitur
-  sama dengan M1 sebelumnya; yang diubah hanya negatif latih dan hiperparameter HGB.
-- Tuning tanpa validation: passage train dibelah 80/20 dengan hash md5 context (fit 6.373 soal,
-  dev 1.669 soal / 664 passage, tanpa passage bersama). Model dilatih di fit, dipilih dengan EM top-1
-  soal answerable dev. Model final dilatih ulang di seluruh train; validation dinilai sekali.
-- Strategi negatif: `random` = 50 negatif acak per soal (sama dengan sebelumnya); `hard` = semua
-  negatif yang beririsan dengan span gold + hingga 30 negatif lain di kalimat gold + 50 acak
-  (fit: 841.491 baris vs 321.784; positif sama 3.591).
-- Grid HGB: learning_rate {0,05; 0,1} x max_leaf_nodes {31; 63} x max_iter {200; 500} x
-  min_samples_leaf {20; 100}, plus default. `max_iter` 200 dan 500 selalu identik (early stopping
-  otomatis HGB untuk data > 10.000 baris).
+- Notebook `notebooks/09_m3_decoding.ipynb` (Kaggle, GPU T4; Python 3.13.16, torch 2.11.0+cu130, transformers 5.25.1);
+  kode `src/m3_qwen35.py`. Tanpa training. Prompt `fs2` dan subset 300 soal sama dengan langkah 1; fp16, batch 8, maksimal
+  64 token baru. Ringkasan di `outputs/m3/step2_*`; keluaran per soal di `outputs/predictions/m3_step2_*` (tidak di-commit).
+- Konfigurasi dan aturan pilih ditetapkan sebelum melihat hasil:
+  - `greedy`: greedy bebas (= langkah 1);
+  - `beam4`: beam search 4 berkas, bebas (`length_penalty` bawaan 1,0);
+  - `cons_greedy` / `cons_beam4`: constrained decoding (`prefix_allowed_tokens_fn` + trie token): keluaran hanya boleh potongan
+    context yang dimulai di awal kata (kata = `word_tokens`, sama dengan kandidat M1) dan berakhir di batas kata, atau `TIDAK ADA`;
+  - `logprob`: span terbaik dari constrained greedy **tanpa** penanda, lalu diff = log p(span + EOS) − log p(`TIDAK ADA` + EOS)
+    (jumlah log-prob token, teacher forcing); jawab jika diff > threshold. Threshold dengan fungsi M2 (`best_threshold`,
+    `cv_threshold`, GroupKFold 5 per passage).
+  - Pilih score tertinggi di subset; untuk `logprob` dipakai angka CV, bukan threshold yang dituning; seri: lebih cepat.
+- Cek sebelum dijalankan (lokal, tokenizer Qwen3.5): 15.000 jalan acak di trie 300 soal semuanya substring persis context atau
+  penanda; 191 dari 195 jawaban gold answerable di subset dapat dicapai lewat trie (sisanya gold yang mulai/berakhir di tengah
+  kata, mis. "alah sebuah mesin ...", atau "1560" di "1519-1560)").
+- Uji cepat 8 soal (notebook): beam search berjalan pada model hybrid; keluaran constrained semuanya substring persis atau
+  penanda; log-prob `generate` vs `sequence_logprobs` −1,235 / −0,616 vs −1,236 / −0,610; padding kanan batch 8 vs satu per
+  satu selisih maksimal 0,020 (fp16). Penanda `TIDAK ADA` = 4 token (`T`, `ID`, `AK`, ` ADA`).
 
-Dev, EM / F1 top-1 soal answerable (rentang dari 17 konfigurasi):
+Subset 300 soal (detik/soal = generasi + penilaian log-prob, batch 8):
 
-| Negatif | default | terbaik | rentang EM |
-| --- | --- | --- | --- |
-| random | 18,22 / 35,17 | 20,87 / 38,64 (lr 0,05, leaf 31, min_leaf 100) | 17,48-20,87 |
-| hard | 13,88 / 29,82 | 18,01 / 34,56 (lr 0,05, leaf 63, min_leaf 100) | 13,88-18,01 |
+| Konfigurasi | EM | F1 | Score | EM answerable | EM unanswerable | Dijawab (%) | Bukan substring persis (%) | Detik/soal | Threshold |
+|---|---|---|---|---|---|---|---|---|---|
+| greedy | 55,00 | 64,54 | 59,77 | 54,36 | 56,19 | 76,33 | 3,33 | 0,29 | - |
+| beam4 | 49,67 | 60,61 | 55,14 | 49,74 | 49,52 | 79,67 | 3,00 | 1,19 | - |
+| cons_greedy | 54,67 | 64,15 | 59,41 | 53,85 | 56,19 | 76,00 | 0,00 | 0,63 | - |
+| cons_beam4 | 0,00 | 12,28 | 6,14 | 0,00 | 0,00 | 100,00 | 0,00 | 1,24 | - |
+| logprob, threshold 0 | 55,67 | 64,72 | 60,19 | 53,85 | 59,05 | 73,00 | 0,00 | 0,89 | 0 |
+| logprob, threshold dituning (optimistis) | 59,67 | 67,91 | 63,79 | 49,74 | 78,10 | 58,67 | 0,00 | 0,89 | 2,6087 |
+| **logprob, CV 5-fold per passage (terpilih)** | 58,00 | 65,79 | **61,89** | 48,21 | 76,19 | 58,00 | 0,00 | 0,89 | per fold 4,371; 2,609; 4,371; 1,955; 2,609 |
 
-- Reproduksi M1 lama lewat `src/m1_hard.py` (negatif acak, HGB default, seluruh train): 406.048
-  baris (catatan 29 Nov: 406.003), top-1 answerable validation EM 19,27 / F1 37,71 (catatan 1 Des:
-  18,95 / 34,78). Selisih karena label dan skor kini memakai normalisasi kompetisi (perubahan 3 Des).
-  Pembanding di bawah memakai reproduksi ini (`outputs/predictions/m1_hgb_default_repro_validation.csv`).
+- `greedy` mereproduksi langkah 1 (score 59,77).
+- AUC diff (answerable vs unanswerable, subset): 0,852. Rata-rata diff: answerable 5,68 (median 6,74), unanswerable −2,73
+  (median −1,36).
 
-Validation (2.003 soal), konfigurasi terpilih (negatif acak, lr 0,05, max_leaf_nodes 31,
-min_samples_leaf 100, max_iter 500):
+Seluruh validation, `logprob` (n = 2003; generasi constrained 1.196 detik + penilaian log-prob):
 
-| Model | top-1 EM answerable | tau | EM | F1 | CV 5-fold EM / F1 |
-| --- | --- | --- | --- | --- | --- |
-| baseline kosong | - | - | 36,00 | 36,00 | - |
-| M1 HGB default (reproduksi) | 19,27 | 0,9098 | 36,15 | 37,50 | 35,55 / 36,53 |
-| M1 HGB dituning | 21,61 | 0,7071 | 37,14 | 39,49 | 37,09 / 39,44 |
+| Konfigurasi | EM | F1 | Score | EM answerable | F1 answerable | EM unanswerable | Dijawab (%) | Detik/soal | Threshold |
+|---|---|---|---|---|---|---|---|---|---|
+| logprob, threshold 0 | 52,67 | 64,08 | 58,37 | 49,14 | 66,96 | 58,95 | 72,74 | 0,89 | 0 |
+| logprob, threshold dituning (optimistis) | 58,56 | 67,75 | 63,16 | 43,68 | 58,04 | 85,02 | 52,42 | 0,89 | 3,9196 |
+| **logprob, CV 5-fold per passage** | 58,31 | 67,48 | **62,90** | 42,98 | 57,30 | 85,58 | 51,57 | 0,89 | per fold |
 
-- tau per fold CV: default 0,9555 / 0,9049 / 0,972 / 0,9087 / 0,9098; dituning 0,7071 / 0,7071 /
-  0,7071 / 0,7065 / 0,7071 (jauh lebih stabil). Dituning: dijawab 14,18%, EM answerable 7,49,
-  EM unanswerable 89,88.
-- Bootstrap per passage (5.000 sampel), selisih EM M1 dituning terhadap:
-  reproduksi default +1,00 [0,00; +2,00] (menang 63, kalah 43); CSV M1 lama di repo +0,90
-  [-0,05; +1,86]; baseline kosong +1,15 [+0,05; +2,32] (menang 96, kalah 73).
-- Submission: `submissions/m1_hgb_tuned_validation.zip` (`outputs/predictions/m1_hgb_tuned_validation.csv`),
-  lolos `src.make_submission`; kosong 1.719 (85,82%).
+- Semua jawaban substring persis context atau kosong (bukan substring 0%; assert lolos).
+- `evaluate` pada file prediksi: threshold 0 EM 52,67, F1 64,08, score 58,37 (sama). Threshold dituning: EM 58,51, F1 67,70,
+  score 63,11, selisih 1 soal dari ringkasan (58,56 / 67,75 / 63,16). Penyebab: notebook membulatkan threshold ke 4 desimal
+  (3,9196) sebelum menulis file prediksi, sedangkan ringkasan memakai threshold tanpa pembulatan. Diperbaiki setelah run ini
+  (`notebooks/09_m3_decoding.ipynb` menyimpan threshold tanpa pembulatan); angka ringkasan di atas yang dipakai.
 
 ### Pengamatan
 
-- Negatif sulit memperburuk ranker di semua konfigurasi (EM dev terbaik 18,01 vs 20,87). Dugaan
-  (belum diuji): fitur saat ini hampir sama untuk span yang beririsan (mis. "Phillips" vs "oleh
-  Phillips"), jadi ratusan negatif yang mirip positif hanya menambah noise dan memperparah
-  ketidakseimbangan kelas (positif 0,43% vs 1,12%). Negatif sulit butuh fitur batas span yang lebih
-  tajam dulu.
-- Learning rate lebih kecil (0,05) konsisten lebih baik dari 0,1 untuk negatif acak.
-- Untuk pertama kali estimasi CV M1 (37,09) berada di atas baseline kosong, dan interval bootstrap
-  terhadap baseline kosong tidak memuat 0, walau batas bawahnya tipis (+0,05).
-- Batas utama tetap sama: 64% soal answerable masih salah di top-1, jadi model menjawab hanya 14% soal.
+- Terbukti pada data ini: keputusan no-answer berbasis log-prob adalah satu-satunya strategi decoding yang menaikkan skor.
+  Di seluruh validation, CV 62,90 vs greedy langkah 1 58,12 (+4,78); kenaikan berasal dari soal unanswerable
+  (53,95 → 85,58), dengan EM answerable turun (50,70 → 42,98) karena lebih banyak soal dikosongkan.
+- Selisih log-prob membedakan answerable dari unanswerable jauh lebih baik dari M1 (AUC 0,852 di subset vs 0,740 untuk
+  classifier M1 di validation; beda data, hanya sebagai gambaran).
+- Threshold terbaik positif (CV 1,96-4,37; seluruh validation 3,92): pada threshold 0 model masih memilih span untuk sebagian
+  besar soal unanswerable. Dengan threshold 0, `logprob` setara greedy (58,37 vs 58,12).
+- Constrained decoding saja tidak menaikkan skor (59,41 vs 59,77, beda sekitar 1 soal): postprocessing langkah 1 sudah
+  memetakan hampir semua keluaran yang bukan substring. Nilainya ada pada jaminan substring dan sebagai cara mencari span
+  terbaik untuk `logprob`.
+- Beam search bebas lebih buruk dari greedy (55,14 vs 59,77): pada uji cepat jawaban beam lebih panjang (contoh "40 tahun 6
+  bulan dan 8 hari" vs greedy "40 tahun 6 bulan"), dan EM unanswerable turun (49,52).
+- `cons_beam4` gagal (score 6,14; EM 0, semua soal dijawab, tidak pernah memilih penanda). Dicek dari keluaran per soal:
+  jawaban sangat panjang (median 35 kata, rata-rata 32,0; 67,3% jawaban >= 30 kata, yaitu terpotong batas 64 token), contoh
+  "40 tahun 6 bulan dan 8 hari ketika ayat pertama sekaligus pengangkatannya ...". Pembanding (jawaban tidak kosong):
+  greedy median 2 / rata-rata 4,3 kata; cons_greedy 2 / 4,2; beam4 3 / 7,5 (4,3% >= 30 kata); logprob 2 / 4,8.
+  Hipotesis penyebab (belum diuji, mis. dengan `length_penalty` 0): skor beam = rata-rata log-prob per token
+  (`length_penalty` 1,0), dan menyalin context token demi token hampir tanpa biaya, sehingga berkas terpanjang selalu menang.
+  Beam bebas memperlihatkan kecenderungan yang sama dalam bentuk lebih ringan.
+- Biaya: `logprob` 0,89 detik/soal, sekitar 3 kali greedy (0,29), karena constrained decoding memakai fungsi Python per langkah
+  dan ada satu forward pass tambahan per soal. Beam 4 sekitar 4 kali greedy.
+- Pembanding dalam tim (M3 Qwen2.5-7B-Instruct 4-bit, 4-shot, threshold dari peluang token `NULL` pertama; dicatat anggota lain):
+  dituning 65,54, CV EM 59,36 / F1 70,03. Qwen3.5-2B `logprob` CV 62,90 dengan model lebih kecil (2B vs 7B), fp16, tanpa
+  aturan pemotongan jawaban. Prompt, contoh few-shot, dan postprocessing berbeda, jadi ini bukan perbandingan terkontrol.
+
+### Eksperimen berikutnya (langkah 3)
+
+- LoRA pada Qwen3.5-2B dengan `train.jsonl` saja, dievaluasi dengan decoding terpilih (`logprob`, threshold lewat CV per passage)
+  dan greedy sebagai pembanding.
+
+## 2026-12-12 — M1 Fase 1: validitas CV dan analisis soal vs passage (protokol, ditulis sebelum eksperimen dijalankan)
+
+Bagian ini hanya berisi verifikasi baseline dari file hasil yang sudah ada, pengamatan dari catatan lama, dan protokol.
+Belum ada angka hasil baru. Perubahan protokol setelah eksperimen berjalan dicatat sebagai revisi bertanggal.
+Kode: `src/m1_diag.py`, `src/paired_bootstrap.py` (modul baru; kode M1 lama tidak diubah). Notebook:
+`notebooks/02o_m1_cv_validity_probe.ipynb` (langkah 1 dan 2; dijalankan lokal). Langkah 3-5 dikerjakan di notebook 02p setelah
+hasil 02o (langkah 3 bergantung pada langkah 2). Keluaran: `outputs/m1_cvcheck/` (nama baru; tidak ada file lama yang ditimpa).
+
+### Verifikasi baseline dari file asli (tanpa menjalankan ulang)
+
+Sumber: `outputs/m1_ablation/validation_final.csv`, `noans_results.csv`, dan catatan E7-E9 di atas.
+
+| besaran | nilai tercatat |
+|---|---|
+| validation: final 26 + classifier D | EM 38,54; F1 41,07; score **39,81**; AUC 0,740 |
+| validation: baseline 22 + classifier D | score 39,71; AUC 0,741 |
+| validation: jawaban kosong semua soal | 36,00 |
+| CV train: EM top-1 answerable, baseline 22 / final 26 (seed 0 / 1 / 2) | 18,88 / 19,80 / 19,53 dan 25,96 / 25,90 / 25,01 |
+| CV train: score classifier D, baseline 22 / final 26 (seed 0) | 46,40 dan 46,85; AUC 0,741 / 0,742 (rata-rata 3 seed) |
+| CV train: jawaban kosong semua soal | 44,16 |
+| validation: EM top-1 answerable (tanpa keputusan no-answer), baseline 22 / final 26 | 19,03 dan 22,54 |
+
+AUC 0,742 pada permintaan adalah AUC CV train classifier D (final 26); AUC di validation 0,740. Score pembanding validation 39,81
+cocok dengan file hasil. Tidak ada perbedaan antara permintaan dan file asli.
+
+### Pengamatan dari catatan lama (bukan hasil baru)
+
+1. **CV E0-E9 sudah GroupKFold per passage**: `m1_cv.fold_assignments` (grup = string `context`) untuk ranker, dan CV bersarang
+   `classifier_cv` juga `GroupKFold` per passage. Kebocoran "passage yang sama di fold latih dan uji" tidak terjadi pada angka E0-E9.
+2. **25,96 dan angka validation tidak sejenis jika dibandingkan dengan EM keseluruhan.** 25,96 = EM top-1 pada soal answerable di
+   CV train; pembanding sejenis di validation = 22,54 (bukan EM 38,54, yang memasukkan 36% soal unanswerable). Selisihnya 3,42.
+3. **Kesenjangan hanya muncul pada ranker 26 fitur**: baseline 22 fitur CV 18,88 vs validation 19,03 (selisih -0,15), sedangkan
+   kenaikan oleh 4 fitur kapitalisasi +7,08 di CV vs +3,51 di validation (selisih dihitung dari angka tercatat).
+4. **Classifier no-answer tidak menunjukkan kenaikan semu**: kenaikan atas jawaban kosong +2,69 di CV (46,85 - 44,16) vs +3,81
+   di validation (39,81 - 36,00); AUC 0,742 vs 0,740.
+
+HIPOTESIS penyebab kesenjangan ranker 26 fitur (belum diuji): H1 seleksi fitur dilakukan di CV yang sama (sudah dicatat di E7
+sebagai optimisme); H2 kebocoran lewat passage berbeda dari artikel yang sama (data tidak punya id artikel); H3 pergeseran
+distribusi train-validation. Langkah 1 menguji H2 (dan sekaligus mengukur seberapa besar kebocoran jika grup per passage
+dilepas). H1 dan H3 tidak diuji langkah ini.
+
+### Langkah 1: validitas CV (notebook 02o, bagian 1-4)
+
+Skema fold (5 fold, semua tetap `GroupKFold` kecuali `per_soal`):
+
+| skema | definisi | fungsi |
+|---|---|---|
+| `per_soal` | `KFold` acak per soal (seed 0); passage yang sama bisa di fold latih dan uji | pembanding atas (bocor sengaja) |
+| `per_passage` | grup = passage (skema E0-E9) | pembanding |
+| `per_klaster` | grup = klaster passage: dua passage terhubung jika cosine TF-IDF kata (IDF dari passage train) >= **0,3**; klaster = komponen terhubung | pendekatan "artikel sama" |
+
+Ambang 0,3 ditetapkan sebelum eksperimen (0,2 dan 0,5 hanya dilaporkan sebagai sensitivitas: jumlah klaster dan ukuran terbesar).
+
+Yang diukur:
+
+- Ranker: EM top-1 answerable (OOF) untuk baseline 22 dan final 26, seed sampling negatif 0, 1, 2 (HGB default; resep E0).
+- Classifier no-answer D (hiperparameter E8; tau lewat CV bersarang dengan grup sesuai skema) dan threshold saja: score, AUC.
+- Kedekatan data uji ke data latih: untuk tiap soal, cosine maksimum passage-nya ke passage di fold latih; pembanding: cosine
+  maksimum tiap passage validation ke seluruh passage train. Dilaporkan median, p90, dan porsi >= 0,2 / 0,3 / 0,5.
+- Selisih `per_soal` dan `per_klaster` terhadap `per_passage` per seed: paired bootstrap 1000x (resample soal), interval 95%.
+  Noise untuk verdict: ranker 0,91 poin EM (E0); no-answer 0,25 poin score (rentang tiga seed classifier D final 26 di E8).
+  "Tidak terbukti" jika |selisih| <= noise atau interval memuat 0.
+- Reproduksi: `per_passage` seed 0 harus memberi EM 18,88 dan 25,96 serta score classifier D 46,40 dan 46,85 (assert di notebook).
+
+Aturan baca dan keputusan (ditetapkan sekarang):
+
+- `per_soal` lebih tinggi dari `per_passage` melewati noise dan interval > 0 -> kebocoran lewat passage memang menaikkan CV
+  (artinya pengelompokan per passage perlu dan sudah dipakai); bukan bukti bahwa E0-E9 bocor.
+- `per_klaster` lebih rendah dari `per_passage` melewati noise dan interval < 0 di mayoritas putaran -> ada kebocoran lewat passage
+  mirip (H2 terdukung); skema `per_klaster` dipakai untuk eksperimen M1 berikutnya. Jika tidak terdukung, `per_passage`
+  dipertahankan supaya sebanding dengan E0-E9.
+- Median kedekatan `per_passage` dibanding validation: jika kedekatan fold uji ke fold latih (porsi >= 0,3) lebih tinggi dari
+  validation ke train, CV lebih mudah daripada validation (mendukung H2); jika tidak, tidak mendukung.
+- Tidak ada penyetelan di validation: tau berasal dari train (CV), validation hanya dibaca untuk kedekatan passage dan di langkah 2.
+
+Perkiraan waktu notebook 02o: sekitar 20-25 menit (18 putaran ranker sekitar 30 detik, classifier 8-16 detik per putaran, memuat
+fitur beberapa menit; dari waktu 02m). Di bawah 1 jam.
+
+### Langkah 2: analisis soal vs passage (notebook 02o, bagian 5-8)
+
+Definisi (ditetapkan sekarang; `src/m1_diag.py`):
+
+- **Tebakan bahasa** teks: `en` jika jumlah kata fungsi Inggris > Indonesia dan >= 2; `id` jika kata fungsi Indonesia >= Inggris
+  dan >= 1; selain itu `unk`. Ini heuristik daftar kata fungsi buatan sendiri, bukan detektor bahasa; soal pendek (median 5 kata)
+  sering `unk`. `beda_bahasa` = tepat satu dari soal/passage bertebakan `en`, atau soal/passage > 30% huruf non-Latin.
+- **overlap** = porsi kata isi soal (kata tanya dibuang) yang ada di passage (= 1 - `q_miss_frac`). "Hampir tidak ada kata
+  sama" = overlap <= 0,2; overlap = 0 dilaporkan terpisah.
+- **zero_score** = skor TF-IDF kalimat teratas = 0. Kata soal yang tidak ada di kosakata train tidak dihitung, jadi soal dengan
+  semua kata OOV juga zero_score. Saat semua skor 0, retriever mengurutkan kalimat menurut posisi (urutan stabil).
+
+Yang dilaporkan: jumlah dan persen per split dan label untuk beda_bahasa, overlap <= 0,2, overlap = 0, zero_score; tebakan bahasa
+soal x passage; untuk soal answerable, persen kalimat gold di top-1 dan top-3 pada zero_score vs lainnya; contoh nyata (5 per
+kategori, diambil acak seed 0 dari train, bukan dipilih).
+
+**HIPOTESIS langkah 5** (diuji di bagian 8 notebook 02o dengan jawaban yang sudah ada): TF-IDF tidak dapat mencocokkan soal dan
+passage lintas bahasa/ejaan, sedangkan model multibahasa (XLM-R) dapat. Uji: pada validation, per soal EM M2 (XLM-R large, thr 0)
+minus EM M1 final; selisih rata-rata di kelompok bertanda (`beda_bahasa`, `overlap_rendah`, `zero_score`) dikurangi di soal tidak
+bertanda, per label, dengan bootstrap. Hipotesis hanya dianggap didukung jika kelompok >= 30 soal dan interval selisih-ganda tidak
+memuat 0. Jika kelompok `beda_bahasa` hampir kosong, hipotesis lintas bahasa tidak punya cukup kasus untuk diuji dan dicatat
+begitu.
+
+### Catatan untuk langkah 3-5 (dirinci di notebook 02p setelah hasil 02o)
+
+Beberapa fitur yang diminta sudah ada di 14 fitur level soal E8, sehingga bukan fitur baru: similarity maksimum soal ke kalimat
+= `sent_tfidf` (TF-IDF kalimat teratas); selisih top-1 dan top-2 = `sent_gap`; porsi kata soal yang ada di passage = 1 -
+`q_miss_frac` (juga `overlap_top`, `overlap_max`). Yang benar-benar baru dan akan diuji: kemiripan n-gram karakter (3-5)
+soal-kalimat beserta selisih top-1/top-2 (tidak terpengaruh ejaan dan imbuhan), cosine soal-seluruh passage, porsi kata soal yang
+di luar kosakata train, dan penanda beda bahasa jika langkah 2 menunjukkan ada kasusnya. Pembanding: (i) aturan "similarity < t"
+dengan t dipilih di train; (ii) classifier D 14 fitur; (iii) classifier D + fitur baru. Metrik: AUC (acuan 0,742 CV train dan
+0,740 validation) dan score validation (acuan 39,81), tau dari train (jadi tidak ada penyetelan di validation), beberapa seed,
+paired bootstrap terhadap 39,81.
+
+### Hasil langkah 1-2 (notebook 02o, dijalankan lokal 2026-12-12; keluaran `outputs/m1_cvcheck/`)
+
+Reproduksi: assert `per_passage` seed 0 lolos (EM top-1 answerable 18,88 dan 25,96; score classifier D 46,40 dan 46,85).
+Total 18 putaran CV sekitar 8,2 menit.
+
+**Cacat pada 02o (ditemukan saat membaca hasil).** Vektor EM per soal untuk bootstrap disimpan sebagai 0/1 (pecahan), padahal
+label kolom "(poin)" dan noise 0,91 memakai skala persen. Akibatnya kolom "EM top-1 answerable" di `cv_schemes_bootstrap.csv`
+100x terlalu kecil (mis. per_soal vs per_passage seed 0 baseline 22 tertulis +0,01, padahal selisih nyata 20,00 - 18,88 = +1,12)
+dan semua verdict EM di file itu **tidak sah**. Verdict score classifier D tidak terpengaruh (vektor score sudah dalam persen;
+selisih bootstrap cocok dengan selisih rata-rata di `cv_schemes_summary.csv`). Perbaikan: notebook
+`notebooks/02o2_m1_cv_bootstrap_koreksi.ipynb` (bagian 1-4 02o dengan `em_vec = 100 * em_a[~imp]`, keluaran
+`outputs/m1_cvcheck_r2/`, file 02o tidak ditimpa). Verdict EM di bawah sementara dibaca dari rata-rata per seed di
+`cv_schemes_summary.csv` dan harus diganti oleh hasil 02o2.
+
+**Kedekatan data uji ke data latih** (cosine TF-IDF passage maksimum; `leak_similarity.csv`):
+
+| skema | median | p90 | >= 0,2 | >= 0,3 | >= 0,5 |
+|---|---|---|---|---|---|
+| per_soal | 1,000 | 1,000 | 90,8% | 85,3% | 82,9% |
+| per_passage | 0,197 | 0,343 | 48,9% | 17,5% | 1,0% |
+| per_klaster (theta 0,3) | 0,186 | 0,269 | 42,7% | 0,0% | 0,0% |
+| validation -> seluruh train | 0,232 | 0,383 | 65,5% | 27,6% | 2,2% |
+
+Klaster passage (`cluster_info.csv`; 3271 passage unik): theta 0,2 -> 1894 klaster, 50,2% passage di klaster > 1, terbesar 638
+(rantai terlalu longgar); theta 0,3 -> 2891 klaster, 17,7%, terbesar 46; theta 0,5 -> 3238 klaster, 2,0%, terbesar 3.
+
+**Perbandingan skema (rata-rata 3 seed; `cv_schemes_summary.csv`)**:
+
+| skema | EM top-1 ans baseline 22 | EM top-1 ans final 26 | score cls D (22 / 26) | AUC cls D (22 / 26) | threshold saja |
+|---|---|---|---|---|---|
+| per_soal | 20,07 | 26,29 | 46,51 / 47,05 | 0,739 / 0,739 | 44,19 / 44,16 |
+| per_passage | 19,40 | 25,62 | 46,47 / 46,91 | 0,741 / 0,742 | 43,96 / 44,16 |
+| per_klaster | 19,46 | 24,76 | 46,47 / 47,04 | 0,741 / 0,741 | 44,11 / 44,12 |
+
+Selisih terhadap `per_passage` (rata-rata 3 seed; selisih per seed dalam kurung):
+
+| pembanding | ranker | selisih EM top-1 | noise | catatan |
+|---|---|---|---|---|
+| per_soal | baseline 22 | +0,67 (+1,12; +0,71; +0,18) | 0,91 | di bawah noise rata-rata; seed 0 di atas |
+| per_soal | final 26 | +0,67 (+0,29; +0,98; +0,73) | 0,91 | di bawah noise rata-rata; seed 1 di atas |
+| per_klaster | baseline 22 | +0,06 (-0,22; -0,21; +0,60) | 0,91 | tidak ada selisih |
+| per_klaster | final 26 | -0,86 (-1,02; -1,14; -0,43) | 0,91 | arah sama di 3 seed, besar mendekati noise; **tunggu 02o2** |
+
+Untuk score classifier D, 12 paired bootstrap (valid) semuanya "tidak terbukti berbeda": selisih terhadap `per_passage` antara
+-0,14 dan +0,27 (noise 0,25), semua interval memuat 0 (mis. per_klaster final 26 seed 1: +0,27 [-0,07; +0,62]). Skema fold
+tidak mengubah score maupun AUC classifier no-answer.
+
+Kesenjangan CV-validation ranker (EM top-1 answerable, rata-rata 3 seed vs validation 19,03 / 22,54):
+
+| ranker | per_passage | per_klaster | validation | CV - validation (per_passage) | (per_klaster) |
+|---|---|---|---|---|---|
+| baseline 22 | 19,40 | 19,46 | 19,03 | +0,37 | +0,43 |
+| final 26 | 25,62 | 24,76 | 22,54 | +3,08 | +2,22 |
+
+Kenaikan classifier D atas jawaban kosong: CV per_passage +2,32 (baseline 22) dan +2,76 (final 26), validation +3,71 dan +3,81;
+AUC CV 0,741 / 0,742, validation 0,741 / 0,740.
+
+**Pembacaan terhadap aturan yang ditetapkan sebelumnya:**
+
+1. `per_soal` (bocor sengaja) hanya +0,67 EM di atas `per_passage` untuk kedua ranker dan tidak mengubah classifier D. Kebocoran
+   lewat passage yang sama menaikkan CV ranker paling banyak sekitar 0,7 poin; pengelompokan per passage tetap benar dipakai,
+   tetapi dampak lepasnya tidak besar. Verdict resmi menunggu 02o2.
+2. **H2 (kebocoran lewat passage berbeda dari artikel yang sama) tidak terdukung oleh ukuran kedekatan**: validation justru lebih
+   dekat ke train (porsi >= 0,3: 27,6%; median 0,232) daripada fold uji `per_passage` ke fold latih (17,5%; 0,197). Jadi
+   CV `per_passage` bukan lebih mudah daripada validation menurut kemiripan passage. Pada ranker final 26, `per_klaster` memang
+   turun 0,86 (tiga seed searah), tetapi (a) besarnya di bawah noise 0,91, dan (b) bila nyata pun hanya menjelaskan sekitar 28% dari
+   kesenjangan 3,08 (0,86 / 3,08). HIPOTESIS: sisa kesenjangan berasal dari H1 (seleksi 4 fitur kapitalisasi di CV yang sama) dan
+   atau H3 (pergeseran distribusi); keduanya tidak diuji di sini.
+3. Keputusan skema: `per_passage` dipertahankan untuk semua eksperimen M1 berikutnya (sebanding dengan E0-E9). Syarat pindah ke
+   `per_klaster` (interval < 0 di mayoritas putaran setelah koreksi satuan) dinilai ulang dari 02o2; sampai itu, belum pindah.
+4. Classifier no-answer D tidak menunjukkan optimisme CV: selisih antar skema <= 0,14 poin score, AUC 0,739-0,742. Kenaikan di
+   validation (+3,81) justru lebih besar daripada di CV (+2,76).
+5. Skor `threshold saja` (s1) = 44,16 sama dengan jawaban kosong (44,16) di `per_passage`; AUC s1 sendirian 0,57. Jadi aturan
+   sederhana "similarity < t" sudah diperkirakan tidak lebih baik daripada menjawab kosong (diuji resmi di langkah 4).
+
+**Analisis soal vs passage** (`probe_summary.csv`, `retrieval_no_match.csv`; heuristik bahasa dari daftar kata fungsi, bukan
+detektor bahasa):
+
+| split | label | soal | beda_bahasa | overlap = 0 | overlap <= 0,2 | zero_score |
+|---|---|---|---|---|---|---|
+| train | answerable | 4491 | 18 (0,40%) | 94 | 190 (4,23%) | 84 (1,87%) |
+| train | unanswerable | 3551 | 10 (0,28%) | 180 | 316 (8,90%) | 143 (4,03%) |
+| validation | answerable | 1282 | 6 (0,47%) | 32 | 61 (4,76%) | 73 (5,69%) |
+| validation | unanswerable | 721 | 3 (0,42%) | 47 | 68 (9,43%) | 57 (7,91%) |
+
+Median overlap: answerable 0,667, unanswerable 0,500 (train dan validation sama). Tebakan bahasa di train (8042 soal): passage
+bertebakan `en` hanya 4 soal, soal bertebakan `en` 24 soal, soal `unk` 1053 (soal pendek); sisanya soal dan passage `id`.
+
+Pengamatan:
+
+- **Ketidakcocokan bahasa praktis tidak ada**: 28 soal di train (0,35%) dan 9 di validation (0,45%). Contoh nyata yang muncul
+  adalah judul berbahasa Inggris dalam soal Indonesia ("The Fast and the Furious", "Avatar: The Legend of Aang") dan sisa templat
+  wiki berbahasa Inggris dalam passage ("All {{zh-xx}} templates have been merged ..."). Bukan soal Inggris pada passage Indonesia.
+  Fitur penanda beda bahasa di langkah 3 hanya akan aktif pada 28 soal train: **tidak diuji** (terlalu kecil untuk dilatih).
+- **Soal unanswerable dengan sedikit kata sama lebih sering daripada answerable** (overlap <= 0,2: 8,9% vs 4,2% di train; 9,4%
+  vs 4,8% di validation; zero_score 4,0% vs 1,9% di train), tetapi tetap minoritas: 316 dari 3551 unanswerable train (8,9%). Contoh
+  acak (seed 0): "Berapa jumlah cabang dalam klan Miranda?" dengan passage tentang klan Minamoto (21 percabangan) - pertanyaan
+  tentang entitas lain yang namanya mirip; "Siapa suami George Anthony dieer née Monroe?" dengan passage tentang tokoh lain.
+  Artinya sebagian soal unanswerable dibuat dengan mengganti entitas, bukan dengan topik berbeda.
+- **Saat tidak ada kalimat yang cocok (zero_score), retrieval tidak gagal**: untuk soal answerable, kalimat gold ada di top-1
+  pada 66,7% (train, 84 soal) dan 72,6% (validation, 73 soal), lebih tinggi daripada soal dengan skor > 0 (50,8% dan 54,2%); di
+  top-3 95,2% dan 89,0% (semua answerable: 88,9% dan 89,4%). HIPOTESIS (belum diuji): saat semua skor 0, urutan jatuh ke posisi,
+  dan jawaban sering di kalimat pertama (definisi); passage zero_score juga lebih pendek (median 3-4 kalimat), jadi top-3 sudah
+  mencakup hampir seluruhnya. Contoh zero_score: "Apa itu stalakmit?" (ejaan soal "stalakmit" vs "Stalagmit" di passage).
+- Contoh `zero_score` di atas menunjukkan jenis ketidakcocokan yang nyata: **ejaan/imbuhan**, bukan bahasa.
+
+**Hipotesis langkah 5 (TF-IDF tidak bisa mencocokkan lintas bahasa, XLM-R bisa), uji pada validation** (`m1_vs_m2_flagged.csv`;
+M1 = `m1_validation_final.csv`, M2 = `m2_large_validation_thr0.csv`; selisih (M2 - M1) kelompok bertanda dikurangi tidak bertanda):
+
+| kelompok | label | n bertanda | EM M1 bertanda / lain | EM M2 bertanda / lain | selisih-ganda [interval 95%] | verdict |
+|---|---|---|---|---|---|---|
+| beda_bahasa | answerable | 6 | 0,0 / 6,03 | 66,67 / 68,18 | - | kelompok < 30 |
+| beda_bahasa | unanswerable | 3 | 100,0 / 96,38 | 66,67 / 94,85 | - | kelompok < 30 |
+| overlap_rendah | answerable | 61 | 0,0 / 6,31 | 68,85 / 68,14 | +7,02 [-6,25; +18,93] | tidak terbukti |
+| overlap_rendah | unanswerable | 68 | 100,0 / 96,02 | 89,71 / 95,25 | -9,53 [-18,06; -2,56] | berlawanan arah |
+| zero_score | answerable | 73 | 0,0 / 6,37 | 65,75 / 68,32 | +3,80 [-8,95; +14,85] | tidak terbukti |
+| zero_score | unanswerable | 57 | 100,0 / 96,08 | 91,23 / 95,03 | -7,72 [-16,22; -0,85] | berlawanan arah |
+
+- Hipotesis lintas bahasa **tidak dapat diuji**: kelompok `beda_bahasa` hanya 9 soal di validation (< 30).
+- Hipotesis versi "ejaan/overlap rendah": pada soal answerable, M2 tidak lebih buruk di kelompok bertanda (68,85 vs 68,14;
+  65,75 vs 68,32), tetapi M1 di kelompok bertanda 0,0 EM. Itu **bukan bukti kelemahan TF-IDF**: M1 hampir selalu menjawab
+  kosong (EM answerable keseluruhan hanya sekitar 6%), dan semua soal bertanda dijawab kosong. Selisih-ganda answerable memuat 0:
+  **tidak terbukti**.
+- Temuan tak terduga: pada soal **unanswerable** dengan overlap rendah / zero_score, M1 benar 100% (classifier D menjawab kosong
+  untuk semua soal bertanda) sedangkan M2 lebih sering salah di kelompok bertanda (89,7% dan 91,2% vs sekitar 95% di soal lain); selisih-ganda -9,5
+  dan -7,7 dengan interval < 0. Soal dengan sedikit kata sama justru lebih sulit bagi M2 untuk ditolak, sementara sinyal overlap
+  M1 memisahkannya dengan bersih. HIPOTESIS: fitur overlap/kemiripan leksikal M1 menambah informasi di luar skor no-answer M2;
+  diuji di Fase 5 (stacking) dan **bukan** disimpulkan di sini. Catatan: kelompok bertanda kecil (57-68 soal) dan interval
+  bootstrap per soal cenderung sedikit terlalu sempit.
+
+**Ringkasan Fase 1, langkah 1-2.**
+
+- Yang dijalankan: 18 putaran CV (3 skema x 2 ranker x 3 seed) dan probe 10.045 soal.
+- Angka utama: classifier D score 46,47 / 46,91 (per_passage) vs 46,51 / 47,05 (per_soal) vs 46,47 / 47,04 (per_klaster); AUC
+  0,739-0,742; EM top-1 final 26: 25,62 (per_passage), 26,29 (per_soal), 24,76 (per_klaster).
+- Selisih terhadap baseline (`per_passage`): classifier D tidak berbeda (<= 0,14, noise 0,25; 12 bootstrap, semua memuat 0).
+  Ranker: per_soal +0,67 dan per_klaster -0,86 (final 26), di bawah noise 0,91; verdict resmi menunggu 02o2.
+- Verdict: CV `per_passage` tidak terbukti bocor lewat passage mirip (H2 tidak terdukung; validation bahkan lebih dekat ke
+  train); no-answer classifier tidak optimistis di CV. `per_passage` dipertahankan. Hipotesis lintas bahasa tidak teruji (9
+  soal); ketidakcocokan bahasa hampir tidak ada; masalah nyata adalah soal unanswerable dengan sedikit kata sama (sekitar 9%).
+- Alasan (HIPOTESIS): kesenjangan CV-validation 3,08 poin pada ranker 26 fitur sebagian kecil dijelaskan H2 (maksimum sekitar
+  28%); sisanya H1/H3, tidak diuji.
+- Dibatalkan/tidak dijalankan: fitur penanda beda bahasa (28 kasus train).
+
+### Protokol langkah 3-5 (ditetapkan sebelum notebook 02p dijalankan)
+
+Kode: `src/m1_nafeat.py` (baru), `src/paired_bootstrap.py` (+ `auc_diff_bootstrap`). Notebook: `notebooks/02p_m1_noanswer_features.ipynb`
+(lokal, CPU; sekitar 10 menit; keluaran `outputs/m1_nafeat/`, nama baru). Tidak ada kode M1 lama yang diubah.
+
+**Fitur baru** (`NEW_QF`; model teks dilatih dari passage train saja): `cng_max` dan `cng_gap` (cosine TF-IDF n-gram karakter 3-5
+soal vs kalimat terbaik, dan selisih kalimat 1-2), `cng_pass` (soal vs seluruh passage, n-gram karakter), `w_pass` (soal vs
+seluruh passage, kata), `q_oov` (porsi kata soal di luar kosakata passage train), `q_soft_miss` (porsi kata soal >= 4 huruf tanpa
+kata passage berawalan 4 huruf sama; mencerminkan temuan langkah 2 bahwa ketidakcocokan utama adalah ejaan/imbuhan). Penanda beda
+bahasa **tidak dibuat** (28 soal train, langkah 2). Similarity maksimum, selisih top-1/top-2, dan porsi kata soal di passage sudah
+ada di classifier D (`sent_tfidf`, `sent_gap`, `q_miss_frac`) dan bukan fitur baru.
+
+Catatan jujur: saat menguji modul fitur, AUC univariat enam fitur baru sempat dicetak untuk train dan validation (sanity check).
+Himpunan enam fitur tidak diubah setelah itu; tidak ada fitur yang dibuang atau dipilih berdasarkan validation.
+
+**Varian yang dibandingkan** (ranker final 26; seed sampling negatif 0, 1, 2; semua latih di train, tau dari train):
+
+| kode | keputusan no-answer |
+|---|---|
+| `D` | classifier D, 14 fitur (baseline; seed 0 harus memberi score validation 39,81 dan AUC 0,740: assert) |
+| `D+baru` | classifier D + 6 fitur baru (20 fitur) |
+| `aturan <ukuran>` | jawab jika ukuran >= t; ukuran: `s1` (skor ranker), `sent_tfidf`, `cng_max`, `cng_pass`, `w_pass`, `1 - q_soft_miss`; t dipilih di train (EM-maksimum, pada skor OOF seluruh train, seperti tau E9) |
+
+Metrik: AUC (answerable positif) di CV train (per_passage, OOF) dan validation; score validation (EM+F1)/2; score CV train.
+Pembanding utama: `D+baru` vs `D` (seed sama). Pembanding sekunder: tiap `aturan` vs `D` dan vs jawaban kosong (36,00).
+
+**Aturan baca (ditetapkan sekarang):**
+
+- Paired bootstrap 1000x (resample soal validation) untuk selisih score per seed; noise score 0,25 (rentang antar seed classifier D, E8).
+  Untuk AUC: bootstrap selisih AUC; noise AUC 0,003 (rentang AUC antar seed 0,741-0,743 di E8, dibulatkan ke atas).
+- `D+baru` dinyatakan **terbukti lebih baik** hanya jika di sedikitnya 2 dari 3 seed selisih score > 0,25 dan interval > 0, dan
+  rata-rata selisih AUC > 0,003 dengan interval > 0. Selain itu: "tidak terbukti lebih baik". Selisih negatif beyond noise dan
+  interval < 0 ditulis "terbukti lebih buruk".
+- Aturan "similarity < t" dinyatakan lebih baik daripada jawaban kosong hanya jika interval score terhadap kosong > 0.
+- Tidak ada penyetelan di validation (tau dari train; hiperparameter classifier tetap seperti E8; validation hanya dibaca satu kali
+  per varian).
+- Pembacaan tambahan (deskriptif, bukan uji): AUC univariat tiap ukuran pada subkelompok overlap <= 0,2 (q_miss_frac >= 0,8)
+  untuk menjawab HIPOTESIS langkah 5 versi ejaan: ukuran n-gram karakter memisahkan answerable vs unanswerable lebih baik daripada
+  TF-IDF kata pada soal dengan sedikit kata sama.
+
+Keluaran tambahan untuk Fase 5: probabilitas answerable M1 pada validation per soal dan seed (`m1_val_noans_probs.csv`), hanya
+dilatih di train.
+
+### Hasil koreksi satuan (notebook 02o2, dijalankan lokal 2026-12-12; keluaran `outputs/m1_cvcheck_r2/`)
+
+Angka CV, kedekatan passage, dan klaster identik dengan 02o (proses deterministik; assert reproduksi E7/E8 lolos). Yang berubah hanya
+kolom bootstrap EM, sekarang dalam poin. Bagian "Hasil langkah 1-2" di atas yang bertanda "tunggu 02o2" digantikan oleh tabel ini
+(catatan bertanggal; teks lama tidak dihapus).
+
+Selisih EM top-1 answerable terhadap `per_passage`, paired bootstrap 1000x per seed (noise ranker 0,91; verdict tidak sah untuk
+verdict lama):
+
+| pembanding | ranker | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|---|
+| per_soal | baseline 22 | +1,11 [+0,13; +2,14] **lebih baik** | +0,71 [-0,27; +1,71] | +0,18 [-0,82; +1,20] |
+| per_soal | final 26 | +0,29 [-0,85; +1,38] | +0,98 [+0,00; +2,03] | +0,73 [-0,42; +1,83] |
+| per_klaster | baseline 22 | -0,22 [-1,31; +0,76] | -0,20 [-1,14; +0,74] | +0,60 [-0,40; +1,63] |
+| per_klaster | final 26 | -1,02 [-2,09; +0,07] | -1,14 [-2,21; -0,11] **lebih buruk** | -0,42 [-1,49; +0,62] |
+
+Hitungan verdict (6 putaran = 2 ranker x 3 seed): per_soal EM 5 tidak terbukti + 1 lebih baik; per_klaster EM 5 tidak terbukti + 1
+lebih buruk; score classifier D (kedua skema) 6 dari 6 tidak terbukti.
+
+Pembacaan terhadap aturan yang ditetapkan sebelumnya:
+
+- **H2 tidak terdukung.** Aturan: `per_klaster` di bawah `per_passage` melewati noise dengan interval < 0 di mayoritas putaran. Hasil: 1
+  dari 6 putaran (final 26 seed 1, -1,14 [-2,21; -0,11]); pada final 26 arahnya negatif di ketiga seed tetapi dua interval memuat 0
+  dan rata-rata (-0,86) di bawah noise 0,91. Skema fold **tetap `per_passage`**.
+- Kebocoran lewat passage yang sama (`per_soal`, bocor sengaja) paling banyak menaikkan EM sekitar 0,7 poin dan hanya terbukti di 1 dari 6
+  putaran: pengelompokan per passage benar dipakai, tetapi dampak lepasnya kecil.
+- Kesimpulan tentang kesenjangan CV-validation ranker 26 fitur (3,08 poin): H2 paling banyak menjelaskan 0,86 (sekitar 28%), dan itu pun
+  tidak terbukti; **sisa penyebab tetap HIPOTESIS** (H1 seleksi fitur di CV yang sama, H3 pergeseran distribusi) dan tidak diuji.
+- Catatan: soal dari passage yang sama berkorelasi sehingga interval bootstrap per soal cenderung sedikit terlalu sempit; verdict
+  "tidak terbukti" karena itu lebih kokoh daripada "terbukti".
+
+### Hasil langkah 3-5 (notebook 02p, dijalankan lokal 2026-12-12; keluaran `outputs/m1_nafeat/`)
+
+Reproduksi: `D` seed 0 memberi score validation 39,81 dan AUC 0,740 (assert lolos). Total 1,9 menit untuk 3 seed (cache fitur
+memuat 40 detik).
+
+**AUC univariat** (answerable positif; `new_features_univariate_auc.csv`):
+
+| ukuran | AUC train | AUC validation | AUC train, overlap <= 0,2 (n=506) | AUC validation, overlap <= 0,2 (n=129) |
+|---|---|---|---|---|
+| sent_tfidf (kata, sudah ada) | 0,618 | 0,574 | 0,528 | 0,553 |
+| 1 - q_miss_frac (sudah ada) | 0,637 | 0,629 | 0,541 | 0,602 |
+| cng_max | 0,618 | 0,601 | 0,513 | 0,585 |
+| cng_gap | 0,537 | 0,532 | 0,462 | 0,493 |
+| cng_pass | 0,623 | 0,608 | 0,528 | 0,597 |
+| w_pass | 0,625 | 0,582 | 0,532 | 0,582 |
+| 1 - q_oov | 0,541 | 0,519 | 0,525 | 0,507 |
+| 1 - q_soft_miss | 0,637 | 0,626 | 0,540 | 0,543 |
+
+**Varian (rata-rata 3 seed; `variants_summary.csv`; kosong validation = 36,00)**:
+
+| varian | AUC CV train | score CV train | AUC validation | score validation (min-maks) | selisih vs kosong |
+|---|---|---|---|---|---|
+| `D` (baseline) | 0,742 | 46,91 | 0,740 | 39,90 (39,66-40,24) | +3,91 |
+| `D+baru` | 0,747 | 47,68 | 0,749 | 40,12 (39,99-40,24) | +4,12 |
+| aturan s1 (ranker) | 0,571 | 44,16 | 0,567 | 35,94 | -0,06 |
+| aturan sent_tfidf | 0,618 | 44,14 | 0,574 | 36,05 | +0,06 |
+| aturan cng_max | 0,618 | 44,13 | 0,601 | 36,00 | +0,01 |
+| aturan cng_pass | 0,623 | 44,11 | 0,608 | 36,08 | +0,09 |
+| aturan w_pass | 0,625 | 44,15 | 0,582 | 36,30 | +0,30 |
+| aturan 1 - q_soft_miss | 0,637 | 46,06 | 0,626 | 38,47 | +2,47 |
+
+Score validation per seed (0/1/2): `D` 39,81 / 40,24 / 39,66; `D+baru` 40,24 / 40,12 / 39,99.
+
+**Paired bootstrap, `D+baru` vs `D` (validation, 1000x, seed sama)**:
+
+| seed | selisih score [interval 95%] | verdict score (noise 0,25) | selisih AUC [interval 95%] | verdict AUC (noise 0,003) |
+|---|---|---|---|---|
+| 0 | +0,44 [-0,13; +1,03] | tidak terbukti | +0,0086 [+0,0023; +0,0155] | terbukti lebih baik |
+| 1 | -0,12 [-0,62; +0,41] | tidak terbukti | +0,0081 [+0,0016; +0,0151] | terbukti lebih baik |
+| 2 | +0,33 [-0,24; +0,83] | tidak terbukti | +0,0079 [+0,0005; +0,0155] | terbukti lebih baik |
+
+Aturan similarity: terhadap `D`, semua enam aturan **terbukti lebih buruk** di ketiga seed (selisih -1,38 sampai -4,24, interval < 0). Terhadap
+jawaban kosong: `1 - q_soft_miss` terbukti lebih baik di 3 seed (+2,41 [+1,25; +3,48], +2,87 [+1,71; +4,03], +2,14 [+1,06; +3,20]);
+`w_pass` terbukti lebih baik hanya di seed 0 (+0,32 [+0,07; +0,61]); seed 1 (+0,23 [+0,00; +0,49]) dan seed 2 (+0,34
+[-0,51; +1,24]) tidak, jadi secara keseluruhan tidak terbukti; `s1`, `sent_tfidf`, `cng_max`, `cng_pass` tidak terbukti berbeda dari kosong (tau memilih nyaris tidak
+pernah menjawab: 0-1,6% answerable dijawab).
+
+**Pembacaan terhadap aturan yang ditetapkan sebelumnya:**
+
+1. **`D+baru` terbukti lebih baik pada AUC** (+0,008, di atas noise 0,003, interval > 0 di 3 seed; AUC CV train juga naik 0,742 ->
+   0,747), **tetapi tidak terbukti lebih baik pada Score**: selisih rata-rata +0,22 (di bawah noise 0,25), interval memuat 0 di
+   ketiga seed. Syarat "terbukti lebih baik" (score dan AUC) tidak terpenuhi, jadi untuk Score: **tidak terbukti lebih baik**.
+   Seed 0 menunjukkan 40,24 vs 39,81 (+0,43), tetapi seed 1 turun (-0,12). Catatan: ketiga seed memakai soal validation yang sama,
+   sehingga bukan tiga bukti independen.
+2. Kenaikan di CV train (score +0,77, 46,91 -> 47,68) lebih besar daripada di validation (+0,22). HIPOTESIS (tidak diuji): pergeseran
+   proporsi unanswerable (train 44,2%, validation 36,0%) atau kejenuhan classifier; tidak disimpulkan.
+3. **Aturan "similarity < t" tidak lebih baik dari menjawab kosong untuk ukuran berbasis TF-IDF** (kata maupun karakter), dan tidak
+   lebih baik dari classifier D untuk ukuran mana pun. Satu-satunya aturan yang jelas lebih baik dari kosong adalah porsi kata soal yang
+   punya padanan berawalan sama di passage (`1 - q_soft_miss`): +2,47 (63% dari kenaikan `D` +3,91), tetapi tetap -1,40 sampai -1,52
+   di bawah `D`. Catatan: ukuran lama `1 - q_miss_frac` punya AUC univariat sama (0,637 train) dan **tidak dijalankan sebagai aturan**;
+   jadi tidak bisa dikatakan bahwa kecocokan awalan lebih baik daripada kecocokan kata persis. HIPOTESIS: ukuran overlap leksikal
+   tidak berbobot IDF memisahkan soal unanswerable (entitas diganti) lebih baik daripada kemiripan berbobot IDF; belum diuji.
+4. **HIPOTESIS langkah 5 versi ejaan tidak terdukung secara konsisten**: pada soal overlap <= 0,2, AUC `cng_max` lebih tinggi daripada
+   `sent_tfidf` di validation (0,585 vs 0,553, n=129) tetapi lebih rendah di train (0,513 vs 0,528, n=506); semuanya 0,46-0,60,
+   mendekati acak. Ukuran n-gram karakter tidak terbukti memisahkan lebih baik pada soal dengan sedikit kata sama.
+5. Fitur `cng_gap` (AUC 0,53) dan `1 - q_oov` (0,52-0,54) hampir tidak informatif secara univariat; tidak dilakukan ablasi per fitur
+   (tidak dalam protokol), jadi tidak diketahui fitur mana yang menyumbang kenaikan AUC `D+baru`.
+
+**Ringkasan Fase 1 (M1, lokal).**
+
+- Yang dijalankan: validitas CV (3 skema x 2 ranker x 3 seed, bootstrap), probe data 10.045 soal, 6 fitur no-answer baru, 8 varian
+  keputusan x 3 seed, dengan bootstrap 1000x.
+- Angka utama: CV `per_passage` tidak bocor lewat passage mirip (1 dari 6 putaran memenuhi); classifier D score validation 39,90 (rata-rata
+  3 seed; 39,81 seed 0); `D+baru` 40,12; aturan terbaik (`1 - q_soft_miss`) 38,47; jawaban kosong 36,00.
+- Selisih terhadap baseline: `D+baru` vs `D` Score +0,22 (tidak terbukti), AUC +0,008 (terbukti); aturan similarity -1,40 sampai
+  -4,24 vs `D` (terbukti lebih buruk).
+- Verdict: **tidak ada perbaikan Score M1 yang terbukti**; baseline M1 final (final 26 + classifier D, 39,81) dipertahankan. `D+baru`
+  hanya memperbaiki AUC kecil; probabilitasnya disimpan (`m1_val_noans_probs.csv`) untuk Fase 5 sebagai kandidat fitur stacking.
+- Alasan (HIPOTESIS): sinyal no-answer yang bisa diambil M1 dari kemiripan leksikal sudah hampir habis di 14 fitur; tambahan
+  n-gram karakter menambah informasi sedikit (AUC) tetapi tidak cukup mengubah keputusan menjawab/kosong.
+- Tidak dijalankan: penanda beda bahasa (28 soal), uji lintas bahasa (kelompok < 30), ablasi per fitur baru, aturan `1 - q_miss_frac`,
+  uji H1 dan H3.
+
+## 2026-12-12 — Test dan skrip penilaian resmi tersedia; M2 Fase 2/4: inferensi validation + test (protokol)
+
+### File baru di `data/raw/` (diabaikan Git)
+
+- `test.jsonl`: 1.935 soal, 1.326 passage unik, kolom hanya `id`, `context`, `question` (tanpa label). Tidak ada id maupun passage
+  yang sama dengan train atau validation.
+- `scoring_script.py`: skrip evaluasi resmi. Format submission: CSV `id,answer` (sama dengan yang kita pakai).
+
+**Perbandingan `src/evaluate.py` dengan skrip resmi** pada CSV validation yang sudah ada. Normalisasi resmi berbeda: NFKC, buang
+karakter tak terlihat, titik ribuan digabung ("1.500" = "1500"), tanda baca **dan simbol** jadi spasi.
+
+| prediksi | score `src/evaluate.py` | score skrip resmi |
+|---|---|---|
+| kosong | 36,00 | 36,00 |
+| M1 final | 39,81 | 39,78 |
+| M2 XLM-R base thr0 | 76,43 | 76,42 |
+| M2 XLM-R large thr0 | 81,25 | 81,23 |
+| M3 fs2 greedy | 58,12 | 58,17 |
+| M3 logprob thr0 / tuned | 58,37 / 63,11 | 58,41 / 63,14 |
+
+Selisih paling besar 0,05 poin, di bawah noise. `src/evaluate.py` tidak diubah (angka lama tetap sebanding); notebook baru
+melaporkan keduanya. Catatan: skor Codabench validation sebelumnya cocok dengan `src/evaluate.py` (mis. 0,8125 = 81,25), bukan
+81,23; apakah leaderboard test memakai skrip ini tidak bisa diverifikasi dari sini.
+
+### Protokol (ditetapkan sebelum notebook 10 dijalankan)
+
+- Notebook: `notebooks/10_m2_infer_test_kaggle.ipynb` (Kaggle GPU T4; inferensi saja, tidak ada training).
+- Anggota dari Hugging Face `bddaax/*`: `xl42`, `xl13`, `mdb`, `mdb13` (run yang sama dengan notebook 07).
+- **Konfigurasi submission test: 3 model (`xl42`, `xl13`, `mdb`), bobot sama, threshold 0.** Ini konfigurasi dengan skor validation
+  tertinggi (81,85; Codabench validation 0,8185), ditetapkan 2026-12-04, sebelum test ada. Tidak ada keputusan yang diambil dari test.
+- Reproduksi validation (toleransi 0,1 poin): xl42 81,25; xl13 81,14; mdb 79,58; mdb13 79,38; 3 model 81,85; 4 model 81,67. ZIP test
+  hanya dibuat jika ensemble 3 model cocok.
+- Disimpan untuk eksperimen Fase 2 lanjutan (tanpa GPU): logit start/end per window, `example_idx` dan offset (`.npz`), dan kandidat
+  span per model, untuk validation dan test.
+- Perubahan dari rencana Fase 2/4 semula: rekonstruksi pickle yang hilang dan pipeline test digabung dalam satu run.
+
+### Hasil inferensi validation + test (`notebooks/10_m2_infer_test_kaggle.ipynb`, Kaggle T4)
+
+Reproduksi pada validation (threshold 0):
+
+| Konfigurasi | EM | F1 | Score | Tercatat | Selisih | Kosong % | Score skrip resmi |
+|---|---|---|---|---|---|---|---|
+| xl42 | 77.73 | 84.76 | 81.25 | 81.25 | 0.00 | 38.79 | 81.23 |
+| xl13 | 77.58 | 84.70 | 81.14 | 81.14 | 0.00 | 38.94 | 81.12 |
+| mdb | 76.04 | 83.12 | 79.58 | 79.58 | 0.00 | 36.99 | 79.56 |
+| mdb13 | 75.79 | 82.97 | 79.38 | 79.38 | 0.00 | 37.29 | 79.35 |
+| **3 model** | 78.43 | 85.27 | **81.85** | 81.85 | 0.00 | 39.14 | 81.83 |
+| 4 model | 78.38 | 84.96 | 81.67 | 81.67 | 0.00 | 38.94 | 81.66 |
+
+- Semua konfigurasi mereproduksi angka tercatat (selisih 0.00).
+- Jumlah window (validation/test): XLM-R 2036/1964, mDeBERTa 2079/2079. Angka mDeBERTa yang kembar
+  diperiksa ulang secara lokal dengan tokenizer yang sama (transformers 5.25.1): hasilnya identik dan
+  semua soal tiap split tercakup, jadi kebetulan, bukan kesalahan data.
+- Prediksi test ensemble 3 model: 1935 baris, 652 kosong (33.70%). Pada validation 784 kosong (39.14%),
+  sedangkan proporsi soal tanpa jawaban di validation 36.00%.
+- Test tidak berlabel, jadi penyebab selisih persentase kosong tidak bisa dipastikan. HIPOTESIS: proporsi
+  soal tanpa jawaban di test lebih kecil, atau model lebih sering menjawab pada passage test.
+  Threshold tidak diubah berdasarkan angka ini.
+- File submission: `m2_ens_span_xl42_xl13_mdb_thr0_test.zip`.
+
+## 2026-12-18 — Hasil test Codabench: ensemble M2 3 model + diagnosis pergeseran distribusi
+
+**Hasil resmi test** (submission ID 1130559, ensemble 3 model xl42+xl13+mdb, bobot sama, threshold 0;
+submission pertama ID 1104285 dibatalkan sebelum selesai):
+
+| Set | EM | F1 | Score |
+|---|---|---|---|
+| validation (Codabench = lokal) | 78.43 | 85.27 | 81.85 |
+| **test (Codabench)** | **63.98** | **72.09** | **68.03** |
+| selisih | −14.45 | −13.18 | −13.82 |
+
+Pada saat dicatat tim berada di urutan 25 papan peringkat test (jumlah peserta tidak diketahui).
+Konfigurasi dipilih sebelum test ada (2026-12-04) dan tidak diubah sesudah melihat skor test.
+
+### Diagnosis pergeseran distribusi (hanya memakai teks soal/passage test, tanpa label)
+
+| Statistik | train | validation | test |
+|---|---|---|---|
+| jumlah soal | 8042 | 2003 | 1935 |
+| passage unik | 3271 | 968 | 1326 |
+| soal per passage | 2.46 | 2.07 | 1.46 |
+| panjang context, median (kata) | 68 | 68 | **104** |
+| panjang context, rata-rata / persentil 90 | 79 / 132 | 81 / 140 | **107 / 177** |
+| panjang soal, median (kata) | 5 | 6 | **9** |
+| panjang soal, rata-rata | 5.8 | 5.9 | **9.7** |
+| fraksi kata soal yang ada di context | 0.486 | 0.494 | **0.572** |
+| soal tanpa jawaban (gold) | 44.2% | 36.0% | tidak diketahui |
+| jawaban kosong (prediksi 3 model) | — | 39.14% | 33.70% |
+
+- Sebaran kata tanya berbeda: "kapan" 16.3% → 8.2%, "apakah" 14.3% → 7.2%, "berapakah" 5.2% → 1.6%
+  (validation → test).
+- Persentase prediksi kosong per kata tanya turun di test (mis. "apa" 39.6 → 26.6, "siapa" 56.3 → 40.4,
+  "di" 80.2 → 51.4), tetapi tanpa label tidak bisa dipastikan apakah itu benar atau model terlalu sering menjawab.
+- Panjang jawaban terisi sama (median 2 kata, rata-rata 4.6 vs 4.4).
+
+Skor validation per panjang context / soal (ensemble 3 model, skrip resmi, per soal):
+
+| Panjang context (kata) | n | Skor | Skor soal berjawaban | Skor soal tanpa jawaban |
+|---|---|---|---|---|
+| < 50 | 567 | 83.4 | 77.5 | 95.2 |
+| 50–79 | 622 | 82.8 | 76.4 | 93.9 |
+| 80–109 | 395 | 82.5 | 73.6 | 97.3 |
+| 110–149 | 255 | 79.1 | 68.4 | 96.9 |
+| ≥ 150 | 164 | 75.2 | 63.2 | 96.6 |
+
+| Panjang soal (kata) | n | Skor | Skor soal berjawaban |
+|---|---|---|---|
+| < 5 | 488 | 86.8 | 82.2 |
+| 5–6 | 929 | 80.4 | 73.0 |
+| 7–8 | 413 | 79.2 | 68.4 |
+| 9–11 | 143 | 82.8 | 66.2 |
+| ≥ 12 | 30 | 78.1 | 70.7 |
+
+**Temuan (fakta):** test berbeda dari train dan validation (passage ±50% lebih panjang, soal ±60% lebih
+panjang, tumpang-tindih kata soal–context lebih tinggi, campuran kata tanya berbeda). Di validation,
+skor menurun untuk context panjang dan, pada soal berjawaban, untuk soal panjang.
+
+**Kesimpulan:** skor validation (81.85) tidak mewakili skor test (68.03); validation dan train tampaknya
+berasal dari distribusi yang sama sedangkan test tidak. Tren panjang di validation hanya menjelaskan
+sebagian kecil penurunan (context 110–149 kata ±79 dan ≥150 kata ±75, masih jauh di atas 68).
+
+**HIPOTESIS (belum terbukti, tidak ada label test):**
+1. Sisa penurunan berasal dari proses pembuatan soal test yang berbeda (soal lebih panjang dan lebih
+   mirip passage, sehingga lebih sulit dibedakan dari jawaban sebenarnya).
+2. Proporsi soal tanpa jawaban di test berbeda dari validation sehingga threshold 0 tidak lagi pas.
+3. Model lebih sering menjawab pada soal test yang tak berjawaban karena kata soal banyak muncul di context.
+
+**Dampak pada rencana:** perbaikan Fase 2 yang dituning di validation (bobot, threshold, stacking) hanya
+bisa dipercaya sejauh validation mewakili test; perlu validasi yang menyerupai test (mis. subset
+validation dengan context/soal panjang) dan perbedaan harus dibandingkan terhadap noise M2 (~0.5).
+
+## 2026-12-20 — Aturan submission dan protokol Fase 2 langkah 3a-3b (bobot, threshold, rata-rata logit)
+
+**Aturan submission (konfirmasi pengguna dari halaman Codabench, 2026-12-20):** batas 5 submission per hari di Test Phase;
+untuk peringkat akhir yang dihitung submission terbaik dan yang dipilih (bukan yang terakhir). Halaman Codabench menampilkan fase
+berakhir 24 Des 12.00 WIB, Timeline menulis 23 Des; dipakai 23 Des sebagai batas aman. Hanya konfigurasi yang terdokumentasi di
+catatan ini yang boleh disubmit. Stacking (3d, Fase 5) ditahan sampai ada kepastian bahwa label validation boleh dipakai melatih
+meta-model; bila dijalankan, laporan harus menyebut meta-model memakai label validation. Pemakaian AI wajib dideklarasikan di laporan.
+
+**Protokol (`notebooks/11_m2_combo_weights_logitavg.ipynb`, lokal CPU, hanya validation, tanpa label test):**
+- Pembanding: 3 model (xl42, xl13, mdb), bobot sama, threshold 0 = Score 81,85 (dicek ulang di notebook; 4 model 81,67).
+- Varian: 3a-1 threshold saja; 3a-2 bobot saja (grid bilangan bulat 0-2 untuk xl42, xl13, mdb, mdb13, duplikat kelipatan dibuang, thr 0);
+  3a-3 bobot + threshold; 3b-1 rata-rata logit start/end xl42+xl13 per token sebelum memilih span (xlavg), digabung dengan mdb
+  berbobot 2:1 (bobot total setara pembanding), thr 0; 3b-2 sama + threshold; 3b-3 grid bobot (xlavg, mdb, mdb13) 0-2 + threshold.
+- Tuning: validation dibelah per passage menjadi dua separuh; bobot/threshold dipilih di satu separuh (Score tertinggi, seri ->
+  threshold terdekat 0), dinilai di separuh lainnya, lalu dibalik; tiap soal dinilai oleh konfigurasi dari separuh yang tidak
+  memuatnya. Seed belahan 0 utama (ditetapkan sebelum run); seed 1-4 cek ketahanan.
+- Statistik: paired bootstrap 1000x (resample soal) pada selisih Score per soal terhadap 81,85; verdict "tidak terbukti" bila
+  interval memuat 0 atau |selisih| <= noise 0,5.
+- Kolom laporan (bukan dasar memilih): subset passage >= 100 kata (mirip karakter test, lihat diagnosis 2026-12-18).
+- Pemeriksaan: kandidat xl42 dari logit tersimpan harus sama dengan pickle notebook 10; 81,85 dan 81,67 harus tereproduksi.
+- Model soup (3c) memerlukan Kaggle (notebook terpisah); stacking (3d) tidak dijalankan (lihat aturan di atas).
+
+### Hasil Fase 2 langkah 3a-3b (`notebooks/11_m2_combo_weights_logitavg.ipynb`, lokal, 2026-12-20)
+
+Pemeriksaan lolos: kandidat xl42 dari logit tersimpan identik dengan pickle notebook 10 (0 soal berbeda); pembanding 81,85 dan
+4 model 81,67 tereproduksi. 84 konfigurasi bobot dihitung. Skor di bawah = out-of-sample (tuning di separuh validation per passage,
+dinilai di separuh lainnya, dibalik, seed belahan 0), selisih terhadap pembanding 81,85, paired bootstrap 1000x.
+
+| Varian | Score | Selisih vs 81,85 | Interval 95% | Selisih tiap seed 0-4 | Subset passage >= 100 kata (n=508): Score / selisih | Verdict |
+|---|---|---|---|---|---|---|
+| Pembanding: 3 model sama rata, thr 0 | 81,85 | - | - | - | 77,57 / - | - |
+| 3a-1 threshold saja (bobot sama) | 81,45 | -0,39 | [-0,88; +0,08] | -0,39 +0,13 -0,18 -0,18 +0,10 | 77,37 / -0,20 | tidak terbukti berbeda |
+| 3a-2 bobot saja (thr 0) | 80,89 | -0,96 | [-1,66; -0,29] | -0,96 -0,91 -0,03 -0,13 -0,55 | 76,12 / -1,45 | terbukti lebih buruk |
+| 3a-3 bobot + threshold | 81,15 | -0,70 | [-1,42; -0,02] | -0,70 -0,87 -0,45 -0,34 -0,39 | 76,47 / -1,09 | terbukti lebih buruk |
+| 3b-1 rata-rata logit xl42+xl13 (xlavg:mdb 2:1, thr 0) | 81,54 | -0,31 | [-0,72; +0,08] | -0,31 (tetap; tanpa tuning) | 77,20 / -0,37 | tidak terbukti berbeda |
+| 3b-2 xlavg:mdb 2:1 + threshold | 81,67 | -0,18 | [-0,70; +0,30] | -0,18 +0,04 -0,17 -0,22 +0,29 | 77,59 / +0,03 | tidak terbukti berbeda |
+| 3b-3 grid bobot (xlavg, mdb, mdb13) + threshold | 81,67 | -0,18 | [-0,70; +0,30] | -0,18 +0,04 -0,61 -0,29 +0,08 | 77,59 / +0,03 | tidak terbukti berbeda |
+
+(3b-3 memilih konfigurasi yang sama dengan 3b-2 pada seed 0, sehingga angkanya identik.)
+
+Angka in-sample (tuning dan evaluasi di seluruh validation; optimistis, bukan hasil): 3 model + threshold -0,719 = 82,15;
+bobot saja (xl42:xl13:mdb:mdb13 = 2:1:1:1) = 81,93; xlavg:mdb 2:1 + threshold -0,835 = 82,21. Selisih in-sample (+0,08 s.d. +0,36
+terhadap 81,85) menghilang atau berbalik saat dinilai di separuh yang tidak dipakai menuning.
+
+**Temuan (fakta):**
+- Tidak ada variasi 3a-3b yang terbukti lebih baik dari 81,85. Dua varian bobot terbukti lebih buruk (bobot dipilih di separuh
+  validation tidak bertahan di separuh lainnya).
+- Konfigurasi terpilih tidak stabil antar belahan: bobot xl42:xl13:mdb:mdb13 terpilih berbeda total (mis. 0:2:0:1 vs 0:2:2:1);
+  threshold terpilih berbeda tanda (3 model: +0,355 vs -0,817; xlavg: +0,509 vs -0,865).
+- Rata-rata logit xl42+xl13 sebelum memilih span: -0,31 [-0,72; +0,08], tidak terbukti lebih baik dari rata-rata probabilitas span
+  yang sudah dipakai (ensemble 3 model).
+- Pada subset passage >= 100 kata tidak ada varian yang lebih baik dari pembanding (selisih -1,45 s.d. +0,03).
+
+**HIPOTESIS (belum terbukti):** permukaan Score terhadap threshold/bobot datar di sekitar 0 dan sama rata, sehingga optimum di separuh
+validation (~1000 soal) lebih banyak mengikuti noise sampel daripada sifat model; ini sejalan dengan optimum yang berbeda tanda antar
+belahan, tetapi belum diuji dengan jumlah soal lebih besar.
+
+**Verdict:** pertahankan ensemble 3 model, bobot sama, threshold 0. Tidak ada alasan menyubmit varian 3a-3b ke test.
+Berkas: `outputs/m2_combo/m2_combo_3ab_{results,chosen,insample}.csv`.
+
+### Protokol Fase 2 langkah 3c: model soup dua XLM-R large (2026-12-20)
+
+- **Notebook 12** (`12_m2_soup_kaggle.ipynb`, Kaggle T4, sekitar 12-18 menit): rata-rata bobot uniform (alpha 0,5, tidak dituning)
+  `xl42` dan `xl13` (keduanya dari `deepset/xlm-roberta-large-squad2`, beda seed) menjadi satu model; inferensi validation dan test;
+  logit dan kandidat disimpan di `m2_soup_logits_cands.zip`. Pemeriksaan: kunci/bentuk tensor identik, tensor non-float identik,
+  kedua induk benar-benar berbeda.
+- **Notebook 13** (`13_m2_soup_compare_local.ipynb`, lokal, sekitar 2 menit): semua varian threshold 0 dan bobot tetap (tanpa tuning,
+  tanpa belahan validation); paired bootstrap 1000x. Varian: 3c-1 soup sendiri vs xl42 sendiri (81,25) dan vs 3 model (81,85);
+  3c-2 soup:mdb = 2:1 vs 81,85; 3c-3 soup:mdb:mdb13 = 2:1:1 vs 81,85. Verdict: "tidak terbukti" bila interval memuat 0 atau
+  |selisih| <= 0,5. Kolom subset passage >= 100 kata hanya laporan.
+- Soup hanya dipertimbangkan untuk submission test bila terbukti lebih baik dari 81,85 di validation; run test hanya inferensi.
+
+### Hasil notebook 12 (Kaggle T4, 2026-12-20): model soup xl42 + xl13
+
+- Pemeriksaan lolos: 391 tensor float dirata-rata, 0 tensor non-float, selisih bobot maksimum antar induk 0,003572 (kedua induk berbeda
+  tetapi sangat dekat, sama-sama berasal dari `deepset/xlm-roberta-large-squad2`).
+- Inferensi: validation 2036 window (145 detik), test 1964 window (147 detik); VRAM puncak 2,6 GiB.
+- Soup sendiri di validation, thr 0: EM 77,73, F1 84,76, **Score 81,25**, dijawab 61,5%.
+  Pembanding tercatat: xl42 81,25 (dijawab 61,21%), xl13 81,14, 3 model 81,85.
+- Catatan: EM dan F1 soup sama dengan xl42 sampai dua desimal, tetapi persen dijawab berbeda (61,5% vs 61,21%), jadi soup bukan salinan
+  xl42; kesamaan skor kemungkinan kebetulan. Perbandingan dengan bootstrap menunggu notebook 13.
+
+### Hasil Fase 2 langkah 3c (`notebooks/13_m2_soup_compare_local.ipynb`, lokal, 2026-12-20)
+
+Pemeriksaan lolos (3 model = 81,85; xl42 sendiri = 81,25). Semua varian thr 0, bobot tetap, tanpa tuning; paired bootstrap 1000x.
+
+| Varian | Pembanding | Score | Dijawab % | Selisih | Interval 95% | Subset >= 100 kata: Score / selisih | Verdict |
+|---|---|---|---|---|---|---|---|
+| 3c-1 soup sendiri | xl42 sendiri (81,25) | 81,25 | 61,5 | +0,00 | [-0,75; +0,72] | 76,55 / -0,45 | tidak terbukti berbeda |
+| 3c-1b soup sendiri | 3 model (81,85) | 81,25 | 61,5 | -0,60 | [-1,26; +0,04] | 76,55 / -1,01 | tidak terbukti berbeda |
+| 3c-2 soup:mdb = 2:1 | 3 model (81,85) | 81,56 | 61,2 | -0,29 | [-0,79; +0,20] | 77,74 / +0,18 | tidak terbukti berbeda |
+| 3c-3 soup:mdb:mdb13 = 2:1:1 | 3 model (81,85) | 81,55 | 61,0 | -0,30 | [-0,86; +0,27] | 77,67 / +0,10 | tidak terbukti berbeda |
+
+Berkas: `outputs/m2_soup/m2_soup_3c_results.csv`.
+
+**Temuan (fakta):** soup tidak lebih baik dari xl42 sendiri (selisih +0,00) maupun dari ensemble 3 model (selisih -0,29 s.d. -0,60,
+semua interval memuat 0).
+
+**HIPOTESIS (belum terbukti):** kedua induk berasal dari checkpoint yang sama dan sangat dekat di ruang bobot (selisih bobot maksimum
+0,0036), sehingga rata-rata bobot nyaris tidak menambah keragaman dibanding satu model; keragaman yang menguntungkan ensemble 3 model
+kemungkinan datang dari mDeBERTa (arsitektur dan tokenizer berbeda), bukan dari seed XLM-R.
+
+### Ringkasan Fase 2 (M2, penggabungan model)
+
+- **Dijalankan:** reproduksi 6 konfigurasi (selisih 0,00 dari catatan); 3a threshold dan bobot (out-of-sample per belahan passage);
+  3b rata-rata logit xl42+xl13; 3c model soup xl42+xl13. Tidak dijalankan: 3d stacking (ditahan, lihat aturan 2026-12-20).
+- **Angka utama:** pembanding 81,85. Terbaik di antara variasi: soup:mdb 2:1 = 81,56 (-0,29) dan logit-avg + threshold = 81,67 (-0,18).
+- **Verdict:** tidak ada variasi yang terbukti lebih baik dari 81,85; dua varian bobot terbukti lebih buruk (-0,96 dan -0,70).
+- **Alasan:** lihat HIPOTESIS di atas dan di 3a-3b (permukaan skor datar, optimum di separuh validation mengikuti noise, ensemble sudah
+  menangkap keragaman utama lewat mDeBERTa).
+- **Konfigurasi M2 untuk test tetap:** 3 model, bobot sama, threshold 0 (test 68,03). Soup dan varian lain tidak layak disubmit.
+
+## 2026-12-20 — M3 Fase 3 langkah 1-2: pemilihan kandidat dan protokol perbandingan model terbuka kecil
+
+**Verifikasi ID, lisensi, ukuran (API Hugging Face, 2026-12-20; tidak menebak nama):**
+
+| Model | ID | Lisensi | Gated | Parameter total (safetensors) | Catatan |
+|---|---|---|---|---|---|
+| Pembanding | `Qwen/Qwen3.5-2B` | Apache-2.0 | tidak | 2.274.069.824 | dipakai di Fase M3 sebelumnya |
+| Gemma 4 E2B | `google/gemma-4-E2B-it` | Apache-2.0 | tidak | 5.123.178.051 | kartu model: 2,3 miliar parameter "efektif", 5,1 miliar dengan embedding; ada encoder vision (~150 jt) dan audio (~300 jt) |
+| Gemma lebih kecil | `google/gemma-3-1b-it` | Gemma | ya (manual) | 999.885.952 | perlu menyetujui lisensi di akun pemilik `HF_TOKEN` |
+| Lain 1 | `Qwen/Qwen3-1.7B` | Apache-2.0 | tidak | 2.031.739.904 | model hybrid thinking; `enable_thinking=False` lewat chat template |
+| Lain 2 | `ibm-granite/granite-4.0-1b` | Apache-2.0 | tidak | 1.631.750.144 | arsitektur `GraniteMoeHybridForCausalLM` |
+
+Tidak dipilih: `meta-llama/Llama-3.2-1B-Instruct` (lisensi Llama 3.2, gated), `HuggingFaceTB/SmolLM2-1.7B-Instruct` dan `LiquidAI/LFM2-1.2B`
+(lisensi "other"). Kartu model tidak menyebut bahasa Indonesia secara eksplisit untuk kandidat mana pun yang dapat dibaca; dukungan bahasa
+Indonesia tidak diasumsikan dan hanya diukur lewat hasil.
+
+**Temuan awal dari config (fakta):** "lebih kecil" tidak berarti lebih ringan. `gemma-4-E2B-it` memiliki tabel embedding per-layer
+berukuran vocab 262.144 x (35 layer x 256) = 2.348.810.240 parameter (`vocab_size_per_layer_input` 262144,
+`hidden_size_per_layer_input` 256), ditambah embedding utama 262.144 x 1.536 = 402.653.184 parameter, sehingga total 5,1 miliar
+dan berat bf16 sekitar 10,2 GB walaupun komputasi per token setara model 2,3 miliar. KV-cache Gemma 4 E2B: 35 layer, 1 kepala KV,
+head_dim 256 (batas atas penuh 35 x 2 x 1 x 256 x 2 byte = 35 KB/token), jauh lebih kecil dari Qwen3-1.7B (28 layer, 8 kepala KV,
+head_dim 128: 112 KB/token). Angka VRAM aktual diukur di notebook 14.
+
+**Protokol (`notebooks/14_m3_phase3_models_kaggle.ipynb`, Kaggle T4, sekitar 25-35 menit; di bawah batas 1 jam):**
+- Prompt `fs2` yang sama (1 answerable + 1 unanswerable dari train, seed 0), decoding greedy bebas, 300 soal validation yang sama
+  (`sample_ids(seed=0)`), postprocessing `to_context_span` yang sama. Pembanding: Qwen3.5-2B diulang di notebook, harus 59,77
+  (langkah 2 `greedy`); bila berbeda dilaporkan.
+- Dicatat per model: EM, F1, Score, persen dijawab, EM answerable/unanswerable, persen bukan substring persis, VRAM setelah muat dan VRAM puncak,
+  detik per soal, jumlah parameter total dan embedding, lima tensor terbesar, dtype (fp16; bila logit tidak finite -> bf16, dicatat).
+- Paired bootstrap 1000x terhadap Qwen3.5-2B pada 300 soal yang sama; "tidak terbukti" bila interval memuat 0 atau |selisih| <= 0,5.
+  Dengan 300 soal interval lebar; ini seleksi eksplorasi.
+- Model terbaik (Score tertinggi di 300 soal) kemudian dijalankan di seluruh validation di notebook terpisah, dibandingkan dengan 58,12
+  (Qwen3.5-2B fs2 greedy di validation penuh). Bila terbaiknya Qwen3.5-2B sendiri, tidak ada run baru.
+- Langkah 3 (menjawab terlalu sering): hasil langkah M3 sebelumnya (log-prob threshold, constrained decoding, beam, subset 300 dan
+  validation penuh) akan dirangkum dalam satu tabel dengan bootstrap terhadap 58,12 dari berkas baris yang sudah ada, tanpa komputasi baru.
+  LoRA/QLoRA: hanya ditulis konfigurasi dan estimasi waktunya, dijalankan setelah persetujuan pengguna.
+
+### Hasil Fase 3 langkah 1-2 (`notebooks/14_m3_phase3_models_kaggle.ipynb`, Kaggle T4, 2026-12-21, commit 8c3c308)
+
+Pembanding tereproduksi: Qwen3.5-2B greedy fs2 di 300 soal = 59,77 (sama dengan langkah 2). Paired bootstrap 1000x terhadap pembanding.
+
+| Model | Parameter dimuat (juta) | Embedding (juta) | dtype | EM | F1 | Score | Dijawab % | EM ans | EM unans | Bukan substring % | VRAM muat / puncak (GiB) | detik/soal | Selisih vs Qwen3.5-2B | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen3.5-2B | 1882 | 509 | fp16 | 55,00 | 64,54 | 59,77 | 76,33 | 54,36 | 56,19 | 3,33 | 3,51 / 4,39 | 0,27 | - | pembanding |
+| Gemma 4 E2B | 5104 | 2771 | fp16 | 39,67 | 40,94 | 40,30 | 11,00 | 9,74 | 95,24 | 1,67 | 9,53 / 10,14 | 0,62 | -19,47 [-27,10; -12,04] | **belum sah, lihat catatan** |
+| Gemma 3 1B | 1000 | 302 | fp16 | 42,67 | 50,71 | 46,69 | 88,00 | 52,82 | 23,81 | 32,33 | 1,92 / 2,36 | 0,17 | -13,08 [-18,45; -7,44] | terbukti lebih buruk |
+| Qwen3-1.7B | 1721 | 311 | fp16 | 60,33 | 67,98 | **64,16** | 54,67 | 46,15 | 86,67 | 7,33 | 3,21 / 4,38 | 0,25 | +4,39 [-1,31; +9,96] | tidak terbukti berbeda |
+| Granite 4.0 1B | 1632 | 206 | bf16 | 46,00 | 54,17 | 50,09 | 84,00 | 52,82 | 33,33 | 10,33 | 3,05 / 5,80 | 1,05 | -9,68 [-15,71; -3,87] | terbukti lebih buruk |
+
+- **Catatan Gemma 4 E2B:** keluaran sering berupa string kosong (bukan penanda `TIDAK ADA`; 3 keluaran pertama semuanya kosong). Ini
+  kemungkinan artefak pipeline (dtype fp16 untuk model bf16, padding batch, atau token khusus yang dibuang saat decode), bukan kemampuan
+  model, sehingga angkanya **belum dipakai** untuk menilai model. Diperiksa di notebook 15.
+- Granite 4.0 1B: logit tidak finite di fp16, dijalankan di bf16 (T4 tanpa bf16 asli; 1,05 detik/soal).
+- Parameter dimuat lebih kecil dari angka safetensors API untuk model Qwen (bagian vision Qwen3.5 tidak dimuat oleh kelas causal LM;
+  pada Qwen3-1.7B bobot embedding dan lm_head terikat sehingga API menghitungnya dua kali: selisih 311 juta = tabel embedding).
+
+**Model "lebih kecil" yang lebih berat di memori (diukur):** Gemma 4 E2B (2,3 miliar parameter "efektif") memakai VRAM muat 9,53 GiB,
+2,7x Qwen3.5-2B (3,51 GiB). Penyebab (dari data): tabel `embed_tokens_per_layer` 2.349 juta parameter (= 4,4 GiB di fp16) ditambah
+`embed_tokens` 403 juta; embedding 54,3% dari seluruh parameter. 5.104 juta x 2 byte = 9,5 GiB, cocok dengan VRAM terukur.
+
+**Temuan:** dari model yang hasilnya sah, hanya Qwen3-1.7B yang skornya di atas pembanding (+4,39), tetapi interval memuat 0 pada 300
+soal. Perbedaan perilaku: Qwen3-1.7B menjawab 54,67% soal (Qwen3.5-2B 76,33%), EM unanswerable 86,67 vs 56,19, EM answerable 46,15 vs
+54,36. HIPOTESIS: keunggulannya terutama dari lebih sering menulis `TIDAK ADA`, bukan dari ekstraksi yang lebih tepat.
+
+### Protokol Fase 3 lanjutan (`notebooks/15_m3_gemma4_check_and_full_kaggle.ipynb`, Kaggle T4, sekitar 25 menit)
+
+- **Cek Gemma 4:** 8 soal pertama, empat kombinasi (fp16/bf16 x batch 8/1), keluaran mentah termasuk token khusus. Aturan yang ditetapkan
+  sebelum run: kombinasi dengan keluaran tak-kosong terbanyak dipakai (seri: fp16 batch 8, lalu urutan di atas); bila bukan fp16 batch 8,
+  300 soal diulang dengan kombinasi itu. Bila semua kombinasi kosong, Gemma 4 dicatat "tidak dapat dievaluasi dengan pipeline ini".
+- **Model terbaik di validation penuh:** Qwen3-1.7B (Score tertinggi di 300 soal), prompt dan decoding sama, dibandingkan dengan 58,12
+  (Qwen3.5-2B fs2 greedy, validation penuh) dengan paired bootstrap di lokal; juga dilaporkan pada 1.703 soal di luar subset pemilihan.
+
+### Fase 3 langkah 3 — rangkuman upaya mengatasi menjawab terlalu sering (dari berkas baris M3 yang sudah ada, tanpa komputasi baru, 2026-12-21)
+
+Skor per soal dihitung ulang dengan `src/evaluate.py`; paired bootstrap 1000x. Berkas: `outputs/m3/phase3_step3_table.csv`.
+
+| Set | Varian (Qwen3.5-2B) | Score | Dijawab % | Selisih | Interval 95% | Verdict |
+|---|---|---|---|---|---|---|
+| validation 2003 | fs2 greedy (pembanding) | 58,12 | 77,23 | - | - | - |
+| validation 2003 | log-prob, threshold 0 | 58,37 | 72,74 | +0,25 | [-0,50; +1,05] | tidak terbukti berbeda |
+| validation 2003 | log-prob, threshold dituning (optimistis) | 63,11 | 52,47 | +4,98 | [+3,27; +6,77] | terbukti lebih baik |
+| validation 2003 | log-prob, CV 5-fold per passage | **62,89** | 51,22 | **+4,77** | [+3,01; +6,60] | **terbukti lebih baik** |
+| subset 300 | fs2 greedy (pembanding) | 59,77 | 76,33 | - | - | - |
+| subset 300 | zero-shot | 55,75 | 87,67 | -4,02 | [-8,36; +0,42] | tidak terbukti berbeda |
+| subset 300 | few-shot 3 contoh | 58,68 | 79,00 | -1,09 | [-3,26; +1,19] | tidak terbukti berbeda |
+| subset 300 | beam 4 | 55,14 | 79,67 | -4,63 | [-7,46; -1,90] | terbukti lebih buruk |
+| subset 300 | constrained greedy | 59,41 | 76,00 | -0,36 | [-1,70; +0,82] | tidak terbukti berbeda |
+| subset 300 | constrained beam 4 | 6,14 | 100,00 | -53,63 | [-58,74; -48,16] | terbukti lebih buruk (keluaran rusak) |
+| subset 300 | ganti model: Qwen3-1.7B | 64,16 | 54,67 | +4,39 | [-1,31; +9,96] | tidak terbukti berbeda |
+
+**Temuan:** satu-satunya perbaikan yang terbukti adalah kalibrasi threshold log-prob (CV per passage: +4,77), yang menurunkan porsi
+dijawab dari 77% ke 51%. Constraint ekstraktif dan variasi prompt ringan tidak terbukti membantu; beam search merugikan.
+Threshold CV dipilih dari label validation (di luar fold yang dinilai), jadi angkanya perkiraan jujur tetapi tetap memakai label validation.
+
+**LoRA/QLoRA (langkah 3d): BELUM DIJALANKAN, menunggu persetujuan.** Rencana bila disetujui: LoRA (tanpa kuantisasi; model 2B muat di T4)
+pada Qwen3-1.7B, hanya `train.jsonl` (8.042 soal, target = `answers[0]` atau `TIDAK ADA`), r=16, alpha=32, dropout 0,05, target modul
+atensi dan MLP, 2 epoch, batch efektif 16, lr 2e-4, lalu evaluasi greedy di validation penuh. Perkiraan kasar 1-2 jam di T4 (belum
+diukur), di atas batas 1 jam sehingga perlu persetujuan.
+
+### Hasil Fase 3 lanjutan (`notebooks/15_m3_gemma4_check_and_full_kaggle.ipynb`, Kaggle T4, 2026-12-21)
+
+**Penyebab keluaran kosong Gemma 4 E2B (8 soal):**
+
+| Kombinasi | Keluaran tak-kosong | Isi keluaran mentah |
+|---|---|---|
+| fp16, batch 8 | 1/8 | 7 soal hanya berisi token `<pad>` |
+| fp16, batch 1 | 8/8 | jawaban normal diakhiri `<turn\|>` |
+| bf16, batch 8 | 8/8 | normal |
+| bf16, batch 1 | 8/8 | normal |
+
+Kegagalan hanya terjadi pada kombinasi fp16 + batch dengan padding (model aslinya bf16). HIPOTESIS: overflow atau NaN di fp16 pada
+posisi padding; tidak diperiksa lebih jauh. Dugaan awal bahwa mode thinking aktif **tidak benar** (0 keluaran diawali `thought`
+setelah diperbaiki). Angka Gemma 4 di notebook 14 (40,30) **tidak sah** dan diganti angka berikut.
+
+**Gemma 4 E2B, 300 soal, fp16 batch 1 (aturan pemilihan ditetapkan sebelum run):** EM 51,00, F1 61,74, Score 56,37, dijawab 87,67%,
+EM answerable 61,03, EM unanswerable 32,38, bukan substring 2,33%, 0,69 detik/soal, VRAM puncak 9,68 GiB.
+vs Qwen3.5-2B: -3,40 [-8,44; +1,60], tidak terbukti berbeda. vs Qwen3-1.7B: -7,79 [-13,82; -0,93], terbukti lebih buruk.
+
+**Qwen3-1.7B, validation penuh (2003 soal), fs2 greedy:** EM 58,56, F1 68,29, **Score 63,43**, dijawab 55,62%, EM answerable 44,07,
+EM unanswerable 84,33, bukan substring 9,24%, 0,26 detik/soal, VRAM puncak 4,66 GiB.
+
+| Perbandingan dengan Qwen3.5-2B fs2 greedy | Qwen3-1.7B | Qwen3.5-2B | Selisih | Interval 95% | Verdict |
+|---|---|---|---|---|---|
+| seluruh validation (2003) | 63,43 | 58,12 | +5,30 | [+3,10; +7,58] | terbukti lebih baik |
+| di luar 300 soal pemilihan (1703) | 63,29 | 57,83 | +5,46 | [+2,94; +7,88] | terbukti lebih baik |
+
+### Ringkasan Fase 3 (M3)
+
+- **Dijalankan:** 5 model terbuka (prompt fs2 sama, 300 soal sama), cek kegagalan Gemma 4, model terbaik di validation penuh, rangkuman
+  upaya mengatasi menjawab terlalu sering.
+- **Angka utama:** baseline 58,12. Qwen3-1.7B 63,43 (+5,30, terbukti). Qwen3.5-2B + threshold log-prob CV 62,89 (+4,77, terbukti).
+- **Model:** di 300 soal Qwen3-1.7B 64,16 > Qwen3.5-2B 59,77 > Gemma 4 E2B 56,37 > Granite 4.0 1B 50,09 > Gemma 3 1B 46,69.
+- **"Lebih kecil" tetapi lebih berat:** Gemma 4 E2B 9,53 GiB (muat) karena tabel embedding per-layer 2.349 juta parameter.
+- **Alasan:** Qwen3-1.7B lebih sering menulis `TIDAK ADA` (dijawab 55,6% vs 77,2%), EM unanswerable 84,33; EM answerable justru lebih
+  rendah. HIPOTESIS: keunggulannya terutama dari keputusan menolak, bukan ekstraksi yang lebih tepat.
+- **Belum dijalankan:** LoRA/QLoRA (menunggu persetujuan); threshold log-prob pada Qwen3-1.7B.
+
+### Protokol Fase 5 langkah 2: M3 sebagai "juri kedua" untuk keputusan no-answer M2 yang tipis (2026-12-21, HIPOTESIS)
+
+`notebooks/16_m2_m3_judge_local.ipynb` (lokal, CPU, < 2 menit). M2 = ensemble 3 model (81,85). Juri = Qwen3-1.7B fs2 greedy (kosong =
+"tidak ada jawaban"). Soal "tipis" = |diff M2| <= delta, delta dari {0; 0,25; 0,5; 1; 2; 3; 4}. Varian: (a) juri memutuskan jawab/kosong
+pada soal tipis; (b) veto saja (juri kosong -> kosongkan); (c) selamatkan saja (juri menjawab -> pakai span terbaik M2). Teks jawaban
+selalu dari M2. delta dipilih di separuh validation (per passage), dinilai di separuh lainnya, lalu dibalik; seed 0 utama, seed 1-4 cek
+ketahanan; paired bootstrap 1000x terhadap 81,85; "tidak terbukti" bila interval memuat 0 atau |selisih| <= 0,5.
+Langkah 5.1 (classifier no-answer M1 + skor M2 sebagai fitur stacking) tidak dijalankan: termasuk stacking yang ditahan.
+
+### Hasil Fase 5 langkah 2 (`notebooks/16_m2_m3_judge_local.ipynb`, lokal, 2026-12-21)
+
+Pembanding 81,85 tereproduksi; juri (Qwen3-1.7B) sepakat dengan keputusan jawab/kosong M2 pada 81,0% soal. Skor out-of-sample (delta
+dipilih di separuh validation, dinilai di separuh lainnya), seed 0, paired bootstrap 1000x.
+
+| Varian | Score | Selisih vs 81,85 | Interval 95% | Selisih seed 0-4 | delta terpilih (A->B / B->A) | Verdict |
+|---|---|---|---|---|---|---|
+| juri memutuskan | 81,72 | -0,13 | [-0,71; +0,43] | -0,13 -0,10 -0,19 -0,42 +0,11 | 1,0 / 0,25 | tidak terbukti berbeda |
+| veto saja | 81,65 | -0,20 | [-0,44; +0,02] | -0,20 -0,15 -0,29 -0,27 -0,11 | 0,5 / 0 | tidak terbukti berbeda |
+| selamatkan saja | 81,93 | +0,08 | [-0,45; +0,65] | +0,08 +0,07 +0,12 -0,01 +0,25 | 1,0 / 2,0 | tidak terbukti berbeda |
+
+Angka in-sample tertinggi (optimistis, bukan hasil): selamatkan saja, delta 1,0 = 82,10 (119 soal tipis).
+**Verdict:** M3 sebagai juri kedua tidak terbukti memperbaiki M2; selisih terbesar +0,08, di bawah noise 0,5. Tidak dipakai untuk submission.
+Berkas: `outputs/m2_m3_judge/`.
 
 ## 2026-12-21 — Codabench Test Phase: M1 final (ranker 26 fitur + classifier D)
 
@@ -2170,6 +3138,243 @@ min_samples_leaf 100, max_iter 500):
   dicek sampai gold test dirilis): proporsi unanswerable test sekitar 20-25%.
 - Jika hipotesis itu benar, keputusan no-answer M1 yang sangat konservatif (dipilih untuk komposisi train 44%
   unanswerable) merugikan di test. Tidak ada penyesuaian yang dilakukan berdasarkan test.
+
+## 2026-12-21 — Fase 6: rekap eksperimen Fase 1-5
+
+Baseline tiap model (validation): M1 final 26 fitur + classifier D = 39,81; M2 ensemble 3 model = 81,85; M3 Qwen3.5-2B fs2 greedy =
+58,12 (seluruh validation) atau 59,77 (300 soal). Interval = paired bootstrap 95%, 1000x. Skor per soal = (EM + F1) / 2.
+
+| Eksperimen | Alternatif yang dibandingkan | Score | Selisih vs baseline | Interval bootstrap | Verdict | Alasan singkat |
+|---|---|---|---|---|---|---|
+| M1: validitas CV | fold per soal / per klaster vs per passage (EM ranker) | - | -1,14 s.d. +1,11 (EM) | mayoritas memuat 0 | `per_passage` dipertahankan | kebocoran lewat passage mirip tidak terbukti |
+| M1: `D+baru` (+6 fitur) | vs classifier D, seed 0 | 40,24 | +0,44 | [-0,13; +1,03] | tidak terbukti (Score); AUC +0,0086 terbukti | tambahan informasi kecil, keputusan hampir tidak berubah |
+| M1: aturan `1 - q_soft_miss < t` | vs classifier D (39,90 rata-rata 3 seed) | 38,47 | -1,40 s.d. -1,52 | < 0 | terbukti lebih buruk (tetapi di atas kosong 36,00) | satu sinyal leksikal hanya menangkap sebagian |
+| M1: 5 aturan similarity lain | vs classifier D | 35,94-36,30 | -1,38 s.d. -4,24 | < 0 | terbukti lebih buruk | hampir tidak pernah menjawab |
+| M2 3a-1: threshold | vs 81,85 | 81,45 | -0,39 | [-0,88; +0,08] | tidak terbukti | threshold optimum tidak stabil antar belahan |
+| M2 3a-2: bobot | vs 81,85 | 80,89 | -0,96 | [-1,66; -0,29] | terbukti lebih buruk | bobot mengikuti separuh tuning |
+| M2 3a-3: bobot + threshold | vs 81,85 | 81,15 | -0,70 | [-1,42; -0,02] | terbukti lebih buruk | idem |
+| M2 3b-1: rata-rata logit xl42+xl13 | vs 81,85 | 81,54 | -0,31 | [-0,72; +0,08] | tidak terbukti | tidak lebih baik dari rata-rata probabilitas span |
+| M2 3b-2/3: logit + threshold | vs 81,85 | 81,67 | -0,18 | [-0,70; +0,30] | tidak terbukti | idem |
+| M2 3c-1b: soup sendiri | vs 81,85 | 81,25 | -0,60 | [-1,26; +0,04] | tidak terbukti | setara satu model (vs xl42: +0,00) |
+| M2 3c-2: soup:mdb 2:1 | vs 81,85 | 81,56 | -0,29 | [-0,79; +0,20] | tidak terbukti | soup tidak menambah keragaman |
+| M2 3c-3: soup:mdb:mdb13 | vs 81,85 | 81,55 | -0,30 | [-0,86; +0,27] | tidak terbukti | idem |
+| Fase 5.2: M3 memutuskan soal tipis | vs 81,85 | 81,72 | -0,13 | [-0,71; +0,43] | tidak terbukti | juri sepakat dengan M2 81,0% |
+| Fase 5.2: veto saja | vs 81,85 | 81,65 | -0,20 | [-0,44; +0,02] | tidak terbukti | idem |
+| Fase 5.2: selamatkan saja | vs 81,85 | 81,93 | +0,08 | [-0,45; +0,65] | tidak terbukti | di bawah noise 0,5 |
+| M3: log-prob, threshold 0 | vs 58,12 | 58,37 | +0,25 | [-0,50; +1,05] | tidak terbukti | tanpa kalibrasi hampir sama |
+| M3: log-prob, threshold CV | vs 58,12 | 62,89 | +4,77 | [+3,01; +6,60] | **terbukti lebih baik** | porsi dijawab turun 77% -> 51% |
+| M3: constrained greedy (300) | vs 59,77 | 59,41 | -0,36 | [-1,70; +0,82] | tidak terbukti | keluaran sudah hampir selalu substring |
+| M3: zero-shot / fs3 (300) | vs 59,77 | 55,75 / 58,68 | -4,02 / -1,09 | memuat 0 | tidak terbukti | - |
+| M3: beam 4 (300) | vs 59,77 | 55,14 | -4,63 | [-7,46; -1,90] | terbukti lebih buruk | - |
+| M3: constrained beam 4 (300) | vs 59,77 | 6,14 | -53,63 | [-58,74; -48,16] | terbukti lebih buruk | keluaran rusak |
+| M3: Gemma 4 E2B (300) | vs 59,77 | 56,37 | -3,40 | [-8,44; +1,60] | tidak terbukti | fp16 batch 1; berat karena embedding per-layer |
+| M3: Granite 4.0 1B (300) | vs 59,77 | 50,09 | -9,68 | [-15,71; -3,87] | terbukti lebih buruk | terlalu sering menjawab (84%) |
+| M3: Gemma 3 1B (300) | vs 59,77 | 46,69 | -13,08 | [-18,45; -7,44] | terbukti lebih buruk | menjawab 88%, sering berupa kalimat |
+| M3: Qwen3-1.7B (300) | vs 59,77 | 64,16 | +4,39 | [-1,31; +9,96] | tidak terbukti | dipilih untuk validation penuh |
+| M3: Qwen3-1.7B (2003) | vs 58,12 | 63,43 | +5,30 | [+3,10; +7,58] | **terbukti lebih baik** | lebih sering menolak (dijawab 56%) |
+
+**Hasil test (bukan perbandingan):** ensemble M2 3 model = 68,03 (validation 81,85). Lihat diagnosis 2026-12-18.
+
+**Catatan pembacaan:** banyak perbandingan dilakukan pada validation yang sama, sehingga satu-dua "terbukti" bisa terjadi kebetulan;
+dua perbaikan M3 yang terbukti selisihnya besar (+4,8 dan +5,3). Skor validation juga terbukti tidak mewakili skor test.
+
+### HIPOTESIS yang belum terbukti
+
+1. M1: kesenjangan CV-validation ranker (3,08 poin) paling banyak sekitar 28% dijelaskan passage mirip (H2); H1 dan H3 tidak diuji.
+2. M1: sinyal no-answer dari kemiripan leksikal sudah hampir habis di 14 fitur; kenaikan CV > validation karena proporsi unanswerable beda.
+3. M1: overlap tanpa bobot IDF memisahkan unanswerable lebih baik daripada kemiripan berbobot IDF.
+4. M1 -> M2: fitur overlap M1 menambah informasi di luar skor no-answer M2 (perlu stacking; tidak dijalankan).
+5. M2: permukaan Score terhadap bobot/threshold datar sehingga tuning di separuh validation mengikuti noise.
+6. M2: soup tidak membantu karena induk sangat dekat; keragaman ensemble terutama dari mDeBERTa.
+7. Test: penurunan 13,8 poin karena soal test dibuat berbeda, proporsi unanswerable berbeda, atau model terlalu sering menjawab.
+8. M3: keunggulan Qwen3-1.7B terutama dari keputusan menolak, bukan ekstraksi.
+9. M3: keluaran kosong Gemma 4 pada fp16 + batch karena overflow/NaN di posisi padding.
+
+### BELUM DIJALANKAN
+
+| Item | Alasan |
+|---|---|
+| Stacking M2 (3d) dan Fase 5.1 (fitur M1 + skor M2) | ditahan: belum ada kepastian label validation boleh melatih meta-model |
+| LoRA/QLoRA M3 | perkiraan > 1 jam, jadi perlu persetujuan; sudah ditanyakan dan belum disetujui; M3 tidak menentukan peringkat test |
+| Threshold log-prob pada Qwen3-1.7B | belum dijalankan; kandidat perbaikan M3 berikutnya |
+| Uji lintas bahasa M1 dan fitur penanda beda bahasa | kasus terlalu sedikit (9 soal validation, 28 soal train) |
+| Ablasi per fitur `D+baru`, uji H1 dan H3 | di luar protokol |
+| Prediksi test M1 dan M3 | tidak diminta untuk peringkat |
+
+### Rekomendasi konfigurasi akhir (hanya yang terbukti)
+
+- **Submission test: ensemble M2 3 model (xl42, xl13, mdb), bobot sama, threshold 0** (sudah disubmit, ID 1130559, test 68,03). Tidak ada
+  varian yang terbukti lebih baik, jadi tidak ada submission baru yang direkomendasikan.
+- **M1:** ranker final 26 fitur + classifier D (39,81).
+- **M3:** Qwen3-1.7B fs2 greedy (63,43). Qwen3.5-2B + threshold log-prob (62,89) sebagai hasil eksplorasi kalibrasi.
+
+## 2026-12-21 — Fase 7 (tambahan): dua XLM-R large baru untuk ensemble — augmentasi passage panjang (A) dan span head multi-lapisan (B)
+
+Permintaan pengguna setelah hasil test: memperkuat model. Halaman Codabench menampilkan fase test berakhir 24 Des 12.00 WIB (Timeline:
+23 Des, label test dirilis 23 Des; label test tidak boleh dibuka atau dipakai sebelum submission terakhir).
+
+**Motivasi dari validation (ensemble 81,85):** galat batas span (terlalu pendek 4,8%, terlalu panjang 4,4%, tumpang tindih 2,0%) adalah
+kelompok galat terbesar (11,3%); dikosongkan padahal ada jawaban 4,7%; menjawab padahal tak ada jawaban hanya 1,6%. Pada passage >= 100
+kata (n=508) "span salah total" naik dari 3,9% ke 6,7% dan skor turun seiring panjang passage (83,4 -> 75,2). Catatan: passage test juga
+lebih panjang (diketahui dari teks test tanpa label); motivasi utama tetap analisis validation.
+
+**Protokol (`notebooks/17_m2_variants_train_kaggle.ipynb`, Kaggle T4, sekitar 2 jam, disetujui pengguna):** keduanya dari
+`deepset/xlm-roberta-large-squad2`, hanya `train.jsonl`, setelan sama dengan `xl42` (LR 1,5e-5, 3 epoch, batch 4 x akumulasi 8, fp16,
+seed 42, epoch terbaik menurut EM validation thr 0).
+
+- **A (`xlaug`), perubahan di data:** dengan peluang 0,5 per soal train, passage asli disambung passage train lain (pengecoh) sampai
+  100-180 kata (maks 220), urutan diacak (seed 42), `answer_start` digeser dan diperiksa. Soal tanpa jawaban tetap tanpa jawaban.
+  Peluang itu hanya berlaku untuk soal yang passagenya < 100 kata. Statistik data latih (dihitung sebelum training): 3072 dari 8042
+  soal diaugmentasi; median passage 68 -> 122 kata; porsi >= 100 kata 24,2% -> 62,4%. Karena sebagian besar passage validation pendek,
+  kenaikan skor validation keseluruhan bisa kecil meskipun membantu passage panjang.
+- **B (`xlpool`), perubahan di arsitektur:** span head membaca jumlah berbobot 4 lapisan encoder terakhir (bobot softmax yang dipelajari,
+  awal [0,04; 0,04; 0,04; 0,87]; parameter diskala 200 agar bisa bergerak pada LR 1,5e-5). Pemeriksaan sebelum training: gradien dengan
+  dan tanpa gradient checkpointing harus sama (bila tidak: checkpointing dimatikan, batch 2 x akumulasi 16). HIPOTESIS: lapisan bawah
+  menyimpan informasi posisi yang membantu batas span.
+
+**Perbandingan (`notebooks/18_m2_variants_compare_local.ipynb`, lokal), ditetapkan sebelum run:** semua threshold 0, bobot sama, tanpa
+tuning; paired bootstrap 1000x; "tidak terbukti" bila interval memuat 0 atau |selisih| <= 0,5.
+A sendiri dan B sendiri vs `xl42` (81,25); ensemble {3 model + A}, {3 model + B}, {3 model + A + B} vs 81,85.
+
+**Submission test tambahan, ditetapkan sekarang (sebelum ada hasil):** maksimal dua, yaitu {3 model + A} dan {3 model + A + B}, disubmit
+apa pun hasil validationnya selama tidak "terbukti lebih buruk" dari 81,85; semua skor test dilaporkan. Tidak ada konfigurasi lain yang
+disubmit berdasarkan skor test.
+
+**Hasil training (notebook 17, Kaggle T4, output dipaste pengguna; checkpoint privat di Hugging Face):**
+
+Pemeriksaan model B lulus: loss dan gradien dengan/tanpa checkpointing sama (beda relatif 0), muat ulang selisih logit 0.
+
+| model (threshold 0, validation) | EM | F1 | Score | dijawab | training |
+|---|---|---|---|---|---|
+| `xl42` (pembanding) | | | 81,25 | | |
+| A `xlaug` | 77,28 | 84,45 | 80,87 | 62,6% | 37,6 menit, 8252 window |
+| B `xlpool` | 77,78 | 84,88 | 81,33 | 61,8% | 37,5 menit, 8223 window |
+
+EM per epoch: A 75,24 / 76,64 / 77,28; B 76,54 / 77,68 / 77,88.
+Bobot lapisan B setelah training (lapisan -4..-1): 0,040 / 0,040 / 0,040 / 0,880 (awal 0,043 / 0,043 / 0,043 / 0,870). Bobot hampir
+tidak bergerak, jadi B praktis tetap dekat model asli. HIPOTESIS (belum diuji): lapisan terakhir memang paling berguna, atau skala
+parameter 200 masih terlalu kecil pada LR ini; data ini tidak bisa membedakan keduanya.
+Signifikansi dan ensemble: notebook 18.
+
+**Hasil perbandingan (notebook 18, lokal; `outputs/m2_variants/variants_results.csv`, paired bootstrap 1000x, threshold 0, bobot sama):**
+
+| varian | Score | pembanding | selisih | interval 95% | putusan |
+|---|---|---|---|---|---|
+| A sendiri | 80,87 | `xl42` 81,25 | -0,38 | [-1,28; +0,51] | tidak terbukti berbeda |
+| B sendiri | 81,33 | `xl42` 81,25 | +0,08 | [-0,66; +0,82] | tidak terbukti berbeda |
+| 3 model + A | 81,51 | 3 model 81,85 | -0,34 | [-0,84; +0,17] | tidak terbukti berbeda |
+| 3 model + B | 81,44 | 3 model 81,85 | -0,41 | [-0,93; +0,13] | tidak terbukti berbeda |
+| 3 model + A + B | 81,31 | 3 model 81,85 | -0,54 | [-1,09; +0,01] | tidak terbukti berbeda |
+
+**Kesimpulan:** hasil negatif. Tidak ada varian yang terbukti lebih baik; ketiga ensemble baru sedikit di bawah 81,85. Konfigurasi utama
+tetap ensemble 3 model.
+
+Passage >= 100 kata (n=508, angka titik tanpa uji signifikansi): A sendiri 78,41, yaitu +1,41 dari `xl42`; dari selisih keseluruhan
+berarti sekitar -1,0 pada passage < 100 kata. Jadi A menukar passage pendek dengan passage panjang. Keuntungan itu tidak muncul di
+ensemble (3 model + A pada passage panjang: -0,27).
+
+Jenis galat (`variants_error_types.csv`), dibanding `xl42`: A lebih jarang mengosongkan padahal ada jawaban (81 vs 94) tetapi lebih
+sering menjawab padahal tak ada (53 vs 38). B: mengosongkan 85 vs 94, "terlalu panjang" 97 vs 89. Galat batas span tidak berkurang
+berarti pada keduanya, padahal itu sasaran B.
+
+HIPOTESIS (belum diuji) mengapa ensemble tidak naik: model baru berasal dari pretrained yang sama dengan `xl42` sehingga galatnya
+berkorelasi, dan menambah XLM-R large mengecilkan porsi mDeBERTa (1/3 -> 1/4 -> 1/5).
+
+**Submission test:** sesuai protokol, {3 model + A} dan {3 model + A + B} disubmit karena tidak "terbukti lebih buruk". Berbeda dari
+submission 68,03 pada 75 dan 93 dari 1935 jawaban (`submissions/m2_ens4_xlaug_thr0_test.zip`, `m2_ens5_xlaug_xlpool_thr0_test.zip`).
+Skor test: menunggu.
+
+## 2026-12-22 — Fase 8: apakah M1, M2, M3 saling melengkapi? (validation, tanpa training)
+
+**Protokol (ditulis sebelum dihitung; `notebooks/19_m1_m2_m3_complement_local.ipynb`, lokal, < 1 menit).** M1 = 26 fitur + classifier D
+(39,81), M2 = ensemble 3 model (81,85), M3 = Qwen3-1.7B fs2 greedy (63,43).
+1. Diagnostik: jumlah soal yang salah di M2 tetapi benar di M1/M3; skor per jenis pertanyaan, per bisa/tidak bisa dijawab, per panjang
+   passage. "Oracle" (pilih jawaban terbaik per soal memakai label) hanya sebagai batas atas, bukan hasil.
+2. Aturan gabung tanpa parameter, dibandingkan dengan M2 (paired bootstrap 1000x, noise 0,5), dipakai bila M1 dan M3 sama (setelah
+   normalisasi) tetapi berbeda dari M2: (a) voting mayoritas: ikuti mereka; (b) hanya bila mereka menjawab; (c) hanya bila mereka kosong.
+
+### Hasil Fase 8 (2026-12-22; kode notebook 19 dijalankan sebagai skrip dari CSV prediksi)
+
+Skor tereproduksi: M1 39,81, M2 81,85, M3 63,43. Dari 432 soal yang tidak persis benar di M2: M1 persis benar 34, M3 84, salah satunya
+98. Sebaliknya M2 benar sementara M1 salah 833, M3 salah 482. Batas atas oracle (memakai label, tidak bisa dicapai): M2+M1 83,58;
+M2+M3 85,99; ketiganya 86,69.
+
+| aturan (M1 = M3, berbeda dari M2) | soal diubah | lebih baik / lebih buruk | Score | selisih vs 81,85 | interval 95% | putusan |
+|---|---|---|---|---|---|---|
+| (a) voting mayoritas | 216 | 22 / 177 | 75,58 | -6,27 | [-7,54; -5,06] | terbukti lebih buruk |
+| (b) hanya bila M1=M3 menjawab | 8 | 7 / 1 | 82,02 | +0,17 | [-0,02; +0,39] | tidak terbukti berbeda |
+| (c) hanya bila M1=M3 kosong | 208 | 15 / 176 | 75,41 | -6,44 | [-7,68; -5,29] | terbukti lebih buruk |
+
+Per jenis pertanyaan M2 tertinggi di semua kelompok kecuali "mengapa" (M3 73,1 vs M2 71,7; n=26), terlalu kecil untuk dijadikan aturan.
+Pada soal tak terjawab M1 96,4 vs M2 95,6, tetapi M1 hanya 8,0 pada soal terjawab (hampir selalu kosong), sehingga "M1 dan M3 sama-sama
+kosong" bukan pengecekan yang berarti. Kesimpulan: M1/M3 kadang benar saat M2 salah, tetapi tanpa label tidak ada aturan sederhana yang
+memanfaatkannya secara terbukti. Aturan (b) tidak diterapkan ke test (hanya 8 dari 2003 soal; butuh inferensi M1 dan M3 di test).
+
+### Hasil test Fase 7 (Codabench, output dipaste pengguna, 2026-12-22)
+
+| submission | ID | EM | F1 | Score | selisih vs 68,03 |
+|---|---|---|---|---|---|
+| 3 model + A (`m2_ens4_xlaug_thr0_test.zip`) | 1141143 | 63,67 | 71,97 | 67,82 | -0,21 |
+| 3 model + A + B | | menunggu | | | |
+
+Arah sama dengan validation (-0,34). Skor terbaik tetap 68,03. Di papan peringkat saat itu skor teratas 83,9, beberapa tim di 77-82 dan
+beberapa lain di 68-71. Cara tim lain mencapai skor tinggi tidak diketahui.
+
+## 2026-12-22 — Fase 9: data eksternal (pemeriksaan kebocoran dan SQuAD terjemahan Indonesia)
+
+**Aturan:** dokumen Proyek Akhir bagian 5 mengizinkan "dataset eksternal ... selama penggunaannya didokumentasikan"; gold answer test
+dilarang dipakai. Dokumen bagian 4.3 juga menyebut **skor terakhir** saat leaderboard ditutup yang dikonversi, sedangkan halaman
+Codabench menyebut terbaik dan yang dipilih; aman untuk keduanya: submission terakhir = model terbaik.
+
+**Temuan kebocoran (hanya teks passage dan soal; jawaban data publik tidak dibandingkan dengan test dan tidak dipakai).**
+Normalisasi huruf kecil tanpa tanda baca. Revisi: `rifkiaputri/idk-mrc` 6c6b552 (CC BY 4.0), `google-research-datasets/tydiqa`
+da78f23 secondary_task bahasa Indonesia (Apache-2.0).
+- **891 dari 1935 soal test (46%) ada persis (passage + soal) di IDK-MRC/TyDiQA**, yang jawabannya publik. Median soal 5 kata, passage 66.
+- 1044 soal lainnya: median soal 13 kata, passage 126 kata; contoh menyebut kejadian 2026. HIPOTESIS: ditulis baru untuk kompetisi ini.
+- Train/validation proyek juga berasal dari data yang sama. Setelah dibuang yang sudah ada di proyek dan yang bersinggungan dengan
+  test/validation (8 kata berurutan atau soal sama), data IDK-MRC + TyDiQA yang benar-benar baru hanya **7 soal**. Keduanya tidak dipakai.
+- Model yang sudah disubmit hanya dilatih di `train.jsonl`, sehingga tidak terpengaruh.
+
+**SQuAD-ID:** `rahmanfadhil/squad_v2_id` e4cd8ce (terjemahan SQuAD 2.0; lisensi terjemahan tidak disebut, SQuAD asli CC BY-SA 4.0).
+Cacat: semua 130.318 soal berisi jawaban, termasuk yang aslinya tanpa jawaban. Dipulihkan lewat id dari `rajpurkar/squad_v2` 3ffb306
+(semua id cocok; 43.497 = 33,4% tanpa jawaban). 74 soal bersinggungan dengan test/validation dibuang.
+
+**Protokol (ditetapkan sebelum training; `notebooks/20_m2_squadid_train_kaggle.ipynb`, T4, perkiraan sekitar 2 jam):** XLM-R large
+`deepset` SQuAD2. Tahap 1: sampel acak 40.000 soal SQuAD-ID bersih (seed 42), 1 epoch. Tahap 2: `train.jsonl`, 3 epoch, setelan sama
+dengan `xl42`, epoch terbaik menurut EM validation. Model = `xlsq`.
+**Perbandingan (`notebooks/21_m2_squadid_compare_local.ipynb`):** threshold 0, bobot sama, paired bootstrap; `xlsq` vs `xl42` 81,25 dan
+{xl42, xl13, mdb, xlsq} vs 81,85. File submission test dibuat bila Score ensemble baru > 81,85. Catatan: validation berisi soal pendek
+gaya IDK-MRC sehingga tidak mewakili 1044 soal test yang baru.
+
+### Hasil training Fase 9 (notebook 20, Kaggle T4; output dipaste pengguna; checkpoint privat di Hugging Face)
+
+Pemeriksaan kebocoran di Kaggle sama dengan lokal: 891 dari 1935 soal test ada persis di IDK-MRC/TyDiQA (median soal 5 kata, passage 66);
+1044 sisanya median soal 13 kata, passage 126. SQuAD-ID: 130.318 soal, dibuang 74 (bersinggungan dengan test/validation) dan 15
+(kosong/soal terlalu panjang), bersih 130.229, dipakai 40.000 (33,3% tanpa jawaban, median passage 99 kata, soal 8 kata).
+
+| tahap | window | waktu | validation (threshold 0) |
+|---|---|---|---|
+| 1: SQuAD-ID 40.000 soal, 1 epoch | 40.546 | 59,5 menit | EM 62,41, F1 71,23 (Score 66,82) |
+| 2: `train.jsonl`, epoch 1 / 2 / 3 | 8.223 | 37,7 menit | EM 76,19 / 76,73 / 76,88 |
+| `xlsq` (epoch 3) | | | EM 76,88, F1 83,90, **Score 80,39**, dijawab 60,8% |
+
+`xlsq` sendiri 80,39 vs `xl42` 81,25 (-0,86): lebih rendah. Perbandingan bootstrap dan ensemble: notebook 21.
+
+### Hasil perbandingan Fase 9 (notebook 21, lokal; paired bootstrap 1000x, threshold 0, bobot sama)
+
+| varian | Score | pembanding | selisih | interval 95% | putusan | >= 100 kata: Score / selisih |
+|---|---|---|---|---|---|---|
+| `xlsq` sendiri | 80,39 | `xl42` 81,25 | -0,85 | [-1,71; +0,01] | tidak terbukti berbeda | 77,14 / +0,13 |
+| 3 model + `xlsq` | 81,54 | 3 model 81,85 | -0,31 | [-0,87; +0,24] | tidak terbukti berbeda | 77,85 / +0,28 |
+
+Jenis galat (`outputs/m2_squadid/variants_error_types.csv`): `xlsq` sendiri lebih sering mengosongkan padahal ada jawaban (105 vs 94 di
+`xl42`) dan lebih sedikit benar persis (860 vs 874). Ensemble baru tidak mengurangi galat batas span (terlalu pendek 99 vs 97).
+Karena ensemble 81,54 tidak di atas 81,85, file submission test **tidak dibuat** sesuai protokol.
+
+**Kesimpulan Fase 9:** hasil negatif. Data eksternal yang tersedia untuk bahasa Indonesia dan aman dari kebocoran (SQuAD-ID) tidak
+menaikkan skor validation, dan pada passage >= 100 kata selisihnya kecil (+0,13 dan +0,28; tanpa uji signifikansi). Penyebab
+(terjemahan mesin kasar, atau validation tidak mewakili 1044 soal test yang baru) tidak dapat dibedakan dengan data ini: HIPOTESIS.
+Seluruh Fase 7-9 tidak menghasilkan konfigurasi yang lebih baik dari ensemble 3 model (validation 81,85; test 68,03).
 
 ## 2026-12-23 — Codabench Test Phase: M3-b (Qwen2.5-7B-Instruct 4-bit, 4-shot, threshold dituning)
 
