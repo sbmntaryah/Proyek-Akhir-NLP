@@ -2815,3 +2815,172 @@ dua perbaikan M3 yang terbukti selisihnya besar (+4,8 dan +5,3). Skor validation
   varian yang terbukti lebih baik, jadi tidak ada submission baru yang direkomendasikan.
 - **M1:** ranker final 26 fitur + classifier D (39,81).
 - **M3:** Qwen3-1.7B fs2 greedy (63,43). Qwen3.5-2B + threshold log-prob (62,89) sebagai hasil eksplorasi kalibrasi.
+
+## 2026-12-21 — Fase 7 (tambahan): dua XLM-R large baru untuk ensemble — augmentasi passage panjang (A) dan span head multi-lapisan (B)
+
+Permintaan pengguna setelah hasil test: memperkuat model. Halaman Codabench menampilkan fase test berakhir 24 Des 12.00 WIB (Timeline:
+23 Des, label test dirilis 23 Des; label test tidak boleh dibuka atau dipakai sebelum submission terakhir).
+
+**Motivasi dari validation (ensemble 81,85):** galat batas span (terlalu pendek 4,8%, terlalu panjang 4,4%, tumpang tindih 2,0%) adalah
+kelompok galat terbesar (11,3%); dikosongkan padahal ada jawaban 4,7%; menjawab padahal tak ada jawaban hanya 1,6%. Pada passage >= 100
+kata (n=508) "span salah total" naik dari 3,9% ke 6,7% dan skor turun seiring panjang passage (83,4 -> 75,2). Catatan: passage test juga
+lebih panjang (diketahui dari teks test tanpa label); motivasi utama tetap analisis validation.
+
+**Protokol (`notebooks/17_m2_variants_train_kaggle.ipynb`, Kaggle T4, sekitar 2 jam, disetujui pengguna):** keduanya dari
+`deepset/xlm-roberta-large-squad2`, hanya `train.jsonl`, setelan sama dengan `xl42` (LR 1,5e-5, 3 epoch, batch 4 x akumulasi 8, fp16,
+seed 42, epoch terbaik menurut EM validation thr 0).
+
+- **A (`xlaug`), perubahan di data:** dengan peluang 0,5 per soal train, passage asli disambung passage train lain (pengecoh) sampai
+  100-180 kata (maks 220), urutan diacak (seed 42), `answer_start` digeser dan diperiksa. Soal tanpa jawaban tetap tanpa jawaban.
+  Peluang itu hanya berlaku untuk soal yang passagenya < 100 kata. Statistik data latih (dihitung sebelum training): 3072 dari 8042
+  soal diaugmentasi; median passage 68 -> 122 kata; porsi >= 100 kata 24,2% -> 62,4%. Karena sebagian besar passage validation pendek,
+  kenaikan skor validation keseluruhan bisa kecil meskipun membantu passage panjang.
+- **B (`xlpool`), perubahan di arsitektur:** span head membaca jumlah berbobot 4 lapisan encoder terakhir (bobot softmax yang dipelajari,
+  awal [0,04; 0,04; 0,04; 0,87]; parameter diskala 200 agar bisa bergerak pada LR 1,5e-5). Pemeriksaan sebelum training: gradien dengan
+  dan tanpa gradient checkpointing harus sama (bila tidak: checkpointing dimatikan, batch 2 x akumulasi 16). HIPOTESIS: lapisan bawah
+  menyimpan informasi posisi yang membantu batas span.
+
+**Perbandingan (`notebooks/18_m2_variants_compare_local.ipynb`, lokal), ditetapkan sebelum run:** semua threshold 0, bobot sama, tanpa
+tuning; paired bootstrap 1000x; "tidak terbukti" bila interval memuat 0 atau |selisih| <= 0,5.
+A sendiri dan B sendiri vs `xl42` (81,25); ensemble {3 model + A}, {3 model + B}, {3 model + A + B} vs 81,85.
+
+**Submission test tambahan, ditetapkan sekarang (sebelum ada hasil):** maksimal dua, yaitu {3 model + A} dan {3 model + A + B}, disubmit
+apa pun hasil validationnya selama tidak "terbukti lebih buruk" dari 81,85; semua skor test dilaporkan. Tidak ada konfigurasi lain yang
+disubmit berdasarkan skor test.
+
+**Hasil training (notebook 17, Kaggle T4, output dipaste pengguna; checkpoint privat di Hugging Face):**
+
+Pemeriksaan model B lulus: loss dan gradien dengan/tanpa checkpointing sama (beda relatif 0), muat ulang selisih logit 0.
+
+| model (threshold 0, validation) | EM | F1 | Score | dijawab | training |
+|---|---|---|---|---|---|
+| `xl42` (pembanding) | | | 81,25 | | |
+| A `xlaug` | 77,28 | 84,45 | 80,87 | 62,6% | 37,6 menit, 8252 window |
+| B `xlpool` | 77,78 | 84,88 | 81,33 | 61,8% | 37,5 menit, 8223 window |
+
+EM per epoch: A 75,24 / 76,64 / 77,28; B 76,54 / 77,68 / 77,88.
+Bobot lapisan B setelah training (lapisan -4..-1): 0,040 / 0,040 / 0,040 / 0,880 (awal 0,043 / 0,043 / 0,043 / 0,870). Bobot hampir
+tidak bergerak, jadi B praktis tetap dekat model asli. HIPOTESIS (belum diuji): lapisan terakhir memang paling berguna, atau skala
+parameter 200 masih terlalu kecil pada LR ini; data ini tidak bisa membedakan keduanya.
+Signifikansi dan ensemble: notebook 18.
+
+**Hasil perbandingan (notebook 18, lokal; `outputs/m2_variants/variants_results.csv`, paired bootstrap 1000x, threshold 0, bobot sama):**
+
+| varian | Score | pembanding | selisih | interval 95% | putusan |
+|---|---|---|---|---|---|
+| A sendiri | 80,87 | `xl42` 81,25 | -0,38 | [-1,28; +0,51] | tidak terbukti berbeda |
+| B sendiri | 81,33 | `xl42` 81,25 | +0,08 | [-0,66; +0,82] | tidak terbukti berbeda |
+| 3 model + A | 81,51 | 3 model 81,85 | -0,34 | [-0,84; +0,17] | tidak terbukti berbeda |
+| 3 model + B | 81,44 | 3 model 81,85 | -0,41 | [-0,93; +0,13] | tidak terbukti berbeda |
+| 3 model + A + B | 81,31 | 3 model 81,85 | -0,54 | [-1,09; +0,01] | tidak terbukti berbeda |
+
+**Kesimpulan:** hasil negatif. Tidak ada varian yang terbukti lebih baik; ketiga ensemble baru sedikit di bawah 81,85. Konfigurasi utama
+tetap ensemble 3 model.
+
+Passage >= 100 kata (n=508, angka titik tanpa uji signifikansi): A sendiri 78,41, yaitu +1,41 dari `xl42`; dari selisih keseluruhan
+berarti sekitar -1,0 pada passage < 100 kata. Jadi A menukar passage pendek dengan passage panjang. Keuntungan itu tidak muncul di
+ensemble (3 model + A pada passage panjang: -0,27).
+
+Jenis galat (`variants_error_types.csv`), dibanding `xl42`: A lebih jarang mengosongkan padahal ada jawaban (81 vs 94) tetapi lebih
+sering menjawab padahal tak ada (53 vs 38). B: mengosongkan 85 vs 94, "terlalu panjang" 97 vs 89. Galat batas span tidak berkurang
+berarti pada keduanya, padahal itu sasaran B.
+
+HIPOTESIS (belum diuji) mengapa ensemble tidak naik: model baru berasal dari pretrained yang sama dengan `xl42` sehingga galatnya
+berkorelasi, dan menambah XLM-R large mengecilkan porsi mDeBERTa (1/3 -> 1/4 -> 1/5).
+
+**Submission test:** sesuai protokol, {3 model + A} dan {3 model + A + B} disubmit karena tidak "terbukti lebih buruk". Berbeda dari
+submission 68,03 pada 75 dan 93 dari 1935 jawaban (`submissions/m2_ens4_xlaug_thr0_test.zip`, `m2_ens5_xlaug_xlpool_thr0_test.zip`).
+Skor test: menunggu.
+
+
+## 2026-12-22 — Fase 8: apakah M1, M2, M3 saling melengkapi? (validation, tanpa training)
+
+**Protokol (ditulis sebelum dihitung; `notebooks/19_m1_m2_m3_complement_local.ipynb`, lokal, < 1 menit).** M1 = 26 fitur + classifier D
+(39,81), M2 = ensemble 3 model (81,85), M3 = Qwen3-1.7B fs2 greedy (63,43).
+1. Diagnostik: jumlah soal yang salah di M2 tetapi benar di M1/M3; skor per jenis pertanyaan, per bisa/tidak bisa dijawab, per panjang
+   passage. "Oracle" (pilih jawaban terbaik per soal memakai label) hanya sebagai batas atas, bukan hasil.
+2. Aturan gabung tanpa parameter, dibandingkan dengan M2 (paired bootstrap 1000x, noise 0,5), dipakai bila M1 dan M3 sama (setelah
+   normalisasi) tetapi berbeda dari M2: (a) voting mayoritas: ikuti mereka; (b) hanya bila mereka menjawab; (c) hanya bila mereka kosong.
+
+### Hasil Fase 8 (2026-12-22; kode notebook 19 dijalankan sebagai skrip dari CSV prediksi)
+
+Skor tereproduksi: M1 39,81, M2 81,85, M3 63,43. Dari 432 soal yang tidak persis benar di M2: M1 persis benar 34, M3 84, salah satunya
+98. Sebaliknya M2 benar sementara M1 salah 833, M3 salah 482. Batas atas oracle (memakai label, tidak bisa dicapai): M2+M1 83,58;
+M2+M3 85,99; ketiganya 86,69.
+
+| aturan (M1 = M3, berbeda dari M2) | soal diubah | lebih baik / lebih buruk | Score | selisih vs 81,85 | interval 95% | putusan |
+|---|---|---|---|---|---|---|
+| (a) voting mayoritas | 216 | 22 / 177 | 75,58 | -6,27 | [-7,54; -5,06] | terbukti lebih buruk |
+| (b) hanya bila M1=M3 menjawab | 8 | 7 / 1 | 82,02 | +0,17 | [-0,02; +0,39] | tidak terbukti berbeda |
+| (c) hanya bila M1=M3 kosong | 208 | 15 / 176 | 75,41 | -6,44 | [-7,68; -5,29] | terbukti lebih buruk |
+
+Per jenis pertanyaan M2 tertinggi di semua kelompok kecuali "mengapa" (M3 73,1 vs M2 71,7; n=26), terlalu kecil untuk dijadikan aturan.
+Pada soal tak terjawab M1 96,4 vs M2 95,6, tetapi M1 hanya 8,0 pada soal terjawab (hampir selalu kosong), sehingga "M1 dan M3 sama-sama
+kosong" bukan pengecekan yang berarti. Kesimpulan: M1/M3 kadang benar saat M2 salah, tetapi tanpa label tidak ada aturan sederhana yang
+memanfaatkannya secara terbukti. Aturan (b) tidak diterapkan ke test (hanya 8 dari 2003 soal; butuh inferensi M1 dan M3 di test).
+
+### Hasil test Fase 7 (Codabench, output dipaste pengguna, 2026-12-22)
+
+| submission | ID | EM | F1 | Score | selisih vs 68,03 |
+|---|---|---|---|---|---|
+| 3 model + A (`m2_ens4_xlaug_thr0_test.zip`) | 1141143 | 63,67 | 71,97 | 67,82 | -0,21 |
+| 3 model + A + B | | menunggu | | | |
+
+Arah sama dengan validation (-0,34). Skor terbaik tetap 68,03. Di papan peringkat saat itu skor teratas 83,9, beberapa tim di 77-82 dan
+beberapa lain di 68-71. Cara tim lain mencapai skor tinggi tidak diketahui.
+
+## 2026-12-22 — Fase 9: data eksternal (pemeriksaan kebocoran dan SQuAD terjemahan Indonesia)
+
+**Aturan:** dokumen Proyek Akhir bagian 5 mengizinkan "dataset eksternal ... selama penggunaannya didokumentasikan"; gold answer test
+dilarang dipakai. Dokumen bagian 4.3 juga menyebut **skor terakhir** saat leaderboard ditutup yang dikonversi, sedangkan halaman
+Codabench menyebut terbaik dan yang dipilih; aman untuk keduanya: submission terakhir = model terbaik.
+
+**Temuan kebocoran (hanya teks passage dan soal; jawaban data publik tidak dibandingkan dengan test dan tidak dipakai).**
+Normalisasi huruf kecil tanpa tanda baca. Revisi: `rifkiaputri/idk-mrc` 6c6b552 (CC BY 4.0), `google-research-datasets/tydiqa`
+da78f23 secondary_task bahasa Indonesia (Apache-2.0).
+- **891 dari 1935 soal test (46%) ada persis (passage + soal) di IDK-MRC/TyDiQA**, yang jawabannya publik. Median soal 5 kata, passage 66.
+- 1044 soal lainnya: median soal 13 kata, passage 126 kata; contoh menyebut kejadian 2026. HIPOTESIS: ditulis baru untuk kompetisi ini.
+- Train/validation proyek juga berasal dari data yang sama. Setelah dibuang yang sudah ada di proyek dan yang bersinggungan dengan
+  test/validation (8 kata berurutan atau soal sama), data IDK-MRC + TyDiQA yang benar-benar baru hanya **7 soal**. Keduanya tidak dipakai.
+- Model yang sudah disubmit hanya dilatih di `train.jsonl`, sehingga tidak terpengaruh.
+
+**SQuAD-ID:** `rahmanfadhil/squad_v2_id` e4cd8ce (terjemahan SQuAD 2.0; lisensi terjemahan tidak disebut, SQuAD asli CC BY-SA 4.0).
+Cacat: semua 130.318 soal berisi jawaban, termasuk yang aslinya tanpa jawaban. Dipulihkan lewat id dari `rajpurkar/squad_v2` 3ffb306
+(semua id cocok; 43.497 = 33,4% tanpa jawaban). 74 soal bersinggungan dengan test/validation dibuang.
+
+**Protokol (ditetapkan sebelum training; `notebooks/20_m2_squadid_train_kaggle.ipynb`, T4, perkiraan sekitar 2 jam):** XLM-R large
+`deepset` SQuAD2. Tahap 1: sampel acak 40.000 soal SQuAD-ID bersih (seed 42), 1 epoch. Tahap 2: `train.jsonl`, 3 epoch, setelan sama
+dengan `xl42`, epoch terbaik menurut EM validation. Model = `xlsq`.
+**Perbandingan (`notebooks/21_m2_squadid_compare_local.ipynb`):** threshold 0, bobot sama, paired bootstrap; `xlsq` vs `xl42` 81,25 dan
+{xl42, xl13, mdb, xlsq} vs 81,85. File submission test dibuat bila Score ensemble baru > 81,85. Catatan: validation berisi soal pendek
+gaya IDK-MRC sehingga tidak mewakili 1044 soal test yang baru.
+
+### Hasil training Fase 9 (notebook 20, Kaggle T4; output dipaste pengguna; checkpoint privat di Hugging Face)
+
+Pemeriksaan kebocoran di Kaggle sama dengan lokal: 891 dari 1935 soal test ada persis di IDK-MRC/TyDiQA (median soal 5 kata, passage 66);
+1044 sisanya median soal 13 kata, passage 126. SQuAD-ID: 130.318 soal, dibuang 74 (bersinggungan dengan test/validation) dan 15
+(kosong/soal terlalu panjang), bersih 130.229, dipakai 40.000 (33,3% tanpa jawaban, median passage 99 kata, soal 8 kata).
+
+| tahap | window | waktu | validation (threshold 0) |
+|---|---|---|---|
+| 1: SQuAD-ID 40.000 soal, 1 epoch | 40.546 | 59,5 menit | EM 62,41, F1 71,23 (Score 66,82) |
+| 2: `train.jsonl`, epoch 1 / 2 / 3 | 8.223 | 37,7 menit | EM 76,19 / 76,73 / 76,88 |
+| `xlsq` (epoch 3) | | | EM 76,88, F1 83,90, **Score 80,39**, dijawab 60,8% |
+
+`xlsq` sendiri 80,39 vs `xl42` 81,25 (-0,86): lebih rendah. Perbandingan bootstrap dan ensemble: notebook 21.
+
+### Hasil perbandingan Fase 9 (notebook 21, lokal; paired bootstrap 1000x, threshold 0, bobot sama)
+
+| varian | Score | pembanding | selisih | interval 95% | putusan | >= 100 kata: Score / selisih |
+|---|---|---|---|---|---|---|
+| `xlsq` sendiri | 80,39 | `xl42` 81,25 | -0,85 | [-1,71; +0,01] | tidak terbukti berbeda | 77,14 / +0,13 |
+| 3 model + `xlsq` | 81,54 | 3 model 81,85 | -0,31 | [-0,87; +0,24] | tidak terbukti berbeda | 77,85 / +0,28 |
+
+Jenis galat (`outputs/m2_squadid/variants_error_types.csv`): `xlsq` sendiri lebih sering mengosongkan padahal ada jawaban (105 vs 94 di
+`xl42`) dan lebih sedikit benar persis (860 vs 874). Ensemble baru tidak mengurangi galat batas span (terlalu pendek 99 vs 97).
+Karena ensemble 81,54 tidak di atas 81,85, file submission test **tidak dibuat** sesuai protokol.
+
+**Kesimpulan Fase 9:** hasil negatif. Data eksternal yang tersedia untuk bahasa Indonesia dan aman dari kebocoran (SQuAD-ID) tidak
+menaikkan skor validation, dan pada passage >= 100 kata selisihnya kecil (+0,13 dan +0,28; tanpa uji signifikansi). Penyebab
+(terjemahan mesin kasar, atau validation tidak mewakili 1044 soal test yang baru) tidak dapat dibedakan dengan data ini: HIPOTESIS.
+Seluruh Fase 7-9 tidak menghasilkan konfigurasi yang lebih baik dari ensemble 3 model (validation 81,85; test 68,03).

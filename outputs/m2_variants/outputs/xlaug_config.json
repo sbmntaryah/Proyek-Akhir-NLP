@@ -1,0 +1,31 @@
+{
+ "run": "m2_xlmr_large_squad2_lr1.5e-5_ep3_longaug",
+ "menit_training": 37.6,
+ "window_latih": 8252,
+ "history": [
+  {
+   "epoch": 1,
+   "EM": 75.23714428357464,
+   "F1": 82.893331445204,
+   "disimpan": true
+  },
+  {
+   "epoch": 2,
+   "EM": 76.63504742885672,
+   "F1": 83.9653821774847,
+   "disimpan": true
+  },
+  {
+   "epoch": 3,
+   "EM": 77.28407388916625,
+   "F1": 84.47592125838345,
+   "disimpan": true
+  }
+ ],
+ "validation_thr0": {
+  "EM": 77.28,
+  "F1": 84.45,
+  "score": 80.87,
+  "dijawab_%": 62.6
+ }
+}
