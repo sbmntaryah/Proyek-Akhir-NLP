@@ -38,6 +38,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-22 | M1 alternatif: BM25 + aturan skor span | top-3 kalimat, threshold 2,844 ditala di validation | 35.95 | 36.36 |
 | 2026-12-22 | M1 BM25 top-5 | BM25 top-5 + aturan skor span yang sama; threshold 2,844 | 35.95 | 36.36 |
 | 2026-12-22 | M1 BM25 top-5 + gerbang no-answer BM25 | ambang skor kalimat BM25 70,773 dituning di validation | 36.00 | 36.01 |
+| 2026-12-22 | BM25 top-5 + HGB span ranker | 50 negatif/soal, threshold probabilitas 0,878 ditala di validation | 36.10 | 39.78 |
+| 2026-12-22 | BM25 top-5 + near-overlap manual | aturan skor span ditambah overlap kata pertanyaan dalam jendela ±5 token | 35.90 | 36.34 |
 
 ---
 
@@ -2179,3 +2181,23 @@ min_samples_leaf 100, max_iter 500):
   lebih buruk daripada gerbang skor span (36,16) dan tidak mengalahkan baseline kosong. Prediksi
   tersimpan di `outputs/predictions/m1_bm25_top5_bm25gate_validation.csv`; eksperimen tetap
   validation-tuned dan tidak dipakai untuk submission.
+
+## 2026-12-22 — BM25 top-5 + HGB span ranker
+
+- Kode: `src/m1_bm25_ranker.py`. Pipeline: BM25 dari kalimat train unik → top-5 kalimat per soal
+  → semua kandidat span 1-30 kata → fitur M1 22 fitur → `HistGradientBoostingClassifier`.
+  Dataset train berisi 406.781 baris (5.077 positif; 50 negatif acak per soal, seed 0). Ranker
+  dilatih pada train; threshold probabilitas top-1 dipilih di validation.
+- Perintah: `.venv/bin/python -m src.m1_bm25_ranker --k 5`.
+- Validation n=2003: EM 36,10; F1 39,78; score 37,94; threshold 0,8779. Prediksi di
+  `outputs/predictions/m1_bm25_hgb_top5_validation.csv`.
+- Dibanding M1 HGB dituning yang tercatat (EM 37,14; F1 39,49; score 38,32), model ini menjawab
+  372 soal vs 284. EM answerable sedikit turun (7,33 vs 7,49), F1 answerable naik (13,09 vs 11,16),
+  sedangkan EM unanswerable turun (87,24 vs 89,88). Jadi BM25 + ranker terlatih membantu kecocokan
+  token jawaban, tetapi gerbang no-answer masih terlalu permisif; score tertinggal 0,38 poin.
+- Dibanding BM25 dengan aturan manual (score 36,16), ranker terlatih menambah 1,78 poin. Ini
+  mendukung dugaan bahwa pemilihan span manual adalah bottleneck. Namun eksperimen threshold memakai
+  validation, sehingga hasil final perlu CV train sebelum dipertimbangkan untuk submission.
+- Uji tambahan pemilih span berbasis kedekatan kata (`--ranker near`) pada BM25 top-5 menghasilkan
+  EM 35,90; F1 36,34; score 36,12, sedikit di bawah overlap biasa 36,16. Tambahan jendela ±5 token
+  dengan bobot manual tidak membantu; fitur proximity saja belum cukup untuk memperbaiki ranking.
