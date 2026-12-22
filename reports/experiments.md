@@ -2237,3 +2237,16 @@ min_samples_leaf 100, max_iter 500):
   Validation dipakai untuk mengukur hasil setelah pilihan ditetapkan.
 - Status: belum ada skor baru. Generasi perlu dijalankan di Kaggle GPU; catatan ini bukan klaim
   peningkatan hasil.
+
+## 2026-12-22 — M2: XLM-R large dengan learning rate lebih kecil (disiapkan, belum dijalankan)
+
+- Hasil test Codabench terbaru untuk ensemble M2: Exact Match 0,6398 dan Token F1 0,7209.
+  Hasil ini di bawah validation, sehingga eksperimen berikutnya diarahkan ke generalisasi.
+- Baseline validation terkuat yang tercatat adalah XLM-R large fine-tuned dengan LR 1,5e-5,
+  3 epoch, seed 42. Perubahan seed dan ensemble sudah memberi hasil yang berdekatan, belum
+  konsisten memperbaiki model terbaik.
+- Notebook `notebooks/03_m2_train_colab.ipynb` ditambah preset `xlmr_large_lr1e-5_ep4` (run `m2_xlmr_large_squad2_lr1e-5_ep4_seed42`):
+  LR 1e-5 dan 4 epoch; model awal, seed, batch efektif, gradient checkpointing, warmup, weight
+  decay, preprocessing, dan post-processing tetap sama dengan baseline XLM-R large.
+- Checkpoint terbaik tetap dipilih berdasarkan EM validation per epoch. Skor baru belum tersedia;
+  preset harus dijalankan di Kaggle/Colab GPU dan dibandingkan dengan baseline pada validation.
