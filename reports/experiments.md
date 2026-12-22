@@ -2216,8 +2216,11 @@ min_samples_leaf 100, max_iter 500):
   score validation lama 0,8185. Model keempat tidak dipakai karena score validation 0,8167. Notebook
   juga mengambil `test.jsonl` bila tersedia di input Kaggle/Drive dan membuat ZIP submission untuk
   split test.
-- Checkpoint tiga model tidak ada di `models/` lokal; inferensi butuh Kaggle/Colab GPU serta akses
-  `HF_TOKEN` ke repo privat. Belum ada prediksi test yang bisa dikirim dari workspace ini. Skor
+- Checkpoint tiga model tidak ada di `models/` lokal; inferensi butuh Kaggle/Colab GPU. Notebook
+  kini default ke mode lokal: pemilik checkpoint dapat mengemas tiga folder model lengkap sebagai
+  `m2_checkpoints.zip`, mengunggahnya sebagai dataset privat, lalu notebook memuat tokenizer dan
+  bobot dari path lokal tanpa `HF_TOKEN`. Mode Hugging Face tetap tersedia sebagai alternatif.
+  Belum ada prediksi test yang bisa dikirim dari workspace ini. Skor
   leaderboard di screenshot: validation tertinggi 0,9367 (baris tim kita sekitar 0,8183); test
   tertinggi 0,8423. Kandidat M2 adalah basis terbaik untuk dikejar, tetapi perlu inferensi dan
   submission test lewat notebook sebelum tahu posisi test kita.
