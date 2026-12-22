@@ -2170,3 +2170,25 @@ min_samples_leaf 100, max_iter 500):
   dicek sampai gold test dirilis): proporsi unanswerable test sekitar 20-25%.
 - Jika hipotesis itu benar, keputusan no-answer M1 yang sangat konservatif (dipilih untuk komposisi train 44%
   unanswerable) merugikan di test. Tidak ada penyesuaian yang dilakukan berdasarkan test.
+
+## 2026-12-23 — Codabench Test Phase: M3-b (Qwen2.5-7B-Instruct 4-bit, 4-shot, threshold dituning)
+
+- Notebook: `notebooks/08b_m3_llm_4bit_test.ipynb` (prediksi test saja; kode `src/m3_llm_4bit.py`, sama dengan run
+  validation 2026-12-05 di luar docstring). Dijalankan di Kaggle (GPU T4), dataset `shofie/pbm-mrc-m3-test`.
+- Konfigurasi dikunci dari validation sebelum test diprediksi: 4 contoh few-shot sama (qa_8672aeb5b42864536cbd,
+  qa_0c5b72a8abf02543dc9c, qa_f0f4d811aa1c9c23d83c, qa_2812d7d82cb6ac77af65), threshold NULL 12,172932706056898.
+  Cek reproduksi: `raw_validation.jsonl` run 2026-12-05 dengan kode sekarang memberi thr0 63,38 dan tuned 65,54.
+- Test 1.935 soal; `make_submission` OK untuk kedua ZIP:
+  - tuned (`m3_qwen2.5-7b-instruct_4shot_tuned_test.zip`): kosong 637 (32,92%), terisi 1.298; semua jawaban
+    terisi adalah substring context.
+  - thr0 (`m3_qwen2.5-7b-instruct_4shot_thr0_test.zip`): kosong 370 (19,12%). Tidak disubmit sebagai hasil utama.
+- Hasil Codabench (test phase), tuned: Score 0,6581. EM/F1 per metrik dan ID submission belum dicatat.
+
+### Pengamatan
+
+- Score test (65,81) setara dengan validation (65,54; +0,27), berbeda dengan M2 (81,85 → 68,03) dan M1
+  (39,81 → 23,49). Selisih M2 − M3 menyempit dari 16,31 (validation) menjadi 2,22 (test).
+- Porsi jawaban kosong M3 turun dari 44,98% (validation) ke 32,92% (test), pola yang mirip M2 (39,14% → 33,70%).
+- Dugaan (belum diuji): M1/M2 dilatih pada distribusi train sehingga lebih peka terhadap soal dan passage test yang
+  lebih panjang, sedangkan M3 hanya memakai 4 contoh. Hanya satu submission; tanpa label test interval
+  kepercayaan tidak bisa dihitung. Tidak ada penyesuaian yang dilakukan berdasarkan test.
