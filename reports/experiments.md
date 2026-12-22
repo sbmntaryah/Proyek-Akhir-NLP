@@ -2224,3 +2224,16 @@ min_samples_leaf 100, max_iter 500):
 - Arah perbaikan setelah inferensi: M2 masih punya banyak kasus jawaban benar dengan batas span
   meleset (238 dari analisis validation lama); uji post-processing batas berbasis statistik train
   dengan CV, lalu nilai apakah bisa menaikkan EM tanpa mengorbankan F1.
+
+## 2026-12-22 — M3: eksperimen prompt v2 disiapkan (belum dijalankan)
+
+- Tujuan: mengurangi jawaban LLM yang terlalu panjang. Pada analisis sebelumnya, M3 menghasilkan
+  span terlalu panjang pada 429/2003 soal validation; M2 XLM-R large hanya 91 kasus.
+- Notebook `notebooks/08_m3_llm_kaggle.ipynb` kini membandingkan tiga kondisi dengan model Qwen2.5-7B,
+  decoding greedy, dan alignment yang sama: zero-shot v1, few-shot v1 (baseline), dan few-shot v2.
+  V2 mempertegas syarat relasi harus benar-benar disebutkan serta meminta rentang kontigu terpendek
+  yang tetap lengkap.
+- Lima contoh few-shot dan pilot tetap berasal dari train; konfigurasi dipilih pada pilot train.
+  Validation dipakai untuk mengukur hasil setelah pilihan ditetapkan.
+- Status: belum ada skor baru. Generasi perlu dijalankan di Kaggle GPU; catatan ini bukan klaim
+  peningkatan hasil.
