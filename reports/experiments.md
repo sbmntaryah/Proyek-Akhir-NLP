@@ -35,6 +35,8 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-07 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa s42 + s13 | bobot sama rata 1/4 (ditetapkan sebelum melihat hasil), threshold 0; score 81.67 | 78.38 | 84.96 |
 | 2026-12-07 | M3 Qwen2.5-7B-Instruct zero-shot (dipilih di pilot train) | greedy, vLLM, alignment F1 >= 0,5; score 58.47 | 50.72 | 66.22 |
 | 2026-12-07 | M3 Qwen2.5-7B-Instruct few-shot (3 answerable + 2 unanswerable) | sama; score 58.21 | 50.02 | 66.39 |
+| 2026-12-22 | M1 alternatif: BM25 + aturan skor span | top-3 kalimat, threshold 2,844 ditala di validation | 35.95 | 36.36 |
+| 2026-12-22 | M1 BM25 top-5 | BM25 top-5 + aturan skor span yang sama; threshold 2,844 | 35.95 | 36.36 |
 
 ---
 
@@ -2147,3 +2149,27 @@ min_samples_leaf 100, max_iter 500):
 - Untuk pertama kali estimasi CV M1 (37,09) berada di atas baseline kosong, dan interval bootstrap
   terhadap baseline kosong tidak memuat 0, walau batas bawahnya tipis (+0,05).
 - Batas utama tetap sama: 64% soal answerable masih salah di top-1, jadi model menjawab hanya 14% soal.
+
+## 2026-12-22 — M1 alternatif: BM25 + aturan skor span
+
+- Kode: `src/m1_bm25.py`. Ini pipeline tradisional mandiri: BM25 atas kalimat train unik, top-3
+  retrieval per soal, semua kandidat span 1-30 kata, lalu skor manual dari overlap kata pertanyaan,
+  precision overlap, kecocokan tipe jawaban untuk `kapan`/`berapa`/nama, panjang span, dan peringkat
+  kalimat. Threshold skor kandidat dipilih dari nilai validation; implementasi memakai pustaka
+  standar Python dan fungsi kandidat span yang sudah ada.
+- Perintah: `.venv/bin/python -m src.m1_bm25`.
+- Hasil validation (n = 2003): EM 35,95; F1 36,36; score 36,16; threshold 2,844. Prediksi ada di
+  `outputs/predictions/m1_bm25_validation.csv`.
+- Hasil ini di bawah M1 HGB + classifier no-answer terbaik yang tercatat (score 39,94; EM 38,54;
+  F1 41,07) dan hanya +0,16 dari baseline kosong (36,00). Threshold dipilih pada validation,
+  sehingga score 36,16 juga optimistis. **Varian BM25 ini tidak dipakai untuk submission.**
+- Kesimpulan awal: mengganti TF-IDF dengan BM25 dan ranker dengan aturan sederhana saja belum
+  memperbaiki M1. Langkah eksperimen berikutnya sebaiknya mempertahankan BM25 sebagai pembanding
+  retrieval tetapi melatih ranker tradisional dengan fitur yang lebih kaya; lakukan pemilihan
+  threshold di cross-validation train sebelum mengunci validation.
+- Uji lanjutan top-k dengan skor span sama: top-3 memberi sentence recall 89,24%, sedangkan top-5
+  memberi 97,19%. Namun score seluruh validation tetap 36,16 untuk keduanya setelah threshold
+  masing-masing dituning (keduanya 2,844), jadi kalimat tambahan belum menghasilkan jawaban
+  terpilih yang lebih baik. Perintah top-5: `.venv/bin/python -m src.m1_bm25 --k 5`; prediksi di
+  `outputs/predictions/m1_bm25_top5_validation.csv`. Ini menunjukkan bottleneck varian ini ada di
+  pemilihan span / keputusan no-answer, bukan recall kalimat.
