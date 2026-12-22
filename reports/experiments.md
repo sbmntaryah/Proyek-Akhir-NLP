@@ -2147,3 +2147,26 @@ min_samples_leaf 100, max_iter 500):
 - Untuk pertama kali estimasi CV M1 (37,09) berada di atas baseline kosong, dan interval bootstrap
   terhadap baseline kosong tidak memuat 0, walau batas bawahnya tipis (+0,05).
 - Batas utama tetap sama: 64% soal answerable masih salah di top-1, jadi model menjawab hanya 14% soal.
+
+## 2026-12-21 — Codabench Test Phase: M1 final (ranker 26 fitur + classifier D)
+
+- Kode: `src/m1_predict.py` (konfigurasi sama dengan `notebooks/02n_m1_final_validation.ipynb`: ranker 26 fitur,
+  classifier no-answer D, tau = 0,75 dari train; dilatih di train saja, test tidak dipakai untuk memilih apa pun).
+  Perintah: `python -m src.m1_predict`.
+- Cek reproduksi sebelum memprediksi test: EM top-1 answerable OOF train 25,96 (E8: 25,96), tau 0,75 (02n: 0,750),
+  validation EM 38,54 / F1 41,07 / score 39,81 (02n: sama). Jalur skor tanpa gold untuk test (`score_unlabeled`)
+  diverifikasi memberi skor dan span top-1 identik dengan `score_questions` di validation.
+- Test: 1.935 soal (1.326 passage, tidak ada passage yang sama dengan train/validation); 1.218.019 kandidat;
+  kategori tak dikenal 0. Prediksi `outputs/predictions/m1_final_test.csv`; `make_submission` OK, kosong 1.785
+  (92,25%), terisi 150 (7,75%). ZIP `submissions/m1_final_test.zip`.
+- Hasil Codabench (test phase): Score 0,2349. EM/F1 per metrik dan ID submission belum dicatat.
+
+### Pengamatan
+
+- Score test (23,49) jauh di bawah validation (39,81) dan di bawah baseline kosong validation (36,00).
+- M1 menjawab jauh lebih sedikit soal di test (7,75%) dibanding validation (15,78%). Karena 92,25% jawaban kosong,
+  hampir seluruh score berasal dari soal unanswerable yang dikosongkan; score rendah ini konsisten dengan proporsi
+  unanswerable test yang jauh lebih kecil daripada validation (36,0%) dan train (44,2%). Hipotesis (belum dapat
+  dicek sampai gold test dirilis): proporsi unanswerable test sekitar 20-25%.
+- Jika hipotesis itu benar, keputusan no-answer M1 yang sangat konservatif (dipilih untuk komposisi train 44%
+  unanswerable) merugikan di test. Tidak ada penyesuaian yang dilakukan berdasarkan test.
