@@ -2216,20 +2216,11 @@ min_samples_leaf 100, max_iter 500):
   score validation lama 0,8185. Model keempat tidak dipakai karena score validation 0,8167. Notebook
   juga mengambil `test.jsonl` bila tersedia di input Kaggle/Drive dan membuat ZIP submission untuk
   split test.
-- Checkpoint tiga model tidak ada di `models/` lokal; inferensi butuh Kaggle/Colab GPU. Notebook
-  kini default ke mode lokal: pemilik checkpoint dapat mengemas tiga folder model lengkap sebagai
-  `m2_checkpoints.zip`, mengunggahnya sebagai dataset privat, lalu notebook memuat tokenizer dan
-  bobot dari path lokal tanpa `HF_TOKEN`. Mode Hugging Face tetap tersedia sebagai alternatif.
-  Belum ada prediksi test yang bisa dikirim dari workspace ini. Skor
+- Checkpoint tiga model tidak ada di `models/` lokal; inferensi butuh Kaggle/Colab GPU serta akses
+  `HF_TOKEN` ke repo privat. Belum ada prediksi test yang bisa dikirim dari workspace ini. Skor
   leaderboard di screenshot: validation tertinggi 0,9367 (baris tim kita sekitar 0,8183); test
   tertinggi 0,8423. Kandidat M2 adalah basis terbaik untuk dikejar, tetapi perlu inferensi dan
   submission test lewat notebook sebelum tahu posisi test kita.
 - Arah perbaikan setelah inferensi: M2 masih punya banyak kasus jawaban benar dengan batas span
   meleset (238 dari analisis validation lama); uji post-processing batas berbasis statistik train
   dengan CV, lalu nilai apakah bisa menaikkan EM tanpa mengorbankan F1.
-- Untuk membangun ulang tanpa repo privat `bddaax`, notebook `notebooks/03_m2_train_colab.ipynb`
-  sekarang default fine-tune model dasar publik `deepset/xlm-roberta-large-squad2`, simpan ke Drive
-  atau Kaggle lokal, dan tidak meminta `HF_TOKEN`. Jalankan preset `xlmr_large_squad2`,
-  `xlmr_large_squad2_seed13`, lalu `mdeberta_base_squad2`; masing-masing menghasilkan ZIP run sendiri
-  di Kaggle. Notebook 07 bisa memuat ZIP tersebut sebagai input lokal. Model dasar publik tetap
-  perlu diunduh pertama kali; autentikasi akun `bddaax` tidak diperlukan.
