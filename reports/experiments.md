@@ -2227,3 +2227,9 @@ min_samples_leaf 100, max_iter 500):
 - Arah perbaikan setelah inferensi: M2 masih punya banyak kasus jawaban benar dengan batas span
   meleset (238 dari analisis validation lama); uji post-processing batas berbasis statistik train
   dengan CV, lalu nilai apakah bisa menaikkan EM tanpa mengorbankan F1.
+- Untuk membangun ulang tanpa repo privat `bddaax`, notebook `notebooks/03_m2_train_colab.ipynb`
+  sekarang default fine-tune model dasar publik `deepset/xlm-roberta-large-squad2`, simpan ke Drive
+  atau Kaggle lokal, dan tidak meminta `HF_TOKEN`. Jalankan preset `xlmr_large_squad2`,
+  `xlmr_large_squad2_seed13`, lalu `mdeberta_base_squad2`; masing-masing menghasilkan ZIP run sendiri
+  di Kaggle. Notebook 07 bisa memuat ZIP tersebut sebagai input lokal. Model dasar publik tetap
+  perlu diunduh pertama kali; autentikasi akun `bddaax` tidak diperlukan.
