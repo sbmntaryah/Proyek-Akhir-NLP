@@ -2201,3 +2201,26 @@ min_samples_leaf 100, max_iter 500):
 - Uji tambahan pemilih span berbasis kedekatan kata (`--ranker near`) pada BM25 top-5 menghasilkan
   EM 35,90; F1 36,34; score 36,12, sedikit di bawah overlap biasa 36,16. Tambahan jendela ±5 token
   dengan bobot manual tidak membantu; fitur proximity saja belum cukup untuk memperbaiki ranking.
+
+## 2026-12-22 — Persiapan M2 untuk test phase
+
+- File `train.jsonl` dan `validation.jsonl` yang dikirim ulang identik byte per byte dengan file lokal
+  (masing-masing 8.042 dan 2.003 baris). `test.jsonl` baru berisi 1.935 soal dan sudah ditempatkan
+  lokal di `data/raw/test.jsonl`; dataset tetap tidak dilacak Git sesuai `.gitignore`.
+- Scoring lokal sekarang mengikuti normalisasi persis dari `scoring_script.py` yang disediakan
+  kompetisi (NFKC, karakter format tak terlihat, titik pemisah ribuan, tanda baca dan simbol Unicode).
+  Contoh skor official script: M2 XLM-R large 0,812313; M2 base 0,764229; M1 tuned 0,383139; M3
+  tuned 0,655409. Perbedaan kecil dari laporan lama berasal dari normalisasi, bukan prediksi.
+- Notebook `notebooks/07_m2_span_ensemble.ipynb` disetel untuk inferensi test dengan ensemble M2
+  tiga model berbobot sama (XLM-R large seed 42 + seed 13 + mDeBERTa seed 42), konfigurasi dengan
+  score validation lama 0,8185. Model keempat tidak dipakai karena score validation 0,8167. Notebook
+  juga mengambil `test.jsonl` bila tersedia di input Kaggle/Drive dan membuat ZIP submission untuk
+  split test.
+- Checkpoint tiga model tidak ada di `models/` lokal; inferensi butuh Kaggle/Colab GPU serta akses
+  `HF_TOKEN` ke repo privat. Belum ada prediksi test yang bisa dikirim dari workspace ini. Skor
+  leaderboard di screenshot: validation tertinggi 0,9367 (baris tim kita sekitar 0,8183); test
+  tertinggi 0,8423. Kandidat M2 adalah basis terbaik untuk dikejar, tetapi perlu inferensi dan
+  submission test lewat notebook sebelum tahu posisi test kita.
+- Arah perbaikan setelah inferensi: M2 masih punya banyak kasus jawaban benar dengan batas span
+  meleset (238 dari analisis validation lama); uji post-processing batas berbasis statistik train
+  dengan CV, lalu nilai apakah bisa menaikkan EM tanpa mengorbankan F1.

@@ -1,10 +1,7 @@
-"""Evaluasi lokal EM dan token-level F1 (gaya SQuAD 2.0).
+"""Evaluasi lokal dengan normalisasi dan metrik scoring script kompetisi.
 
-Normalisasi mengikuti deskripsi evaluasi kompetisi: casefold, setiap karakter tanda baca
-diganti spasi, lalu spasi dirapikan. Skor akhir = (EM + F1) / 2. Himpunan karakter
-"tanda baca" yang dipakai score.py resmi belum diketahui; di sini dipakai
-string.punctuation ditambah semua karakter Unicode berkategori P*. Cocokkan dengan
-score.py setelah tersedia.
+Normalisasi mencakup NFKC, penghapusan karakter format tak terlihat, titik pemisah
+ribuan Indonesia, tanda baca/simbol Unicode, dan token F1 gaya SQuAD 2.0.
 
 Pemakaian:
     python -m src.evaluate data/raw/validation.jsonl outputs/predictions/m1_val.csv
@@ -12,23 +9,22 @@ CSV prediksi berformat `id,answer` (answer kosong = unanswerable).
 """
 import collections
 import csv
-import string
+import re
 import sys
 import unicodedata
 
 from src.data_utils import load_jsonl
 
 
-_PUNCT = set(string.punctuation)
-
-
-def _is_punct(ch):
-    return ch in _PUNCT or unicodedata.category(ch).startswith("P")
+_THOUSANDS_DOT = re.compile(r"(?<=\d)\.(?=\d{3}(?!\d))")
 
 
 def normalize(text):
-    text = text.casefold()
-    text = "".join(" " if _is_punct(ch) else ch for ch in text)
+    """Normalisasi identik dengan scoring_script.py kompetisi."""
+    text = unicodedata.normalize("NFKC", text)
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    text = _THOUSANDS_DOT.sub("", text.casefold())
+    text = "".join(" " if unicodedata.category(ch)[0] in "PS" else ch for ch in text)
     return " ".join(text.split())
 
 
