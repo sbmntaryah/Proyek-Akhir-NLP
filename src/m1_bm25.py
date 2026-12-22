@@ -136,14 +136,16 @@ def predict_one(model, record, k=3):
     hits = model.rank(record["question"], record["context"], k)
     cands = candidate_spans(record["context"], hits)
     if not cands:
-        return "", 0.0
+        return "", 0.0, hits[0]["score"] if hits else 0.0
     best = max(cands, key=lambda c: _candidate_score(record["question"], c))
-    return record["context"][best["start"]:best["end"]], _candidate_score(record["question"], best)
+    return (record["context"][best["start"]:best["end"]],
+            _candidate_score(record["question"], best), hits[0]["score"] if hits else 0.0)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, default=3)
+    ap.add_argument("--gate", choices=("span", "bm25"), default="span")
     args = ap.parse_args()
     train = load_split("train")
     valid = load_split("validation")
@@ -165,20 +167,22 @@ def main():
         hits_at_3 += bool(gold_sentences & retrieved)
     raw = [(x["id"], *predict_one(model, x, k=args.k)) for x in valid]
     # Threshold dipilih di validation mengikuti praktik M1 lama; hasil tunning bersifat optimistis.
-    thresholds = sorted({-0.01, *(score for _, _, score in raw)})
+    gate_scores = [row[2] if args.gate == "span" else row[3] for row in raw]
+    thresholds = sorted({-0.01, *gate_scores})
     best = None
     for threshold in thresholds:
-        pred = {qid: answer if score > threshold else "" for qid, answer, score in raw}
+        pred = {qid: row[1] if gate_score > threshold else ""
+                for row, gate_score in zip(raw, gate_scores) for qid in [row[0]]}
         metrics = evaluate(valid, pred)
         if best is None or metrics["score"] > best[0]["score"]:
             best = (metrics, threshold, pred)
-    out = Path(f"outputs/predictions/m1_bm25_top{args.k}_validation.csv")
+    out = Path(f"outputs/predictions/m1_bm25_top{args.k}_{args.gate}gate_validation.csv")
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["id", "answer"])
         writer.writerows(best[2].items())
-    print({**best[0], "threshold": best[1], f"sentence_recall@{args.k}": round(100 * hits_at_3 / max(covered, 1), 2),
+    print({**best[0], "gate": args.gate, "threshold": best[1], f"sentence_recall@{args.k}": round(100 * hits_at_3 / max(covered, 1), 2),
            "output": str(out)})
 
 

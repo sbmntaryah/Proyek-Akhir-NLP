@@ -37,6 +37,7 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-07 | M3 Qwen2.5-7B-Instruct few-shot (3 answerable + 2 unanswerable) | sama; score 58.21 | 50.02 | 66.39 |
 | 2026-12-22 | M1 alternatif: BM25 + aturan skor span | top-3 kalimat, threshold 2,844 ditala di validation | 35.95 | 36.36 |
 | 2026-12-22 | M1 BM25 top-5 | BM25 top-5 + aturan skor span yang sama; threshold 2,844 | 35.95 | 36.36 |
+| 2026-12-22 | M1 BM25 top-5 + gerbang no-answer BM25 | ambang skor kalimat BM25 70,773 dituning di validation | 36.00 | 36.01 |
 
 ---
 
@@ -2173,3 +2174,8 @@ min_samples_leaf 100, max_iter 500):
   terpilih yang lebih baik. Perintah top-5: `.venv/bin/python -m src.m1_bm25 --k 5`; prediksi di
   `outputs/predictions/m1_bm25_top5_validation.csv`. Ini menunjukkan bottleneck varian ini ada di
   pemilihan span / keputusan no-answer, bukan recall kalimat.
+- Uji gerbang no-answer baru: ambang diterapkan pada skor BM25 kalimat teratas (top-5 retrieval),
+  bukan skor span manual. Hasil EM 36,00; F1 36,01; score 36,00, threshold 70,773. Ini sedikit
+  lebih buruk daripada gerbang skor span (36,16) dan tidak mengalahkan baseline kosong. Prediksi
+  tersimpan di `outputs/predictions/m1_bm25_top5_bm25gate_validation.csv`; eksperimen tetap
+  validation-tuned dan tidak dipakai untuk submission.
