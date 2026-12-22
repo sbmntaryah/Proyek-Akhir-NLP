@@ -1,0 +1,7 @@
+kelompok,label,n_bertanda,n_lain,EM_M1_bertanda,EM_M2_bertanda,EM_M1_lain,EM_M2_lain,verdict,(M2-M1) bertanda - lain [interval 95%]
+beda_bahasa,answerable,6,1276,0.0,66.67,6.03,68.18,kelompok terlalu kecil (< 30),
+beda_bahasa,unanswerable,3,718,100.0,66.67,96.38,94.85,kelompok terlalu kecil (< 30),
+overlap_rendah,answerable,61,1221,0.0,68.85,6.31,68.14,tidak terbukti,+7.02 [-6.25; +18.93]
+overlap_rendah,unanswerable,68,653,100.0,89.71,96.02,95.25,keunggulan M2 lebih kecil di kelompok bertanda,-9.53 [-18.06; -2.56]
+zero_score,answerable,73,1209,0.0,65.75,6.37,68.32,tidak terbukti,+3.80 [-8.95; +14.85]
+zero_score,unanswerable,57,664,100.0,91.23,96.08,95.03,keunggulan M2 lebih kecil di kelompok bertanda,-7.72 [-16.22; -0.85]

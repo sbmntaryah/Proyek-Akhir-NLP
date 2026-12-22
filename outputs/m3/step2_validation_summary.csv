@@ -1,0 +1,4 @@
+konfigurasi,n,EM,F1,score,EM_answerable,F1_answerable,EM_unanswerable,dijawab_%,bukan_substring_%,jenis_kosong_%,jenis_persis_%,jenis_beda_huruf_%,jenis_mirip_%,jenis_dibuang_%,detik_per_soal,threshold
+logprob (thr0),2003,52.67,64.08,58.37,49.14,66.96,58.95,72.74,0.0,27.26,72.74,0.0,0.0,0.0,0.89,0.0
+logprob (thr_tuned),2003,58.56,67.75,63.16,43.68,58.04,85.02,52.42,0.0,47.58,52.42,0.0,0.0,0.0,0.89,3.9196
+logprob (cv),2003,58.31,67.48,62.9,42.98,57.3,85.58,51.57,0.0,,,,,,0.89,"per fold: 4.270, 3.920, 3.920, 3.942, 4.270"

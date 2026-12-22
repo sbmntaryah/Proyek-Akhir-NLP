@@ -1,0 +1,4 @@
+aturan,soal diubah,jadi lebih baik,jadi lebih buruk,Score,selisih,interval,verdict
+(a) voting mayoritas,216,22,177,75.58,-6.27,[-7.54; -5.06],terbukti lebih buruk
+(b) hanya bila M1=M3 menjawab,8,7,1,82.02,0.17,[-0.02; +0.39],tidak terbukti berbeda
+(c) hanya bila M1=M3 kosong,208,15,176,75.41,-6.44,[-7.68; -5.29],terbukti lebih buruk
