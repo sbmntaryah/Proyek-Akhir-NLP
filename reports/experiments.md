@@ -4647,3 +4647,7 @@ Notebook 150 (Kaggle T4 x2) selesai; notebook 151 dijalankan lokal.
 - File `m3_think14b_q7_test` (q7 dengan jawaban ≥7 kata diganti thinking): 288 baris berubah, **kosong→terjawab 8, terjawab→kosong 74**. Kosong naik 19,6% → 23,0%.
 
 Kesimpulan: thinking tunggal tidak lebih baik dari 14B tanpa thinking, dan menggantikan voting 4 LLM dengan satu model berisiko turun dari q7 (79,65). Aturan Fase 37 berlaku: kalau skor Codabench tidak naik ≥0,5, file q7 dipakai kembali sebagai upload terakhir. Skor Codabench belum ada.
+
+### Fase 37 — skor Codabench
+
+`m3_think14b_q7_test.zip` (ID 1160312, 23 Des 2026 22:39): **Score 0,8128** (EM 0,7654, F1 0,8602), naik +1,63 dari q7 (0,7965) dan menjadi skor tertinggi tim. Prediksi sebelum submit (turun dari q7) **salah**. Dugaan: test punya proporsi soal tak terjawab lebih tinggi daripada validasi, dan keputusan kosong thinking lebih terkalibrasi (di validasi: gold kosong 81,25 vs 68,75). Bukti: 74 terjawab→kosong vs 8 kosong→terjawab menaikkan skor.
