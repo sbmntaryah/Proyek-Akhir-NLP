@@ -35,6 +35,11 @@ beda dari evaluator leaderboard). Semua angka berasal dari output yang dijalanka
 | 2026-12-07 | M2 ensemble span XLM-R large s42 + s13 + mDeBERTa s42 + s13 | bobot sama rata 1/4 (ditetapkan sebelum melihat hasil), threshold 0; score 81.67 | 78.38 | 84.96 |
 | 2026-12-07 | M3 Qwen2.5-7B-Instruct zero-shot (dipilih di pilot train) | greedy, vLLM, alignment F1 >= 0,5; score 58.47 | 50.72 | 66.22 |
 | 2026-12-07 | M3 Qwen2.5-7B-Instruct few-shot (3 answerable + 2 unanswerable) | sama; score 58.21 | 50.02 | 66.39 |
+| 2026-12-22 | M1 alternatif: BM25 + aturan skor span | top-3 kalimat, threshold 2,844 ditala di validation | 35.95 | 36.36 |
+| 2026-12-22 | M1 BM25 top-5 | BM25 top-5 + aturan skor span yang sama; threshold 2,844 | 35.95 | 36.36 |
+| 2026-12-22 | M1 BM25 top-5 + gerbang no-answer BM25 | ambang skor kalimat BM25 70,773 dituning di validation | 36.00 | 36.01 |
+| 2026-12-22 | BM25 top-5 + HGB span ranker | 50 negatif/soal, threshold probabilitas 0,878 ditala di validation | 36.10 | 39.78 |
+| 2026-12-22 | BM25 top-5 + near-overlap manual | aturan skor span ditambah overlap kata pertanyaan dalam jendela ±5 token | 35.90 | 36.34 |
 
 ---
 
@@ -3801,6 +3806,117 @@ Kesimpulan yang didukung: pada soal panjang test, jawaban LLM yang dinilai "tida
 (HIPOTESIS penyebab: soal baru di luar distribusi latihnya). Konsisten dengan pelajaran Fase 11 dan 14: keputusan jawab/kosong yang disetel di validation tidak berpindah ke test.
 Submission terbaik tetap `submissions/m3route_qwen14b_q9_test.zip` (78,49, ID 1149273).
 
+## 2026-12-22 — M1 alternatif: BM25 + aturan skor span
+
+- Kode: `src/m1_bm25.py`. Ini pipeline tradisional mandiri: BM25 atas kalimat train unik, top-3
+  retrieval per soal, semua kandidat span 1-30 kata, lalu skor manual dari overlap kata pertanyaan,
+  precision overlap, kecocokan tipe jawaban untuk `kapan`/`berapa`/nama, panjang span, dan peringkat
+  kalimat. Threshold skor kandidat dipilih dari nilai validation; implementasi memakai pustaka
+  standar Python dan fungsi kandidat span yang sudah ada.
+- Perintah: `.venv/bin/python -m src.m1_bm25`.
+- Hasil validation (n = 2003): EM 35,95; F1 36,36; score 36,16; threshold 2,844. Prediksi ada di
+  `outputs/predictions/m1_bm25_validation.csv`.
+- Hasil ini di bawah M1 HGB + classifier no-answer terbaik yang tercatat (score 39,94; EM 38,54;
+  F1 41,07) dan hanya +0,16 dari baseline kosong (36,00). Threshold dipilih pada validation,
+  sehingga score 36,16 juga optimistis. **Varian BM25 ini tidak dipakai untuk submission.**
+- Kesimpulan awal: mengganti TF-IDF dengan BM25 dan ranker dengan aturan sederhana saja belum
+  memperbaiki M1. Langkah eksperimen berikutnya sebaiknya mempertahankan BM25 sebagai pembanding
+  retrieval tetapi melatih ranker tradisional dengan fitur yang lebih kaya; lakukan pemilihan
+  threshold di cross-validation train sebelum mengunci validation.
+- Uji lanjutan top-k dengan skor span sama: top-3 memberi sentence recall 89,24%, sedangkan top-5
+  memberi 97,19%. Namun score seluruh validation tetap 36,16 untuk keduanya setelah threshold
+  masing-masing dituning (keduanya 2,844), jadi kalimat tambahan belum menghasilkan jawaban
+  terpilih yang lebih baik. Perintah top-5: `.venv/bin/python -m src.m1_bm25 --k 5`; prediksi di
+  `outputs/predictions/m1_bm25_top5_validation.csv`. Ini menunjukkan bottleneck varian ini ada di
+  pemilihan span / keputusan no-answer, bukan recall kalimat.
+- Uji gerbang no-answer baru: ambang diterapkan pada skor BM25 kalimat teratas (top-5 retrieval),
+  bukan skor span manual. Hasil EM 36,00; F1 36,01; score 36,00, threshold 70,773. Ini sedikit
+  lebih buruk daripada gerbang skor span (36,16) dan tidak mengalahkan baseline kosong. Prediksi
+  tersimpan di `outputs/predictions/m1_bm25_top5_bm25gate_validation.csv`; eksperimen tetap
+  validation-tuned dan tidak dipakai untuk submission.
+
+## 2026-12-22 — BM25 top-5 + HGB span ranker
+
+- Kode: `src/m1_bm25_ranker.py`. Pipeline: BM25 dari kalimat train unik → top-5 kalimat per soal
+  → semua kandidat span 1-30 kata → fitur M1 22 fitur → `HistGradientBoostingClassifier`.
+  Dataset train berisi 406.781 baris (5.077 positif; 50 negatif acak per soal, seed 0). Ranker
+  dilatih pada train; threshold probabilitas top-1 dipilih di validation.
+- Perintah: `.venv/bin/python -m src.m1_bm25_ranker --k 5`.
+- Validation n=2003: EM 36,10; F1 39,78; score 37,94; threshold 0,8779. Prediksi di
+  `outputs/predictions/m1_bm25_hgb_top5_validation.csv`.
+- Dibanding M1 HGB dituning yang tercatat (EM 37,14; F1 39,49; score 38,32), model ini menjawab
+  372 soal vs 284. EM answerable sedikit turun (7,33 vs 7,49), F1 answerable naik (13,09 vs 11,16),
+  sedangkan EM unanswerable turun (87,24 vs 89,88). Jadi BM25 + ranker terlatih membantu kecocokan
+  token jawaban, tetapi gerbang no-answer masih terlalu permisif; score tertinggal 0,38 poin.
+- Dibanding BM25 dengan aturan manual (score 36,16), ranker terlatih menambah 1,78 poin. Ini
+  mendukung dugaan bahwa pemilihan span manual adalah bottleneck. Namun eksperimen threshold memakai
+  validation, sehingga hasil final perlu CV train sebelum dipertimbangkan untuk submission.
+- Uji tambahan pemilih span berbasis kedekatan kata (`--ranker near`) pada BM25 top-5 menghasilkan
+  EM 35,90; F1 36,34; score 36,12, sedikit di bawah overlap biasa 36,16. Tambahan jendela ±5 token
+  dengan bobot manual tidak membantu; fitur proximity saja belum cukup untuk memperbaiki ranking.
+
+## 2026-12-22 — Persiapan M2 untuk test phase
+
+- File `train.jsonl` dan `validation.jsonl` yang dikirim ulang identik byte per byte dengan file lokal
+  (masing-masing 8.042 dan 2.003 baris). `test.jsonl` baru berisi 1.935 soal dan sudah ditempatkan
+  lokal di `data/raw/test.jsonl`; dataset tetap tidak dilacak Git sesuai `.gitignore`.
+- Scoring lokal sekarang mengikuti normalisasi persis dari `scoring_script.py` yang disediakan
+  kompetisi (NFKC, karakter format tak terlihat, titik pemisah ribuan, tanda baca dan simbol Unicode).
+  Contoh skor official script: M2 XLM-R large 0,812313; M2 base 0,764229; M1 tuned 0,383139; M3
+  tuned 0,655409. Perbedaan kecil dari laporan lama berasal dari normalisasi, bukan prediksi.
+- Notebook `notebooks/07_m2_span_ensemble.ipynb` disetel untuk inferensi test dengan ensemble M2
+  tiga model berbobot sama (XLM-R large seed 42 + seed 13 + mDeBERTa seed 42), konfigurasi dengan
+  score validation lama 0,8185. Model keempat tidak dipakai karena score validation 0,8167. Notebook
+  juga mengambil `test.jsonl` bila tersedia di input Kaggle/Drive dan membuat ZIP submission untuk
+  split test.
+- Checkpoint tiga model tidak ada di `models/` lokal; inferensi butuh Kaggle/Colab GPU serta akses
+  `HF_TOKEN` ke repo privat. Belum ada prediksi test yang bisa dikirim dari workspace ini. Skor
+  leaderboard di screenshot: validation tertinggi 0,9367 (baris tim kita sekitar 0,8183); test
+  tertinggi 0,8423. Kandidat M2 adalah basis terbaik untuk dikejar, tetapi perlu inferensi dan
+  submission test lewat notebook sebelum tahu posisi test kita.
+- Arah perbaikan setelah inferensi: M2 masih punya banyak kasus jawaban benar dengan batas span
+  meleset (238 dari analisis validation lama); uji post-processing batas berbasis statistik train
+  dengan CV, lalu nilai apakah bisa menaikkan EM tanpa mengorbankan F1.
+
+## 2026-12-22 — M3: eksperimen prompt v2 disiapkan (belum dijalankan)
+
+- Tujuan: mengurangi jawaban LLM yang terlalu panjang. Pada analisis sebelumnya, M3 menghasilkan
+  span terlalu panjang pada 429/2003 soal validation; M2 XLM-R large hanya 91 kasus.
+- Notebook `notebooks/08_m3_llm_kaggle.ipynb` kini membandingkan tiga kondisi dengan model Qwen2.5-7B,
+  decoding greedy, dan alignment yang sama: zero-shot v1, few-shot v1 (baseline), dan few-shot v2.
+  V2 mempertegas syarat relasi harus benar-benar disebutkan serta meminta rentang kontigu terpendek
+  yang tetap lengkap.
+- Lima contoh few-shot dan pilot tetap berasal dari train; konfigurasi dipilih pada pilot train.
+  Validation dipakai untuk mengukur hasil setelah pilihan ditetapkan.
+- Status: belum ada skor baru. Generasi perlu dijalankan di Kaggle GPU; catatan ini bukan klaim
+  peningkatan hasil.
+
+## 2026-12-22 — M2: XLM-R large dengan learning rate lebih kecil (disiapkan, belum dijalankan)
+
+- Hasil test Codabench terbaru untuk ensemble M2: Exact Match 0,6398 dan Token F1 0,7209.
+  Hasil ini di bawah validation, sehingga eksperimen berikutnya diarahkan ke generalisasi.
+- Baseline validation terkuat yang tercatat adalah XLM-R large fine-tuned dengan LR 1,5e-5,
+  3 epoch, seed 42. Perubahan seed dan ensemble sudah memberi hasil yang berdekatan, belum
+  konsisten memperbaiki model terbaik.
+- Notebook `notebooks/03_m2_train_colab.ipynb` ditambah preset `xlmr_large_lr1e-5_ep4` (run `m2_xlmr_large_squad2_lr1e-5_ep4_seed42`):
+  LR 1e-5 dan 4 epoch; model awal, seed, batch efektif, gradient checkpointing, warmup, weight
+  decay, preprocessing, dan post-processing tetap sama dengan baseline XLM-R large.
+- Checkpoint terbaik tetap dipilih berdasarkan EM validation per epoch. Skor baru belum tersedia;
+  preset harus dijalankan di Kaggle/Colab GPU dan dibandingkan dengan baseline pada validation.
+
+## 2026-12-23 — M2: sweep batas panjang jawaban tanpa training ulang (disiapkan)
+
+- Motivasi: analisis XLM-R large validation sebelumnya menunjukkan 238/2003 error batas span;
+  102 jawaban terlalu pendek, 91 terlalu panjang, dan 45 beririsan. Test Codabench terbaru
+  (EM 0,6398; F1 0,7209) juga tertinggal jauh dari validation.
+- Notebook `notebooks/04_m2_predict_colab.ipynb` sekarang menghitung logits sekali per split,
+  lalu menguji `max_answer_tokens` 30, 40, 50, dan 64 (serta nilai dari run config jika berbeda).
+  Untuk setiap cap, hasil melaporkan threshold 0, threshold validation, dan CV 5-fold per passage.
+- ZIP test dibuat per kombinasi cap/threshold. Pilihan harus berdasarkan CV validation; skor test
+  belum diketahui dan tidak digunakan untuk pemilihan.
+- Status: perubahan pipeline disiapkan dan syntax notebook diperiksa; belum dijalankan pada checkpoint
+  baru sehingga belum ada klaim peningkatan.
+
 ## 2026-12-23 — Codabench Test Phase: M3-b (Qwen2.5-7B-Instruct 4-bit, 4-shot, threshold dituning)
 
 - Notebook: `notebooks/08b_m3_llm_4bit_test.ipynb` (prediksi test saja; kode `src/m3_llm_4bit.py`, sama dengan run
@@ -4693,6 +4809,113 @@ Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan s
 5. Dilaporkan: jumlah jawaban berubah dari q7, kosong -> terjawab, terjawab -> kosong, dan seberapa sering L terpilih (seluruh soal >= 7 kata dan di antara soal yang berubah); keterangan validation (voting 4 vs 5, bootstrap berpasangan 1000x; bukan gerbang).
 6. Aturan submit tidak berubah: naik >= 0,5 diklaim, naik < 0,5 dipakai tanpa klaim, turun/sama kembali ke file terbaik sebelumnya. Bila notebook 70 gagal atau tidak selesai, tidak diulang; file terbaik saat itu menjadi penutup.
 7. Notebook 70 menyimpan checkpoint ke Drive (Colab) tiap 25 langkah dan ke Hugging Face tiap 50 langkah, sehingga sesi yang putus tidak menghilangkan kemajuan.
+
+## 2026-12-23 — Fase 37: Qwen3-14B dengan mode thinking untuk soal test >= 7 kata (protokol, ditulis 21.40 WIB, SEBELUM ada hasil)
+
+**Dasar (dihitung dari skor Codabench yang sudah tercatat, tanpa label test):**
+- Selisih skor antar-file yang hanya berbeda pada sekelompok soal memberi selisih rata-rata per soal di kelompok itu.
+  Rute 14B (78,49) vs M2 (68,03) hanya berbeda pada 996 soal >= 9 kata: 10,46 x 1935 / 996 = **sekitar +20,3 poin per soal**
+  untuk LLM dibanding M2 di soal panjang. q7 (79,65) vs V (79,37) hanya berbeda pada 257 soal 7-8 kata: 0,28 x 1935 / 257 =
+  **sekitar +2,1 poin per soal**. Lompatan sebesar itu sejalan dengan temuan Fase 9: 1.044 soal test yang tidak ada di
+  IDK-MRC/TyDiQA (median soal 13 kata, passage 126 kata) kemungkinan ditulis baru untuk kompetisi, sedangkan 891 sisanya
+  bergaya train/validation. Jadi skor ditentukan terutama oleh soal baru yang panjang (banyak soal parafrase dan multi-hop),
+  dan di sana M2 jauh tertinggal. Tafsiran ini HIPOTESIS (komposisi per soal tidak diketahui tanpa label).
+- Semua LLM sejauh ini dijalankan dengan `enable_thinking=False` (`src/m3_qwen35.prompt_text`). Mode thinking Qwen3
+  (penalaran sebelum menjawab) belum pernah diuji, padahal jenis soal baru menuntut penalaran lintas kalimat.
+- Skor tim teratas di leaderboard test: 0,8534; skor terbaik kita 0,7965 (q7).
+
+**Perubahan (satu saja):** Qwen3-14B fs2 seperti Fase 12, dengan `enable_thinking=True`. Prompt sistem, 2 contoh few-shot
+(`few_shot_examples(train, 1, 1, seed=0)`, id sama dengan Fase 12) dan `to_context_span` (MIN_SIM 0,5) tidak berubah. Kode:
+`src/m3_think.py`; notebook `notebooks/150_m3_qwen3_think_kaggle.ipynb` (Kaggle T4 x2 atau Colab) dan
+`notebooks/151_m3_think_build_local.ipynb` (lokal).
+- Model `Qwen/Qwen3-14B-AWQ` (bobot 4-bit AWQ resmi Qwen) lewat vLLM, fp16, tensor parallel = jumlah GPU. Berbeda dari Fase 12
+  (NF4 bitsandbytes lewat transformers): kuantisasi ikut berubah karena mode thinking menghasilkan ratusan token per soal dan
+  terlalu lambat dengan `generate` transformers. Dicatat sebagai keterbatasan perbandingan.
+- Decoding: setelan thinking anjuran Qwen (temperature 0,6, top_p 0,95, top_k 20, seed 0 per permintaan), maksimal 2.048 token
+  keluaran, `max_model_len` 4.096 (prompt terpanjang 1.823 token, dihitung dengan tokenizer). Bila `</think>` tidak muncul,
+  jenis = `terpotong`.
+- Data: soal test >= 7 kata (1.253 = 996 + 257), lalu 440 baris validation yang sama dengan notebook LLM lain (keterangan,
+  bukan gerbang, karena urutan validation tidak meramalkan test, Fase 28).
+
+**Aturan file (ditetapkan sekarang):** satu file `m3_think14b_q7_test`, dasar = file Codabench terbaik saat file dibuat (q7
+79,65, atau R bila skornya lebih tinggi). Untuk soal >= 7 kata, jawaban diganti jawaban thinking bila jenisnya `persis`,
+`beda_huruf`, `mirip`, atau `kosong`; jenis `terpotong` atau `dibuang` mempertahankan jawaban dasar. Soal < 7 kata (M2) tidak
+berubah. Aturan submit sama dengan Fase 34-36: naik >= 0,5 diklaim, naik < 0,5 dipakai tanpa klaim, turun atau sama kembali ke
+file terbaik sebelumnya. File penutup (upload terakhir sebelum 24 Des 12.00 WIB) = file dengan skor tertinggi.
+
+**Dilaporkan setelah run:** token keluaran (median, maks), jumlah `terpotong`, kosong % test per kelompok panjang soal, jumlah
+jawaban berubah dari dasar (kosong -> terjawab, terjawab -> kosong), 20 contoh perubahan beserta awal penalaran, validation 440
+baris thinking vs 14B fs2 (bootstrap berpasangan 1000x), lalu skor Codabench.
+
+**Risiko (HIPOTESIS):** (1) thinking bisa memperpanjang jawaban (penjelasan masuk ke jawaban); `clean_output` hanya mengambil
+baris pertama dan `to_context_span` memetakannya ke potongan context, tetapi batas span bisa melebar. (2) Sampling
+(temperature 0,6) membuat hasil tidak deterministik antar-versi vLLM. (3) Waktu belum diukur; bila perkiraan test > 3 jam,
+cakupan diturunkan ke soal >= 9 kata (dicatat bila terjadi).
+
+## 2026-12-23 — Hasil M2: XLM-R large LR 1e-5, 4 epoch + sweep batas panjang jawaban (notebook 03 dan 04, Colab)
+
+Hasil dari dua entri "disiapkan" tanggal 22-23 Des (LR lebih kecil dan sweep `max_answer_tokens`). Run
+`m2_xlmr_large_squad2_lr1e-5_ep4_seed42`; ZIP dari notebook 04 dinilai ulang lokal dengan `src.evaluate` (normalisasi resmi).
+
+| cap (token) | threshold | EM | F1 | Score validation (n = 2003) |
+|---|---|---|---|---|
+| 30 | 0 | 76,78 | 84,33 | 80,56 |
+| 30 | dituning | 77,08 | 84,41 | 80,75 |
+| 40 | 0 | 77,63 | 84,79 | 81,21 |
+| 40 | dituning | 77,93 | 84,88 | 81,41 |
+| 50 (bawaan) | 0 | 77,58 | 84,71 | 81,15 |
+| 50 (bawaan) | dituning | 77,83 | 84,75 | 81,29 |
+
+- Pembanding setara (cap 50, threshold 0): XLM-R large LR 1,5e-5, 3 epoch = 81,25. LR 1e-5 / 4 epoch = 81,15 (-0,10):
+  **tidak ada perbaikan**. Cap 40 vs 50 hanya +0,06 (threshold 0), di bawah ambang noise 0,5; cap 30 lebih buruk (-0,59)
+  karena memotong jawaban panjang. Threshold dituning memakai validation sehingga angka "dituning" optimistis.
+- File test cap 30/40/50/64 (threshold 0) hampir identik: kosong 27,5-27,6%, saling berbeda < 20 jawaban, dan berbeda dari
+  M2 3 model (Codabench 68,03) pada 268-288 jawaban. Semuanya berbeda dari q7 (79,65) pada sekitar 650 jawaban, karena
+  soal panjang di q7 dijawab voting LLM.
+- **Keputusan:** file M2 tunggal ini tidak di-submit sebagai kandidat utama. Model sejenis (M2 3 model) mendapat 68,03 di
+  test dan M2 kalah sekitar 20 poin per soal dari LLM di soal panjang (Fase 37), sedangkan validation tidak menunjukkan
+  kenaikan. Kuota submit dipakai untuk file berbasis LLM. Bila tetap di-submit untuk laporan, pilihan = cap 40 threshold 0
+  (terbaik di validation tanpa tuning), dan file terbaik harus di-upload ulang sesudahnya sebagai upload terakhir.
+
+### Hasil Codabench: M2 XLM-R large LR 1e-5, cap 40, threshold 0 (2026-12-23 21:25)
+
+Submission `m2_xlmr_large_squad2_lr1e-5_ep4_seed42_cap40_thr0_test.zip`, ID **1159801**, diunggah 2026-12-23 21:25
+(baris leaderboard #80, peserta mdlnecg): **EM 64,60, F1 73,41, Score 69,01**.
+- Pembanding M2 3 model (ID 1130559): EM 63,98, F1 72,09, Score 68,03, jadi **+0,98 Score** (+0,62 EM, +1,32 F1).
+  Di validation model tunggal ini lebih rendah dari ensemble 3 model (81,21 vs 81,85), tetapi di test sedikit lebih tinggi:
+  urutan validation dan test kembali tidak sejalan (sama dengan Fase 28). Salah satu kemungkinan (HIPOTESIS): file ini lebih
+  jarang kosong (27,6% vs 33,7%), dan soal test tampaknya lebih jarang tak terjawab dibanding validation.
+- Masih jauh di bawah file terbaik q7 (79,65; selisih -10,64), jadi **tidak dipakai sebagai file penutup**. Upload terakhir
+  sebelum penutupan harus file dengan skor tertinggi.
+
+### Fase 37 — hasil (23 Des 2026, malam)
+
+Notebook 150 (Kaggle T4 x2) selesai; notebook 151 dijalankan lokal.
+
+- Test ≥7 kata: 1253/1253 selesai dalam 1667 s. Jenis: persis 961, kosong 259, mirip 23, beda_huruf 9, terpotong 1. Kosong 20,8%.
+- Validasi 440 baris: Score thinking **69,52** vs 14B fs2 69,61 (selisih −0,08; CI95 bootstrap [−3,72; +3,58], jadi tidak berbeda nyata). Voting 4 LLM 71,42.
+- Pada soal yang gold-nya terjawab (264): thinking 61,70 vs 14B 70,16 (lebih buruk). Pada soal gold kosong (176): 81,25 vs 68,75 (lebih baik). Thinking mengosongkan 41,6% (gold 40,0%, 14B 30,7%): keputusan kosong lebih terkalibrasi, tetapi span jawaban lebih lemah.
+- File `m3_think14b_q7_test` (q7 dengan jawaban ≥7 kata diganti thinking): 288 baris berubah, **kosong→terjawab 8, terjawab→kosong 74**. Kosong naik 19,6% → 23,0%.
+
+Kesimpulan: thinking tunggal tidak lebih baik dari 14B tanpa thinking, dan menggantikan voting 4 LLM dengan satu model berisiko turun dari q7 (79,65). Aturan Fase 37 berlaku: kalau skor Codabench tidak naik ≥0,5, file q7 dipakai kembali sebagai upload terakhir. Skor Codabench belum ada.
+
+### Fase 37 — skor Codabench
+
+`m3_think14b_q7_test.zip` (ID 1160312, 23 Des 2026 22:39): **Score 0,8128** (EM 0,7654, F1 0,8602), naik +1,63 dari q7 (0,7965) dan menjadi skor tertinggi tim. Prediksi sebelum submit (turun dari q7) **salah**. Dugaan: test punya proporsi soal tak terjawab lebih tinggi daripada validasi, dan keputusan kosong thinking lebih terkalibrasi (di validasi: gold kosong 81,25 vs 68,75). Bukti: 74 terjawab→kosong vs 8 kosong→terjawab menaikkan skor.
+
+### Fase 38 — q7 + gerbang kosong dari thinking (notebook 152, CPU)
+
+Alasan: Fase 37 naik ke 0,8128 dan bukti di validasi (440 baris, 4 LLM + thinking) menunjukkan keputusan "kosong" dari thinking yang menolong. Analisis validasi (sebelum file dibuat): 14B 69,60; thinking 69,52; voting 4 LLM 71,40; voting 5 suara (thinking sebagai suara ke-5) 71,37 (tidak menambah); **voting 4 LLM + kosong bila thinking kosong 72,06** (+0,66); pada soal gold kosong (176): 72,16 → 84,09.
+Aturan: file = `m3_vote4_q7_test` (q7), tetapi pada soal ≥7 kata yang jenis thinking-nya "kosong", jawaban dikosongkan. Soal lain dan span jawaban tidak berubah. Tidak ada label test dipakai. Skor test akan dicatat setelah submit; klaim hanya bila naik ≥0,5 dari 0,8128.
+
+### Ringkasan skor tertinggi tim (diperbarui 23 Des 2026, 22:55)
+
+| Peringkat | File | Score Codabench | ID |
+|---|---|---|---|
+| 1 (terbaik tim) | `m3_think14b_q7_test.zip` (Fase 37: q7 dengan jawaban soal ≥7 kata diganti Qwen3-14B thinking) | **0,8128** (EM 0,7654 / F1 0,8602) | 1160312 |
+| 2 | `m3_vote4_q7_test.zip` (voting 4 LLM + M2 di soal pendek) | 0,7965 | 1158612 |
+
+File ini harus menjadi upload terakhir sebelum penutupan (24 Des 2026 12:00 WIB) kecuali ada file yang mengalahkannya (kandidat: `m3_q7_thinkgate_test.zip`, Fase 38, belum disubmit).
 
 ## 2026-12-23 — Fase 39: self-consistency Qwen3-14B thinking, 5 sampel per soal (protokol, ditulis sebelum ada hasil)
 

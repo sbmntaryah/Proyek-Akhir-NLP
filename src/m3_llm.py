@@ -29,6 +29,19 @@ SYSTEM_PROMPT = (
     "Jawab pertanyaan hanya berdasarkan teks yang diberikan, bukan pengetahuanmu sendiri."
 )
 
+SYSTEM_PROMPT_V2 = (
+    "Kamu adalah sistem ekstraksi jawaban dari bacaan bahasa Indonesia. "
+    "Jawab hanya berdasarkan teks dan pastikan hubungan yang ditanyakan benar-benar dinyatakan; "
+    "kemunculan entitas terkait saja tidak cukup. Keluarkan tepat satu rentang teks kontigu yang "
+    "paling pendek tetapi tetap lengkap menjawab pertanyaan. Jangan sertakan kalimat pengantar, "
+    "subjek yang tidak ditanyakan, alasan, definisi tambahan, sinonim, atau alternatif. Jika "
+    "keterangan diperlukan agar jawaban lengkap atau tidak ambigu, pertahankan keterangan itu. "
+    "Untuk tanggal/tahun/angka, jangan tambahkan kata seperti 'pada tahun' kecuali memang ditanya. "
+    "Untuk mengapa/bagaimana, salin klausa terkecil yang menjawab sebab/cara. Salin ejaan, "
+    "kapitalisasi, dan tanda baca apa adanya; jangan beri penjelasan atau format tambahan. "
+    f"Jika jawaban tidak ada, keluarkan persis {NO_ANSWER}."
+)
+
 USER_TEMPLATE = (
     "Teks:\n{context}\n\n"
     "Pertanyaan: {question}\n\n"
@@ -54,9 +67,15 @@ def shot_answer(x):
     return x["answers"][0]["text"]
 
 
-def build_messages(x, shots=()):
-    """Pesan chat untuk satu soal. Contoh few-shot dimasukkan sebagai giliran user/assistant."""
-    msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
+def build_messages(x, shots=(), prompt_version="v1"):
+    """Pesan chat untuk satu soal; v2 menekankan rentang inti terpendek yang tetap lengkap."""
+    if prompt_version == "v1":
+        system = SYSTEM_PROMPT
+    elif prompt_version == "v2":
+        system = SYSTEM_PROMPT_V2
+    else:
+        raise ValueError(f"prompt_version tidak dikenal: {prompt_version}")
+    msgs = [{"role": "system", "content": system}]
     for s in shots:
         msgs.append({"role": "user", "content": user_message(s["context"], s["question"])})
         msgs.append({"role": "assistant", "content": shot_answer(s)})
@@ -288,4 +307,3 @@ if __name__ == "__main__":
     ap.add_argument("--tokenizer", default=None)
     a = ap.parse_args()
     _check(a.split, a.tokenizer)
-    

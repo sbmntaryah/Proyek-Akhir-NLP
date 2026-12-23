@@ -1,0 +1,37 @@
+{
+ "model": "Qwen/Qwen3-14B-AWQ",
+ "sampling": {
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "seed": 0
+ },
+ "max_new_tokens": 2048,
+ "vllm": "0.35.0",
+ "ringkasan": {
+  "semua_440": {
+   "n": 440,
+   "EM": 65.23,
+   "F1": 73.81,
+   "score": 69.52,
+   "dijawab_%": 58.4,
+   "terpotong": 1
+  },
+  "subset300": {
+   "n": 300,
+   "EM": 64.0,
+   "F1": 73.1,
+   "score": 68.55,
+   "dijawab_%": 59.3,
+   "terpotong": 0
+  },
+  "val_>=9_kata": {
+   "n": 173,
+   "EM": 66.47,
+   "F1": 73.14,
+   "score": 69.81,
+   "dijawab_%": 55.5,
+   "terpotong": 1
+  }
+ }
+}
