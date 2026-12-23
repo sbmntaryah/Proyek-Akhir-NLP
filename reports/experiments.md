@@ -2250,3 +2250,16 @@ min_samples_leaf 100, max_iter 500):
   decay, preprocessing, dan post-processing tetap sama dengan baseline XLM-R large.
 - Checkpoint terbaik tetap dipilih berdasarkan EM validation per epoch. Skor baru belum tersedia;
   preset harus dijalankan di Kaggle/Colab GPU dan dibandingkan dengan baseline pada validation.
+
+## 2026-12-23 — M2: sweep batas panjang jawaban tanpa training ulang (disiapkan)
+
+- Motivasi: analisis XLM-R large validation sebelumnya menunjukkan 238/2003 error batas span;
+  102 jawaban terlalu pendek, 91 terlalu panjang, dan 45 beririsan. Test Codabench terbaru
+  (EM 0,6398; F1 0,7209) juga tertinggal jauh dari validation.
+- Notebook `notebooks/04_m2_predict_colab.ipynb` sekarang menghitung logits sekali per split,
+  lalu menguji `max_answer_tokens` 30, 40, 50, dan 64 (serta nilai dari run config jika berbeda).
+  Untuk setiap cap, hasil melaporkan threshold 0, threshold validation, dan CV 5-fold per passage.
+- ZIP test dibuat per kombinasi cap/threshold. Pilihan harus berdasarkan CV validation; skor test
+  belum diketahui dan tidak digunakan untuk pemilihan.
+- Status: perubahan pipeline disiapkan dan syntax notebook diperiksa; belum dijalankan pada checkpoint
+  baru sehingga belum ada klaim peningkatan.
