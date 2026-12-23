@@ -3397,3 +3397,87 @@ Seluruh Fase 7-9 tidak menghasilkan konfigurasi yang lebih baik dari ensemble 3 
 - Dugaan (belum diuji): M1/M2 dilatih pada distribusi train sehingga lebih peka terhadap soal dan passage test yang
   lebih panjang, sedangkan M3 hanya memakai 4 contoh. Hanya satu submission; tanpa label test interval
   kepercayaan tidak bisa dihitung. Tidak ada penyesuaian yang dilakukan berdasarkan test.
+
+## 2026-12-23 — M3-ft: QLoRA fine-tuning Qwen2.5-7B-Instruct di train (protokol, ditulis sebelum run)
+
+**Motivasi.** M3-b (few-shot, tanpa training) 65,54 di validation; analisis galat: jawaban terlalu panjang dibanding
+konvensi anotasi dan terlalu sering menjawab. Keduanya konvensi format dan kalibrasi yang bisa dipelajari dari
+8.042 contoh train, sedangkan 4 contoh few-shot tidak cukup. LoRA/QLoRA M3 ada di daftar "belum dijalankan" Fase 6.
+Di test M3-b tidak turun (65,81) sementara M2 turun 13,8; HIPOTESIS: fine-tuning di train bisa menaikkan validation
+tetapi mengurangi ketahanan itu, karena model belajar gaya soal train.
+
+**Kode.** `src/m3_qlora.py` (training; prompt, `NULL`, generasi, post-processing dari `src/m3_llm_4bit.py`),
+`notebooks/22_m3_qlora_kaggle.ipynb` (Kaggle T4). Cek CPU dengan Qwen2.5-0.5B-Instruct (`python -m src.m3_qlora smoke`):
+label = token target persis, logit `logits_to_keep` = logit penuh (selisih 0), loss turun saat overfit satu batch,
+adapter tersimpan, generasi zero-shot + `p_noans` jalan. Simulasi CPU bagian evaluasi/submission notebook dengan
+output palsu: 4 ZIP lolos `make_submission`.
+
+**Setelan (dikunci sekarang).**
+- Data latih: `train.jsonl` saja. Prompt = prompt M3-b tanpa contoh few-shot; target = teks gold pertama atau `NULL`,
+  diakhiri `<|im_end|>`; loss hanya di token target. Contoh > 2048 token dibuang (dengan tokenizer Qwen2.5: 0).
+  Token per contoh median 424, p95 636; total 3,57 juta token.
+- Qwen2.5-7B-Instruct 4-bit NF4 (fp16 compute), LoRA r 16, alpha 32, dropout 0,05, semua proyeksi linear
+  (q, k, v, o, gate, up, down); adapter fp32; gradient checkpointing.
+- 1 epoch, AdamW LR 2e-4 (warmup 3% lalu cosine), weight decay 0, clip 1,0, batch efektif >= 16 soal
+  (micro-batch berpanjang mirip, <= 4096 token), seed 42; sekitar 415 step.
+- Batas waktu training 3 jam: kecepatan diukur pada 10 step pertama; bila 1 epoch diperkirakan > 3 jam, step dipotong
+  agar muat (step sudah diacak, jadi yang dibuang subset acak) dan porsi data dicatat.
+- Inferensi: zero-shot, greedy, `max_new_tokens` 64, `p_noans` dari token pertama, `snap_to_context`.
+  Versi utama **tanpa** `trim_span` (model belajar gaya gold); dengan `trim_span` sebagai ablation.
+- Threshold: `best_threshold` di validation penuh (sama dengan M3-b); CV 5-fold per passage dilaporkan sebagai
+  perkiraan tanpa bias tuning.
+
+**Perbandingan (lokal, setelah run).** Paired bootstrap 1000x (`src/paired_bootstrap.py`), noise 0,5:
+M3-ft (threshold dituning) vs M3-b dituning (65,54) dan vs Qwen3-1.7B (63,43); juga skor passage >= 100 kata.
+
+**Aturan submission test (dikunci sekarang).** ZIP M3-ft *tuned* disubmit sekali sebagai entri M3 hanya jika
+M3-ft terbukti lebih baik dari M3-b di validation; skor test dilaporkan apa pun hasilnya. ZIP thr0 tidak disubmit.
+Submission **terakhir** sebelum fase ditutup tetap ensemble M2 3 model (ID 1130559, test 68,03), kecuali ada
+konfigurasi yang terbukti lebih baik dari 81,85 di validation. Tidak ada pilihan yang dibuat dari skor test.
+
+### Hasil M3-ft (Kaggle T4, kernel `shofie/22-m3-qlora-kaggle` v1, selesai 2026-12-23 07:02)
+
+- Training: 8.034 contoh (8 dibuang > 2048 token), 40,4 juta parameter LoRA. Perkiraan 1 epoch 3,83 jam > batas 3 jam,
+  jadi step dipotong 417 -> 326 (sesuai protokol): **6.284 soal = 78% train**, 177,9 menit. Loss 0,40 (step 10) ->
+  sekitar 0,08-0,14 di akhir; tidak ada step dengan loss tak hingga; memori GPU puncak 6,5 GB.
+- Inferensi validation dan test masing-masing sekitar 33 menit (batch 16, zero-shot).
+- Skor dihitung ulang lokal dari `raw_validation.jsonl` (CSV kernel = hasil hitung ulang).
+
+| konfigurasi (validation) | EM | F1 | Score | EM answerable | EM unanswerable | dijawab |
+|---|---|---|---|---|---|---|
+| tanpa trim, threshold 0 | 76,14 | 82,89 | 79,51 | 66,61 | 93,07 | 62,3% |
+| **tanpa trim, threshold 0,454 (dituning; utama)** | 76,39 | 83,12 | **79,75** | 66,15 | 94,59 | 59,5% |
+| tanpa trim, CV 5-fold (perkiraan jujur) | 76,29 | 83,04 | 79,66 | 66,15 | 94,31 | 59,7% |
+| dengan `trim_span`, dituning (ablation) | 76,29 | 83,05 | 79,67 | 65,99 | 94,59 | 59,5% |
+
+Paired bootstrap 1000x (M3-ft dituning dikurangi pembanding; noise 0,5):
+
+| pembanding | Score | selisih | interval 95% | putusan |
+|---|---|---|---|---|
+| M3-b dituning | 65,54 | +14,21 | [+12,47; +16,08] | **terbukti lebih baik** |
+| M3-b threshold 0 | 63,38 | +16,37 | [+14,42; +18,19] | terbukti lebih baik |
+| Qwen3-1.7B fs2 | 63,43 | +16,32 | [+14,46; +18,20] | terbukti lebih baik |
+| M2 XLM-R large `xl42` (tunggal) | 81,25 | -1,50 | [-2,86; +0,00] | tidak terbukti berbeda |
+
+Per panjang passage (angka titik, tanpa uji): < 50 kata 80,74 (M3-b 67,69; `xl42` 83,63); 50-99 80,33 (65,08; 82,11);
+100-149 76,74 (65,02; 78,44); >= 150 kata (n=164) 79,36 (61,81; 74,01). Median panjang jawaban = gold (2 kata).
+
+**Test.** `make_submission` OK; kosong 742 (38,35%), semua jawaban terisi substring context; berbeda dari ZIP M3-b test
+pada 772 dari 1.935 soal. Sesuai protokol, M3-ft terbukti lebih baik dari M3-b, jadi ZIP
+`m3ft_qwen2.5-7b-instruct_qlora_tuned_test.zip` memenuhi syarat untuk disubmit sebagai entri M3. Disubmit 2026-12-23.
+- Hasil Codabench (test phase): **Score 0,6829**. EM/F1 per metrik dan ID submission belum dicatat.
+
+### Pengamatan
+
+- Fine-tuning menutup sebagian besar jarak M3 ke M2: 65,54 -> 79,75 (M2 ensemble 81,85; `xl42` 81,25), padahal hanya
+  78% train dan 1 epoch. Kenaikan terbesar ada di soal answerable (konvensi batas span) dan unanswerable (kalibrasi).
+- Threshold hampir tidak berpengaruh (0,454; +0,24 vs threshold 0): model hasil fine-tuning sudah terkalibrasi untuk
+  keputusan menjawab, berbeda dengan M3-b (threshold 12,17; +2,16).
+- `trim_span` tidak lagi membantu (-0,08), sesuai dugaan bahwa model sudah belajar gaya span gold.
+- Pada passage >= 150 kata M3-ft di atas `xl42` (79,36 vs 74,01; n=164, tanpa uji signifikansi). HIPOTESIS: LLM
+  dengan konteks penuh tidak terganggu pemotongan window/stride seperti model encoder.
+- Test: M3-ft 68,29 vs validation 79,75 (-11,46). M3-ft ikut turun di test seperti M2 (81,85 -> 68,03, -13,82), berbeda
+  dengan M3-b yang tidak turun (65,54 -> 65,81). Ini sesuai hipotesis di protokol: fine-tuning di train menaikkan skor
+  (test +2,48 dari M3-b) tetapi mengurangi ketahanan terhadap pergeseran distribusi. HIPOTESIS, belum diuji tanpa label.
+- M3-ft 68,29 vs M2 ensemble 68,03: +0,26 di test. Satu submission per model dan tanpa label test, jadi selisih ini
+  tidak bisa diuji dan kemungkinan di bawah noise; di validation M2 lebih tinggi (81,85 vs 79,75).
