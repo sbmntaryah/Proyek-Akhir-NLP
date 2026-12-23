@@ -15,8 +15,9 @@ Dibuat dari CSV prediksi di `outputs/` dan skor Codabench yang tercatat di `repo
 | 14B + penjaga verifier (gate) |  | 72,35 | 80,90 | 76,63 | -1,86 | 8,60 | 1511 | 424 | 21,90 | 135 | 499 |
 | Self-training C3 | 1156292 | 73,23 | 81,66 | 77,45 | -1,04 | 9,42 | 1535 | 400 | 20,70 | 134 | 374 |
 | V: voting empat LLM (>=9 kata) | 1157585 | 75,19 | 83,54 | 79,37 | 0,88 | 11,34 | 1521 | 414 | 21,40 | 74 | 496 |
+| q7: V + voting empat LLM untuk soal 7-8 kata | 1158612 | 75,25 | 84,05 | 79,65 | 1,16 | 11,62 | 1555 | 380 | 19,60 | 186 | 608 |
 
-EM/F1 dan ID dari hasil Codabench yang tercatat. Kolom "beda_dari_*" = jumlah jawaban yang berbeda dari file 78,49 dan dari file 68,03 (normalisasi huruf besar-kecil dan tanda baca). **Terbaik saat ini: V (voting empat LLM), 79,37.**
+EM/F1 dan ID dari hasil Codabench yang tercatat. Kolom "beda_dari_*" = jumlah jawaban yang berbeda dari file 78,49 dan dari file 68,03 (normalisasi huruf besar-kecil dan tanda baca). **Terbaik saat ini: q7 (voting empat LLM untuk soal >= 7 kata), 79,65; naik 0,28 dari V (79,37), di bawah ambang derau 0,5 sehingga tidak diklaim sebagai peningkatan.**
 
 ## 2. File test yang sudah dibuat tetapi belum atau tidak punya skor Codabench (diagnostik tanpa label)
 | percobaan | skor Codabench | terjawab | kosong | kosong_pct | beda_dari_78_49 | beda_dari_68_03 |
@@ -29,6 +30,7 @@ EM/F1 dan ID dari hasil Codabench yang tercatat. Kolom "beda_dari_*" = jumlah ja
 | A: LLM memutuskan, span M2 | belum/tidak ada | 1525 | 410 | 21,20 | 385 | 280 |
 | B: cadangan substring | belum/tidak ada | 1525 | 410 | 21,20 | 17 | 501 |
 | S: kosongkan selektif | belum/tidak ada | 1519 | 416 | 21,50 | 5 | 503 |
+| q5: V + voting empat LLM untuk soal 5-8 kata (tidak disubmit) | belum/tidak ada | 1562 | 373 | 19,30 | 340 | 762 |
 
 ## 3. Model LLM: validation 440 baris (300 acak + 173 soal >= 9 kata) dan test 996 soal >= 9 kata
 | model | n | Score 440 | Score subset 300 | Score >=9 kata (173) | Score berjawaban | benar kosong % | kosong val % | gold kosong val % | test 996 kosong % | test 996 sepakat dg 14B % | test 996 jawab persis % |

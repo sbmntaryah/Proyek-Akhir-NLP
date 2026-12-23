@@ -7,3 +7,4 @@ Self-training C2,belum/tidak ada,1475,460,23.8,194,314
 "A: LLM memutuskan, span M2",belum/tidak ada,1525,410,21.2,385,280
 B: cadangan substring,belum/tidak ada,1525,410,21.2,17,501
 S: kosongkan selektif,belum/tidak ada,1519,416,21.5,5,503
+q5: V + voting empat LLM untuk soal 5-8 kata (tidak disubmit),belum/tidak ada,1562,373,19.3,340,762

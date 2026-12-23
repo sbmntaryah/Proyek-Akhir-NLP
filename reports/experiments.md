@@ -3959,3 +3959,21 @@ Baris validation < 9 kata dengan prediksi lengkap: 267. Keempat LLM sepakat (set
 
 **Keputusan menurut aturan:** syarat minimal 15 soal terpenuhi (24), tetapi Score LLM (32,63) tidak lebih besar dari Score M2 (68,65); **GAGAL**. Tidak ada `m3_vote4_q7plus_test.zip`; yang disubmit tetap q7 (`m3_vote4_q7_test.zip`). **Hasil: negatif.** Catatan baca: n kecil (24) dan tanpa interval; validation selama ini memihak M2 dan tidak memprediksi test (Fase 28), jadi hasil ini adalah sinyal di validation saja, bukan prediksi untuk test. Aturan tidak diubah, dan tidak ada varian lain setelah ini.
 
+### Fase 32: hasil Codabench file q7 (voting empat LLM untuk soal 7-8 kata), 23 Des 2026
+
+Submission `m3_vote4_q7_test.zip`, ID **1158612**, diunggah 2026-12-23 18:05: **EM 75,25, F1 84,05, Score 79,65** (leaderboard 0,7965). Pembanding V (ID 1157585): EM 75,19, F1 83,54, Score 79,37. **Selisih: +0,06 EM, +0,51 F1, +0,28 Score.** Hanya 115 dari 1.935 jawaban berbeda dari V (5,9%; 43 kosong -> terjawab, 9 terjawab -> kosong, 63 terjawab -> jawaban lain).
+
+**Keputusan menurut aturan Fase 32 (ditulis sebelum hasil):** naik 0,28 < 0,5, jadi q7 **boleh dipakai sebagai file akhir tetapi tidak diklaim sebagai peningkatan**; **berhenti memperluas rute: q5 tidak disubmit.** Selisih +0,28 berada di dalam ambang derau 0,5 yang dipakai di seluruh proyek, tanpa interval kepercayaan (satu submission per file; label test tidak ada). Naiknya hampir seluruhnya di F1 (+0,51) bukan EM (+0,06), yang searah dengan jawaban baru yang lebih panjang atau lebih lengkap dari jawaban M2 (HIPOTESIS, tidak diuji). Risiko seleksi pada test: V dan q7 dipilih setelah melihat leaderboard (dua kandidat yang dinilai di test untuk perubahan ini).
+
+**Posisi pada saat ini:** q7 adalah skor tertinggi sekaligus upload terakhir (18:05), sehingga q7 memenuhi aturan "upload terakhir = file terbaik" selama tidak ada upload lain sesudahnya. Bila ada upload lain sebelum penutupan, unggah ulang `m3_vote4_q7_test.zip` sebagai upload terakhir dan tandai ID 1158612 "chosen". V (79,37) dan q7 (79,65) dianggap setara dalam laporan; q7 dipilih karena nilai titiknya tertinggi dan itu bukan klaim peningkatan.
+
+**Varian lain Fase 32:** q5 (277 jawaban berubah dari V) tidak dibuat sebagai submission; q7+ (Fase 33) gagal di gerbang validation (n = 24, Score LLM 32,63 vs M2 68,65) sehingga tidak ada file.
+
+### Rekap terjawab vs kosong (1.935 soal test): V, q7, q5 (dihitung dari file, 2026-12-23)
+
+| File | Kosong | Terjawab | % kosong | 1-4 kata (252) | 5-6 kata (430) | 7-8 kata (257) | >= 9 kata (996) |
+|---|---|---|---|---|---|---|---|
+| V (79,37) | 414 | 1.521 | 21,4% | 79 kosong | 108 kosong | 99 kosong | 128 kosong |
+| q7 (79,65) | 380 | 1.555 | 19,6% | 79 | 108 | 65 | 128 |
+| q5 (tidak disubmit) | 373 | 1.562 | 19,3% | 79 | 101 | 65 | 128 |
+
