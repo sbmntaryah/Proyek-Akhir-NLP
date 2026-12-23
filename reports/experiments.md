@@ -3923,3 +3923,23 @@ Pengecekan (lulus untuk kedua file): 1.935 baris, id lengkap dan unik; format zi
 
 **Urutan submit (aturan Fase 32 di atas):** `q7` dulu; naik >= 0,5 dari 79,37 -> `q5`; naik < 0,5 -> boleh jadi file akhir tanpa klaim peningkatan; sama atau turun -> kembali ke V. Pengguna yang mengirim; skor dinilai dari leaderboard.
 
+## 2026-12-23 — Fase 33: varian q7+ (q7 ditambah penggantian jawaban M2 di soal 5-6 kata bila keempat LLM sepakat) (protokol, ditulis dan di-commit SEBELUM hasil apa pun dilihat)
+
+**Latar belakang:** q7 (Fase 32) mengganti M2 dengan voting empat LLM di soal 7-8 kata. Soal 5-6 kata belum diubah di q7. q5 mengubah semuanya sekaligus (277 jawaban dari V). Varian ini lebih konservatif: hanya mengubah soal 5-6 kata saat keempat LLM bersepakat.
+
+**Varian (satu file, tanpa GPU, tanpa slot submit tambahan): `m3_vote4_q7plus_test.zip`**
+- Dasar: `m3_vote4_q7_test`.
+- Untuk soal 5-6 kata: jawaban M2 diganti **hanya bila** keempat LLM (Qwen3-14B fs2, Qwen3-8B fs2, Qwen3-14B "tipe", Qwen2.5-14B fs2) menghasilkan jawaban yang sama persis setelah `normalize()`, termasuk sama-sama kosong, **dan** berbeda dari jawaban M2 setelah `normalize()`. Teks yang dipakai: jawaban Qwen3-14B fs2.
+- Soal lain tidak berubah dari q7.
+
+**Uji di validation (gerbang; notebook 67, lokal):**
+- Baris: validation < 9 kata yang punya prediksi keempat LLM dan M2 (sekitar 267 dari 440 baris yang dijalankan LLM).
+- Dipilih: baris yang keempat LLM sepakat dan berbeda dari M2.
+- Dilaporkan: jumlah soal, Score M2, Score LLM (jawaban Qwen3-14B), jumlah soal LLM menang / kalah / seri (per baris), dipisah antara LLM menjawab dan LLM kosong. Sebagai keterangan tambahan (bukan gerbang) juga untuk subset 5-6 kata.
+- **Aturan:** LOLOS bila minimal 15 soal **dan** Score LLM > Score M2 pada baris itu. Selain itu GAGAL, dan file yang disubmit adalah q7. Aturan dan varian tidak diubah setelah hasil dilihat.
+- Catatan: validation selama ini memihak M2 (urutan model di validation terbalik terhadap test, Fase 28); bila kesepakatan LLM menang di sana, itu sinyal yang cukup baik, tetapi bukan bukti untuk test.
+
+**Bila LOLOS:** zip dibuat dan dicek seperti q7 (1.935 baris, id lengkap dan unik, format sama dengan V, jawaban potongan persis dari context, tidak ada perubahan di luar soal 5-6 kata, jumlah berubah dari q7, kosong -> terjawab, terjawab -> kosong, 20 contoh acak). **Bila gagal:** tidak ada file.
+**Batas:** setelah ini tidak ada varian lain. **Jangan diklaim:** bila q7+ lebih tinggi dari q7 di leaderboard, bagian yang berasal dari q7 dan dari tambahan 5-6 kata tidak dapat dipisahkan (dua perubahan ke V dalam satu file).
+**Harapan (HIPOTESIS):** jumlah soal yang berubah hanya puluhan, jadi tambahan skor kecil.
+
