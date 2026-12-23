@@ -4228,3 +4228,16 @@ Setelah P1 turun (78,24), disimpulkan bahwa thinking bukan jawaban untuk soal pe
 5. Cek file seperti q7 (id lengkap, tidak ada perubahan di luar cakupan, jawaban potongan persis context, format zip sama). Dilaporkan jumlah jawaban berubah dan arah kosong/terjawab.
 6. **Aturan keputusan:** naik >= 0,5 dari 81,28 -> klaim; < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking. File S (seed) nantinya hanya untuk soal jenis baru bila D naik. Tidak disubmit sebelum tabel langkah 3 dan contohnya dilihat pengguna.
 **Yang harus dilaporkan (deklarasi dan keterbatasan):** teks soal dan context test (tanpa jawaban) dipakai sebagai data tidak berlabel untuk melatih classifier asal-soal (penggunaan transduktif; tidak ada gold test, tidak ada jawaban test). Classifier membedakan train dari test, sehingga bisa menangkap perbedaan bentuk atau format yang tidak berkaitan dengan siapa yang menjawab lebih baik (dugaan: ini bisa menjadi alasan hasil D mengecewakan).
+
+### Hasil Fase 42 (D): notebook 80 (dijalankan pengguna lokal; kode tidak berubah; hasilnya **sama persis (byte per byte)** dengan dry-run saya sebelumnya; berkas di `outputs/m3_domain_route/`, zip di `submissions/`)
+| Panjang soal test | Soal | Jenis lama (skor > ambang 0,4927) | % |
+|---|---|---|---|
+| 1-4 kata | 252 | 224 | 88,9 |
+| 5-6 kata | 430 | 371 | 86,3 |
+| 7-8 kata | 257 | 155 | 60,3 |
+| >= 9 kata | 996 | 96 | 9,6 |
+| Semua | 1.935 | 846 | 43,7 |
+Median skor "lama": validation 0,686; test 0,388 (sebaran: validation [5,10,25,50,75,90 persen] = 0,433 0,493 0,595 0,686 0,759 0,812; test = 0,059 0,084 0,163 0,388 0,681 0,770).
+**File `m3_domain_route_test`:** 251 soal >= 7 kata jenis lama memakai jawaban M2 tiga model; **108 jawaban berubah** dari file thinking (kosong -> terjawab 25, terjawab -> kosong 35, span berbeda 48); kosong di cakupan 36,7% -> 40,6%; kosong seluruh file 23,6%. Cek file seperti q7 lolos (id lengkap 1.935, tidak ada perubahan di luar cakupan, jawaban potongan persis context, format zip sama). Belum ada skor Codabench.
+**Pemeriksaan contoh (15 acak per jenis, seed 0; `examples15_each.csv`):** jenis baru tampak sebagai soal panjang bergaya cerita atau berita; pemisahan **tidak bersih di dekat ambang** (skor 0,50-0,60): beberapa "lama" mirip cerita buatan dan beberapa "baru" mirip Wikipedia.
+**Bukti yang tidak mendukung penuh hipotesis D (dicatat sebelum hasil Codabench):** pada langkah q7, voting 4 LLM menggantikan M2 pada soal 7-8 kata (60,3% di antaranya jenis lama menurut classifier ini) dan Score naik +0,28, bukan turun; jadi M2 belum tentu lebih baik pada soal 7-8 kata jenis lama. P1 hanya membuktikan thinking buruk pada soal 5-6 kata, area yang tidak disentuh file D. **Belum disubmit; menunggu penilaian atas tabel dan contoh.**
