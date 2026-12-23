@@ -4339,3 +4339,14 @@ Waktu protokol: lihat waktu commit.
    - **ST_D**: soal jenis lama yang >= 7 kata (251 soal, cakupan D) memakai jawaban D (jawaban M2 di sana); sisanya sama dengan ST_think (dipakai bila D > 81,28).
 4. Pengecekan seperti q7: 1.935 baris, id lengkap, format zip sama dengan q7, jawaban berubah harus potongan persis context. Dilaporkan: jumlah berubah dari file thinking dan dari S, arah kosong/terjawab, berapa soal dengan perubahan beda panjang saja (tidak dihitung ulang di sini).
 5. Tidak diunggah oleh saya; dua file zip dibuat, pengguna memilih satu sesuai hasil D. Aturan klaim tetap: naik >= 0,5 dari 81,28 diklaim; < 0,5 boleh dipakai tanpa klaim; sama atau turun kembali ke file thinking. Unggahan terakhir sebelum Codabench ditutup harus file dengan skor tertinggi (PDF 4.3: skor terakhir yang dinilai).
+
+### Hasil notebook 83 (ST, dua versi), dijalankan pengguna (2026-12-24)
+
+Hasil identik dengan uji coba saya di folder sementara. Salinan penilaian di notebook sama dengan `data/raw/scoring_script.py` pada 5 kasus uji. Penengah: dipilih S 176 soal, voting q7 52 soal; di 50 soal sasaran S sudah sama dengan q7. File: `submissions/m3_st_think_test.zip` dan `submissions/m3_st_d_test.zip` (1.935 baris, format zip sama dengan q7, jawaban berubah semuanya potongan persis context).
+
+| File | Beda dari thinking | kosong->terjawab | terjawab->kosong | lain | Beda dari S | Kosong file % |
+|---|---|---|---|---|---|---|
+| `m3_st_think_test` | 167 | 19 | 10 | 138 | 52 (7 / 0 / 45) | 22,6 |
+| `m3_st_d_test` | 251 | 40 | 39 | 172 | 152 (30 / 31 / 91) | 23,0 |
+
+ST_D berbeda dari ST_think di 100 soal, semuanya di cakupan D (251 soal jenis lama >= 7 kata). Belum ada yang diunggah ke Codabench; skor tidak diketahui.
