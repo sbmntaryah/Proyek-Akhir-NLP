@@ -4740,3 +4740,10 @@ sepakat soal jawab/kosong pada 1.159 dari 1.253 soal (92,5%).
 
 Pengamatan: keputusan kosong hampir tidak dipengaruhi derau sampling, sehingga HIPOTESIS awal hanya terdukung sebagian; kenaikan kecil di
 validation datang dari soal berjawaban. Skor Codabench: menunggu.
+
+### Tambahan Fase 39: B + aturan R (2026-12-24 06.16 WIB, eksploratif, di luar protokol Fase 39)
+
+Aturan batas jawaban R (Fase 34, dari train saja) dipasang tanpa perubahan pada B (`src/m3_trim_apply.py`). Validation 440 baris:
+70,54 -> **71,36**, +0,83 [+0,26; +1,56], terbukti lebih baik; 11 jawaban berubah (7 naik, 1 turun, 3 tetap). Keterbatasan: R sebelumnya
+sudah lolos gerbang di 440 baris yang sama (Fase 34), jadi ini bukan bukti independen, dan hanya 11 jawaban yang berubah.
+Test: 27 jawaban berubah dari `m3_selfconsB_test`; file `m3_selfconsB_trim_test.zip`. Skor Codabench: menunggu.
