@@ -4281,3 +4281,20 @@ Syarat klaim: naik >= 0,5 Score = sekitar 9,7 soal bersih dari 104 jawaban, yait
 - Percobaan 2 di Kaggle T4 x2: model dimuat, tetapi vLLM berhenti dengan `ValueError`: KV cache yang tersedia hanya 0,12 GiB sedangkan satu permintaan sepanjang 4096 token butuh 0,5 GiB (perkiraan panjang maksimum 960). Tidak ada soal yang sempat dijawab.
 - Perubahan pengaturan (hanya kapasitas memori, bukan isi prompt, sampling, seed, atau jumlah token): `MAX_MODEL_LEN` 4096 -> 3200 (prompt maksimum 1033 + 2048 = 3081 masih muat), `gpu_memory_utilization` 0,90 -> 0,95, `enforce_eager=True` (tanpa CUDA graph untuk menghemat memori), `max_num_seqs=16`. Saya tidak menjamin hasil token persis sama dengan pengaturan lama, karena mode eager dapat sedikit mengubah angka pecahan; ini tidak bisa dicek karena pengaturan lama tidak jalan.
 - Kecepatan belum diketahui: dengan KV cache yang kecil, permintaan berjalan sedikit bersamaan, jadi lebih lambat dari perkiraan 8-10 menit. Perkiraan kasar saya (belum diukur) beberapa kali lipat; keputusan memakai angka dari uji 16 soal pertama. Bila 228 soal diperkirakan > 2 jam, T dihentikan dan dicatat tidak dijalankan.
+
+### Hasil notebook 75 (seed 1-4, Kaggle) dan notebook 81 (T, 32B, Kaggle T4 x2) (2026-12-24)
+
+**Notebook 75 (14B thinking, soal >= 7 kata, 1.253 soal, seed 1-4; semua 1.253 id lengkap per seed):**
+
+| Seed | Waktu | Kosong | Terpotong | Dibuang |
+|---|---|---|---|---|
+| 1 | 1.797 detik | 20,2% | 0,1% (1) | 0 |
+| 2 | 1.710 detik | 20,6% | 0,0% | 0 |
+| 3 | 1.752 detik | 20,4% | 0,2% (2) | 1 |
+| 4 | 1.820 detik | 21,8% | 0,2% (3) | 1 |
+
+Reproduksi 16 soal seed 0: jawaban sama 16/16, penalaran sama persis 12/16 (sama seperti hasil notebook 74). Hasil di `outputs/m3_qwen3_think_seeds/`. Salinan berhasil dieksekusi menggantikan `notebooks/75_m3_think_seeds_kaggle.ipynb` (kode identik, tanpa token).
+
+**Notebook 81 (Qwen3-32B-AWQ thinking, 228 soal sasaran, seed 0):** 16 soal pertama: terpotong 0%, kosong 12,5%, kecepatan 19 token/detik (352 detik). Seluruh 228 soal: kosong 15,4% (35 soal), terpotong 0,0%, token median 264, maks 1.832; 51 token/detik, 1.480 detik untuk 212 soal sisa (total sekitar 31 menit, jauh lebih cepat dari kekhawatiran jam-jaman di catatan sebelumnya). Jenis: persis 181, kosong 35, mirip 8, beda_huruf 4. Hasil di `outputs/m3_qwen3_32b_arbiter/`.
+
+**Pengaturan yang SEBENARNYA dijalankan (penyimpangan dari protokol, berdasarkan salinan yang dieksekusi, `notebooks/81_m3_arbiter32b_kaggle_executed.ipynb`):** sel lama (`gpu_memory_utilization=0.90`, gagal) tetap ada dan sel pengganti ditambahkan oleh pengguna dengan `gpu_memory_utilization=0.95`, `enforce_eager=True`, `max_num_seqs=16`, tetapi `MAX_MODEL_LEN` tetap **4096** (bukan 3200 seperti di versi yang saya ubah di repo). Sampling, seed, prompt, dan 2.048 token baru tidak berubah. Notebook 81 di repo (3200) tidak dijalankan seperti itu; hasil yang dilaporkan adalah dari pengaturan di atas.
