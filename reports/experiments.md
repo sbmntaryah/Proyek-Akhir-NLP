@@ -4052,3 +4052,24 @@ Voting empat kandidat dari prediksi lama mereproduksi q7 pada soal >= 9 kata per
 
 Catatan: tiga kandidat baru hampir tidak pernah terpilih (8 dari 996 soal), jadi voting tujuh kandidat hampir identik dengan empat kandidat. Dugaan (HIPOTESIS): kenaikan di test jika ada akan < 0,5 (hanya 59 jawaban berubah, validation netral). Belum ada skor Codabench.
 
+## 2026-12-23 — Keputusan submit R/K dan protokol Fase 36 (L) bagian voting (ditulis sekitar 21.00 WIB, SEBELUM hasil notebook 70)
+
+**Keputusan (dari tinjauan hasil R dan K):**
+| File | Keputusan | Alasan |
+|---|---|---|
+| R (`m3_vote4_q7_trim_test`) | Di-submit terpisah malam ini oleh pengguna | Lolos gerbang validation (+0,55, 6 membaik vs 1 memburuk), aturan berasal dari train saja, menyasar batas jawaban yang terlalu panjang |
+| K (`m3_vote7_k_q7_test`) | **Tidak di-submit, tidak diuji di test** | Validation -0,16 (CI [-1,95; +1,47], tidak terbukti berbeda); tiga kandidat baru hanya terpilih di 8 dari 996 soal. Dicatat: "tidak ada bukti membaik di validation, tidak diuji di test" |
+| R+K | Tidak dibuat | K tidak punya bukti membantu; menggabungkan hanya menambah risiko dan mengaburkan hasil R |
+| L | Ditunggu | Satu-satunya kandidat dengan cara belajar berbeda dari LLM lain |
+
+Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan setelah melihat test = menyesuaikan diri ke test). Perkiraan: karena hanya 26 jawaban berubah, R paling banyak mengubah Score beberapa persepuluh poin (HIPOTESIS).
+
+**Protokol voting L (Fase 36):**
+1. Voting **5 kandidat**: Qwen3-14B fs2 ("14B"), Qwen3-8B fs2 ("8B"), Qwen3-14B "tipe", Qwen2.5-14B fs2 ("Q25"), dan L (QLoRA dengan soal kosong). Kriteria dan aturan seri sama dengan V (rata-rata token F1 terhadap kandidat lain; seri -> 14B; urutan prioritas 14B, 8B, tipe, Q25, L). Kandidat K (fs6, fs4long, 32B) **tidak ikut**.
+2. Berlaku untuk soal test **>= 7 kata** (996 soal >= 9 kata + 257 soal 7-8 kata); soal < 7 kata tetap jawaban M2.
+3. **Dua kemungkinan (dipilih dari skor Codabench R):** (a) R naik di leaderboard: file L = voting 5 kandidat, lalu aturan R (`trim_rules.csv`, tidak diubah) diterapkan SETELAH voting pada jawaban voting soal >= 7 kata (`m3_vote5_l_trim_test`); (b) R turun atau sama: file L = voting 5 kandidat dari q7 tanpa aturan R (`m3_vote5_l_test`).
+4. Gerbang kosong tetap: jawaban kosong L di 440 baris validation harus 10%-50%, bila tidak kandidat dibatalkan dan tidak ada file L. **Satu file L saja, tanpa varian lain.**
+5. Dilaporkan: jumlah jawaban berubah dari q7, kosong -> terjawab, terjawab -> kosong, dan seberapa sering L terpilih (seluruh soal >= 7 kata dan di antara soal yang berubah); keterangan validation (voting 4 vs 5, bootstrap berpasangan 1000x; bukan gerbang).
+6. Aturan submit tidak berubah: naik >= 0,5 diklaim, naik < 0,5 dipakai tanpa klaim, turun/sama kembali ke file terbaik sebelumnya. Bila notebook 70 gagal atau tidak selesai, tidak diulang; file terbaik saat itu menjadi penutup.
+7. Notebook 70 menyimpan checkpoint ke Drive (Colab) tiap 25 langkah dan ke Hugging Face tiap 50 langkah, sehingga sesi yang putus tidak menghilangkan kemajuan.
+
