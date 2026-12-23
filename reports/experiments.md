@@ -4656,3 +4656,12 @@ Kesimpulan: thinking tunggal tidak lebih baik dari 14B tanpa thinking, dan mengg
 
 Alasan: Fase 37 naik ke 0,8128 dan bukti di validasi (440 baris, 4 LLM + thinking) menunjukkan keputusan "kosong" dari thinking yang menolong. Analisis validasi (sebelum file dibuat): 14B 69,60; thinking 69,52; voting 4 LLM 71,40; voting 5 suara (thinking sebagai suara ke-5) 71,37 (tidak menambah); **voting 4 LLM + kosong bila thinking kosong 72,06** (+0,66); pada soal gold kosong (176): 72,16 → 84,09.
 Aturan: file = `m3_vote4_q7_test` (q7), tetapi pada soal ≥7 kata yang jenis thinking-nya "kosong", jawaban dikosongkan. Soal lain dan span jawaban tidak berubah. Tidak ada label test dipakai. Skor test akan dicatat setelah submit; klaim hanya bila naik ≥0,5 dari 0,8128.
+
+### Ringkasan skor tertinggi tim (diperbarui 23 Des 2026, 22:55)
+
+| Peringkat | File | Score Codabench | ID |
+|---|---|---|---|
+| 1 (terbaik tim) | `m3_think14b_q7_test.zip` (Fase 37: q7 dengan jawaban soal ≥7 kata diganti Qwen3-14B thinking) | **0,8128** (EM 0,7654 / F1 0,8602) | 1160312 |
+| 2 | `m3_vote4_q7_test.zip` (voting 4 LLM + M2 di soal pendek) | 0,7965 | 1158612 |
+
+File ini harus menjadi upload terakhir sebelum penutupan (24 Des 2026 12:00 WIB) kecuali ada file yang mengalahkannya (kandidat: `m3_q7_thinkgate_test.zip`, Fase 38, belum disubmit).
