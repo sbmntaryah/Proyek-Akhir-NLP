@@ -4350,3 +4350,11 @@ Hasil identik dengan uji coba saya di folder sementara. Salinan penilaian di not
 | `m3_st_d_test` | 251 | 40 | 39 | 172 | 152 (30 / 31 / 91) | 23,0 |
 
 ST_D berbeda dari ST_think di 100 soal, semuanya di cakupan D (251 soal jenis lama >= 7 kata). Belum ada yang diunggah ke Codabench; skor tidak diketahui.
+
+### Keputusan submit ST (dicatat sebelum skor keluar)
+
+Keputusan setelah melihat hasil notebook 83: **submit `m3_st_d_test.zip` (ST_D) lebih dulu**, bukan ST_think. **`m3_st_think_test.zip` hanya diunggah bila skor ST_D <= 81,28**, dan hanya bila masih ada jatah selain untuk unggahan penutup. Tidak ada varian baru. File penutup = file dengan Score tertinggi (PDF 4.3 menilai skor terakhir). Naik < 0,5 dari 81,28 dipakai tanpa klaim; >= 0,5 diklaim.
+
+Alasan: bukti terkuat dari leaderboard adalah P1 (menukar M2 dengan thinking di soal bergaya lama, -3,04), yang mendukung D; ST_D berisi dua perbaikan di soal yang berbeda (S+T untuk soal baru, D untuk soal lama). Perkiraan peluang naik (ST_D sekitar 75%, ST_think sekitar 65-70%; kenaikan ST_D +0,8 sampai +2) adalah penilaian, bukan hasil hitungan.
+
+Catatan keberatan saya (dugaan): bukti P1 berasal dari soal 5-6 kata (177 jawaban, tipe lama 88%), sedangkan D bekerja di soal >= 7 kata; bukti di soal 7-8 kata (+0,28 dari q9 ke q7) netral sampai sedikit negatif untuk D, dan 35 dari 104 perubahan D membalik langkah itu persis. Kelemahan yang disadari: bila ST_D turun, penyebabnya (D atau S+T) tidak bisa dipisah.
