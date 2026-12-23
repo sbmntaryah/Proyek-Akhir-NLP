@@ -3910,3 +3910,16 @@ Total generasi 2.765 detik (sekitar 46 menit); estimasi saya 45 menit termasuk m
 
 Total generasi 1.555 detik (sekitar 26 menit); estimasi 35 menit termasuk muat, sesuai. Dengan ini ada tiga dari empat kandidat batch 1 dan 2 (Qwen3-14B fs2 dan "tipe" dari sesi A di Colab; zip A belum diunduh dari Colab). File q7 dan q5 dibuat di notebook 66 setelah `m3_vote_short_A.zip` diekstrak. Catatan penamaan: `timing.csv` sesi B disimpan sebagai `timing_B.csv` agar tidak bentrok dengan sesi A (`timing_A.csv`).
 
+### Fase 32: hasil sebelum submit (notebook 66, lokal, 2026-12-23): dua file dibuat, belum dinilai di leaderboard
+
+Semua kandidat (Qwen3-14B fs2, Qwen3-8B fs2, Qwen3-14B "tipe", Qwen2.5-14B fs2) lengkap untuk batch 1 (257 soal) dan batch 2 (430 soal). Voting ulang soal >= 9 kata dari prediksi lama menghasilkan V identik (0 dari 1.935 berbeda). Pemilih sama persis dengan V. File di `submissions/` dan `outputs/m3_vote_short/files/` (file tidak menimpa apa pun). Pembanding: V (79,37).
+
+| File | Soal target | Jawaban berubah dari V | Kosong -> terjawab | Terjawab -> kosong | Terjawab -> jawaban lain | Kosong di soal target (V -> file) | Kosong seluruh file (V 21,4%) | Kandidat terpilih |
+|---|---|---|---|---|---|---|---|---|
+| `m3_vote4_q7_test.zip` (7-8 kata) | 257 | 115 (44,7%) | 43 | 9 | 63 | 38,5% -> 25,3% | 19,6% | 14B 239, 8B 14, tipe 2, Q25 2 |
+| `m3_vote4_q5_test.zip` (5-8 kata) | 687 | 277 (40,3%) | 73 | 32 | 172 | 30,1% -> 24,2% | 19,3% | 14B 639, 8B 36, tipe 8, Q25 4 |
+
+Pengecekan (lulus untuk kedua file): 1.935 baris, id lengkap dan unik; format zip sama dengan V (`submission.csv`, header `id,answer`); semua jawaban tidak kosong adalah potongan persis dari context (0 pelanggaran); tidak ada perubahan di luar soal target (0); 20 contoh acak (seed 0) tersimpan di `examples20_*.csv`. Perbandingan terhadap V: q7 mengubah 115 jawaban, jauh lebih banyak daripada V terhadap 78,49 (74 jawaban), sehingga potensi naik dan turun lebih besar; arah tidak diketahui (HIPOTESIS: LLM menjawab lebih sering di soal pendek, kosong turun; di soal >= 9 kata pola serupa menaikkan skor di test, belum terbukti berlaku di 5-8 kata).
+
+**Urutan submit (aturan Fase 32 di atas):** `q7` dulu; naik >= 0,5 dari 79,37 -> `q5`; naik < 0,5 -> boleh jadi file akhir tanpa klaim peningkatan; sama atau turun -> kembali ke V. Pengguna yang mengirim; skor dinilai dari leaderboard.
+
