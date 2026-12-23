@@ -138,7 +138,7 @@ Soal berjawaban yang dijawab voting: 249; dari 264 soal berjawaban, **63** punya
 | Pembanding pada 176 soal tak terjawab (validation) | Qwen3-8B tanpa latih kosong benar 109 (61,9%); Qwen3-14B 121 (68,8%); **QLoRA 0 (0,0%)** |
 | Loss latih | 0,572 -> 0,229 dalam 150 langkah (1 epoch, lr 2e-4); tidak ada tanda gagal latih; span soal berjawaban membaik (Score 73,9 pada 264 soal berjawaban, tertinggi di antara semua LLM) |
 
-**Kesimpulan:** perilaku "selalu menjawab" adalah akibat langsung dari data latih yang hanya berisi soal berjawaban (prompt-nya sama dengan model lain, termasuk instruksi "tulis persis TIDAK ADA", tetapi selama pelatihan model tidak pernah melihat satu pun contoh dengan jawaban itu). Tidak ada bug pada masking, format, atau parsing; yang ada adalah **ketidakseimbangan data latih yang disengaja** (HIPOTESIS bahwa menambah soal kosong akan memulihkan keputusan jawab/kosong; tidak diuji).
+**Kesimpulan:** perilaku "selalu menjawab" adalah akibat langsung dari data latih yang hanya berisi soal berjawaban (prompt-nya sama dengan model lain, termasuk instruksi "tulis persis TIDAK ADA", tetapi selama pelatihan model tidak pernah melihat satu pun contoh dengan jawaban itu). Tidak ada bug pada masking, format, atau parsing; yang ada adalah **ketidakseimbangan data latih yang disengaja** (dugaan bahwa menambah soal kosong akan memulihkan keputusan jawab/kosong; tidak diuji).
 
 **Keputusan jawab/kosong dari voting + span QLoRA** (kosong bila voting kosong, selain itu span QLoRA) dibanding voting pada soal yang sama:
 
@@ -216,7 +216,7 @@ Definisi: *oracle* = per soal Score tertinggi di antara kandidat. *Keputusan kos
 | context saja | 0,958 |
 | hanya panjang soal dan context | 0,738 |
 
-Test dapat dibedakan dari validation hampir sempurna (AUC 0,957), bahkan hanya dari teks context (0,958) atau soal (0,859); panjang soal dan context saja sudah memberi 0,738. Perbedaan utama: soal test jauh lebih panjang (rata-rata 9,7 vs 5,9 kata; 51,5% soal >= 9 kata vs 8,6%), context lebih panjang (median 104 vs 68 kata), kata tanya "apa" dan "mana" lebih sering di test, "kapan" dan "apakah" lebih jarang. Sisa markup wiki: rujukan `[1]` ada di 36,7% context validation tetapi 18,0% test; entitas `&..;` ada di 10,3% context test dan 0% di train/validation; `''`, `[[`, `{{` lebih jarang di test. Jadi test bukan sampel acak dari distribusi yang sama dengan train/validation (**distribusi berbeda, terukur**; kaitannya dengan urutan model adalah HIPOTESIS).
+Test dapat dibedakan dari validation hampir sempurna (AUC 0,957), bahkan hanya dari teks context (0,958) atau soal (0,859); panjang soal dan context saja sudah memberi 0,738. Perbedaan utama: soal test jauh lebih panjang (rata-rata 9,7 vs 5,9 kata; 51,5% soal >= 9 kata vs 8,6%), context lebih panjang (median 104 vs 68 kata), kata tanya "apa" dan "mana" lebih sering di test, "kapan" dan "apakah" lebih jarang. Sisa markup wiki: rujukan `[1]` ada di 36,7% context validation tetapi 18,0% test; entitas `&..;` ada di 10,3% context test dan 0% di train/validation; `''`, `[[`, `{{` lebih jarang di test. Jadi test bukan sampel acak dari distribusi yang sama dengan train/validation (**distribusi berbeda, terukur**; kaitannya dengan urutan model adalah dugaan).
 
 **Skor pada 25% baris validation (dari 440) yang paling mirip test** (110 baris, ditentukan oleh probabilitas "test" dari klasifier; 44 di antaranya soal >= 9 kata, dibanding 173 dari 440 secara keseluruhan):
 
@@ -435,7 +435,7 @@ Sailor2-8B tidak mengikuti format (84,1% keluaran bukan potongan persis, 115 dar
 
 **Tiga sumber kehilangan poin terbesar (voting, validation):** (1) **b** dijawab padahal kosong: 49 soal, 11,14 poin; (2) **c** batas salah: 63 soal, 9,94 poin (39 terlalu panjang, 18 terlalu pendek); (3) **d** salah bagian: 18 soal, 4,09 poin ((a) dikosongkan 3,41 poin). Untuk M2 urutannya c 7,53, a 6,14, d 4,09 (b 1,36).
 **Dugaan bug (ada bukti, dipisah dari hipotesis):** tidak ditemukan bug kode yang menjelaskan selisih validation-test. QLoRA tak pernah kosong **bukan bug** (data latih tanpa soal kosong, 0 dari 4.491 target "TIDAK ADA"). Sailor2 84% keluaran bukan potongan persis (model tidak patuh format). Qwen2.5 kadang CJK (3/996 test). Pemetaan "mirip" kadang menghasilkan serpihan; efek jenis "mirip" -0,03 sampai +0,27 poin, total pasca-proses +0,20 sampai +0,69 poin per model (positif).
-**HIPOTESIS (tidak diuji):** LLM terlalu panjang karena menyertakan kata jenis (Presiden, Partai, Kabupaten, bulan); pergeseran distribusi test (soal/context lebih panjang, markup lebih sedikit) mengubah urutan model; menambah soal kosong pada data latih QLoRA memulihkan keputusan kosong.
+**dugaan (tidak diuji):** LLM terlalu panjang karena menyertakan kata jenis (Presiden, Partai, Kabupaten, bulan); pergeseran distribusi test (soal/context lebih panjang, markup lebih sedikit) mengubah urutan model; menambah soal kosong pada data latih QLoRA memulihkan keputusan kosong.
 **Selisih antar-model (Score 440, bootstrap 1000x, CI95):**
 - Voting 4 LLM - Qwen3-14B fs2: +1,81 [+0,29; +3,40]
 - Voting 4 LLM - M2 3 model: -9,46 [-13,29; -5,83]

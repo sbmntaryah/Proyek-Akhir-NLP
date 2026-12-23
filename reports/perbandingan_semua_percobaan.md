@@ -16,8 +16,9 @@ Dibuat dari CSV prediksi di `outputs/` dan skor Codabench yang tercatat di `repo
 | Self-training C3 | 1156292 | 73,23 | 81,66 | 77,45 | -1,04 | 9,42 | 1535 | 400 | 20,70 | 134 | 374 |
 | V: voting empat LLM (>=9 kata) | 1157585 | 75,19 | 83,54 | 79,37 | 0,88 | 11,34 | 1521 | 414 | 21,40 | 74 | 496 |
 | q7: V + voting empat LLM untuk soal 7-8 kata | 1158612 | 75,25 | 84,05 | 79,65 | 1,16 | 11,62 | 1555 | 380 | 19,60 | 186 | 608 |
+| R: q7 + aturan batas jawaban dari train | 1159630 | 75,19 | 84,09 | 79,64 | 1,15 | 11,61 | 1555 | 380 | 19,60 | 192 | 598 |
 
-EM/F1 dan ID dari hasil Codabench yang tercatat. Kolom "beda_dari_*" = jumlah jawaban yang berbeda dari file 78,49 dan dari file 68,03 (normalisasi huruf besar-kecil dan tanda baca). **Terbaik saat ini: q7 (voting empat LLM untuk soal >= 7 kata), 79,65; naik 0,28 dari V (79,37), di bawah ambang derau 0,5 sehingga tidak diklaim sebagai peningkatan.**
+EM/F1 dan ID dari hasil Codabench yang tercatat. Kolom "beda_dari_*" = jumlah jawaban yang berbeda dari file 78,49 dan dari file 68,03 (normalisasi huruf besar-kecil dan tanda baca). **Terbaik saat ini: q7 (voting empat LLM untuk soal >= 7 kata), 79,65; naik 0,28 dari V (79,37), di bawah ambang derau 0,5 sehingga tidak diklaim sebagai peningkatan. File R (q7 + aturan batas jawaban dari train) 79,64, turun 0,01 dari q7 (tidak terbukti berbeda); q7 tetap file terbaik.**
 
 ## 2. File test yang sudah dibuat tetapi belum atau tidak punya skor Codabench (diagnostik tanpa label)
 | percobaan | skor Codabench | terjawab | kosong | kosong_pct | beda_dari_78_49 | beda_dari_68_03 |
