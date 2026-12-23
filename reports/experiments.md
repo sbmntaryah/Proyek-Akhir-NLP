@@ -4252,3 +4252,25 @@ Median skor "lama": validation 0,686; test 0,388 (sebaran: validation [5,10,25,5
 5. **Uji 16 soal dulu**; notebook berhenti bila yang terpotong > 20% dari 16 itu.
 **Perkiraan waktu (dari catatan Madeline: 32B sekitar 2x lebih lambat dari 14B; 14B = 1,33 detik per soal; belum diukur):** 228 soal sekitar 8-10 menit ditambah mengunduh dan memuat model sekitar 19 GB (beberapa menit); total di bawah 30 menit. **Qwen3-32B-AWQ hanya muat di Kaggle T4 x2** (sekitar 19 GB).
 **Peringatan sebelum hasil:** (a) arah kosong: dari 228 soal, 51 soal thinking kosong sedangkan voting terjawab; bila 32B menjawab pada soal itu maka voting dipilih (lebih banyak terjawab), padahal kenaikan thinking di test sebelumnya datang dari lebih banyak kosong (dugaan); (b) 32B belum terbukti lebih baik dari 14B di soal ini (di validation Fase 28 32B tidak diukur untuk thinking); (c) perubahan paling banyak 228 jawaban, jadi efek kemungkinan kecil. **Aturan keputusan Codabench:** naik >= 0,5 dari file dasar diklaim; < 0,5 dipakai tanpa klaim; turun/sama kembali ke file dasar. Tidak ada label test. Tidak disubmit sebelum keputusan.
+
+## Analisis: apakah D akan menambah skor? Perbandingan dengan submission sebelumnya (2026-12-24)
+
+Tanpa label test, jadi skor D tidak bisa dihitung. Yang dilakukan hanya membandingkan jawaban D dengan file yang sudah diunggah (data: CSV; tidak ada notebook baru, tidak ada model dijalankan). Skrip penilaian panitia `data/raw/scoring_script.py` dipakai (sama dengan yang dikirim pengguna).
+
+**Jumlah perubahan D terhadap file thinking:** 104 jawaban berbeda menurut normalisasi panitia (108 menurut `src/evaluate.py`; 4 beda hanya karena huruf besar atau tanda baca). Semua 104 jawaban D sama dengan jawaban M2. 63 soal 7-8 kata, 41 soal >= 9 kata.
+
+**Bukti dari submission sebelumnya (kolom 3 = jumlah soal yang jawabannya sama dengan D):**
+
+| Bukti | Hasil Codabench | Hubungan dengan D |
+|---|---|---|
+| Langkah q9 -> q7 (soal 7-8 kata dipindah dari M2 ke voting LLM) | +0,28 (sekitar +5,4 soal bersih) dari 112 jawaban berbeda | 50 dari 112 jawaban itu adalah baris D; pada 35 soal, thinking = q7 != M2 = q9, jadi D membalik langkah ini persis |
+| M2 -> LLM pada soal >= 9 kata (q9 8B/14B/voting) | +9,38 ... +11,3 total | D memakai M2 pada 41 soal >= 9 kata; 26 soal thinking = q7 != M2 dan q9 != M2 |
+| P1 (thinking menggantikan M2 pada soal 5-6 kata, 88% tipe lama) | -3,04 dari 177 jawaban berbeda, sekitar -0,33 skor per soal | arah mendukung M2 pada soal tipe lama, tetapi hanya untuk soal pendek |
+
+Syarat klaim: naik >= 0,5 Score = sekitar 9,7 soal bersih dari 104 jawaban, yaitu rata-rata >= +0,093 per jawaban yang diganti ke M2.
+
+**Validation (228 soal >= 7 kata, penilaian panitia), M2 minus thinking, bootstrap 1000x:** semua >= 7 kata +11,86 [+6,80; +17,24]; tipe lama (194 soal) +11,90 [+6,94; +17,59]; tipe baru (34 soal) +11,60 [-6,42; +28,66]. Catatan: pada test, LLM mengalahkan M2 untuk soal >= 7 kata (q7 79,65 vs M2 68,03), jadi arah validation untuk soal >= 7 kata TERBALIK dari test. Validation tidak bisa dijadikan bukti untuk D (dugaan: validation hampir seluruhnya tipe lama sehingga tidak mewakili test).
+
+**Kesimpulan (dugaan, bukan terbukti):** tidak ada bukti dari submission bahwa D menambah >= 0,5. Bukti pada soal 7-8 kata mengarah netral sampai sedikit negatif (membalik langkah yang dulu +0,28; bila langkah itu merata di 112 soal, 35 soal yang dibalik setara sekitar -0,09). Bukti P1 mengarah positif untuk M2 tetapi dari soal pendek. Perkiraan rentang D: sekitar -0,2 sampai +1,8 Score, tergantung analogi mana yang berlaku; tidak ada cara memilih tanpa mengunggah.
+
+**Perbandingan skrip panitia dan `src/evaluate.py` pada jawaban validation (M2 dan thinking, 2.443 baris):** 7 baris berbeda (0,3%), semuanya F1 pada jawaban M2 yang berisi angka dan simbol (panitia mengubah NFKC, menghapus titik ribuan, dan mengganti simbol selain tanda baca dengan spasi); EM tidak berbeda. Voting q7 dan thinking sudah dibuat dengan `src/evaluate.py`, tidak diubah.
