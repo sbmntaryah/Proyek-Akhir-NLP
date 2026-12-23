@@ -3943,3 +3943,19 @@ Pengecekan (lulus untuk kedua file): 1.935 baris, id lengkap dan unik; format zi
 **Batas:** setelah ini tidak ada varian lain. **Jangan diklaim:** bila q7+ lebih tinggi dari q7 di leaderboard, bagian yang berasal dari q7 dan dari tambahan 5-6 kata tidak dapat dipisahkan (dua perubahan ke V dalam satu file).
 **Harapan (HIPOTESIS):** jumlah soal yang berubah hanya puluhan, jadi tambahan skor kecil.
 
+### Fase 33: hasil gerbang validation q7+ (2026-12-23): GAGAL, tidak ada file
+
+Kode notebook 67 dijalankan sebagai skrip sementara (hasil ke folder sementara, tidak ada file di `submissions/`); notebook 67 yang dijalankan pengguna harus memberi angka yang sama. Aturan Fase 33 tidak diubah setelah hasil dilihat.
+
+Baris validation < 9 kata dengan prediksi lengkap: 267. Keempat LLM sepakat (setelah `normalize()`) dan berbeda dari M2: **24 soal** (12 di antaranya 5-6 kata).
+
+| Himpunan | Kelompok | n | Score M2 | Score LLM | Selisih LLM - M2 | LLM menang | LLM kalah | Seri |
+|---|---|---|---|---|---|---|---|---|
+| < 9 kata (gerbang) | semua yang dipilih | 24 | 68,65 | 32,63 | **-36,02** | 7 | 16 | 1 |
+| | LLM menjawab | 23 | 71,64 | 29,70 | -41,94 | 6 | 16 | 1 |
+| | LLM kosong | 1 | 0,00 | 100,00 | +100,00 | 1 | 0 | 0 |
+| 5-6 kata (keterangan, bukan gerbang) | semua yang dipilih | 12 | 76,19 | 27,23 | -48,96 | 3 | 9 | 0 |
+| | LLM menjawab | 12 | 76,19 | 27,23 | -48,96 | 3 | 9 | 0 |
+
+**Keputusan menurut aturan:** syarat minimal 15 soal terpenuhi (24), tetapi Score LLM (32,63) tidak lebih besar dari Score M2 (68,65); **GAGAL**. Tidak ada `m3_vote4_q7plus_test.zip`; yang disubmit tetap q7 (`m3_vote4_q7_test.zip`). **Hasil: negatif.** Catatan baca: n kecil (24) dan tanpa interval; validation selama ini memihak M2 dan tidak memprediksi test (Fase 28), jadi hasil ini adalah sinyal di validation saja, bukan prediksi untuk test. Aturan tidak diubah, dan tidak ada varian lain setelah ini.
+
