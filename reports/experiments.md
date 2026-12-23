@@ -3870,3 +3870,17 @@ Jawaban yang bukan potongan konteks asli: 1 dari 440 (validation), 0 dari 996 (t
 
 **Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang file test jalur LLM mensyaratkan selisih > +0,5 pada 440 baris; selisih -2,34 sehingga **tidak lolos dan tidak ada file test dibuat**. (Selisih -2,34 belum disertai interval bootstrap; interval dari notebook 51 dilaporkan setelah dijalankan; aturan gerbang sudah gagal pada nilai titik.) Kosong test 19,5% memenuhi rentang 8-20%, tetapi itu hanya salah satu syarat. Jalur M2 tidak dipakai untuk file test (alasan Fase 15, 18, 20). **Hasil: negatif.** HIPOTESIS (tidak diuji): konteks pendek membuang kalimat jawaban sehingga 14B lebih sering menjawab kosong/salah; di test kosong naik dari 12,6% ke 19,5%.
 
+### Fase 26: hasil Kaggle notebook 54 (output dipaste pengguna, 2026-12-23; tabel bootstrap notebook 55 belum dijalankan)
+
+Kaggle T4 x2, Qwen3-14B 4-bit fp16 (muat 252 detik), embedding e5-large untuk train, 440 baris validation, dan 996 soal test selama 64 detik. Contoh tak terjawab per soal: 1 contoh 441 soal, 2 contoh 707, 3 contoh 270, 4 contoh 18 (syarat minimal 1 terpenuhi); kemiripan contoh teratas median 0,856. Kecepatan 3,36 detik/soal (validation, 1.476 detik; estimasi saya 2,5-3,5 detik/soal tepat).
+
+| Himpunan | Few-shot dinamis (4 tetangga) | fs2 tetap (Fase 12) | Selisih (nilai titik) |
+|---|---|---|---|
+| 440 baris validation | **68,42** | 69,61 | **-1,19** |
+| subset 300 | 69,27 | 70,70 | -1,43 |
+| soal >= 9 kata (173) | 67,55 | 67,04 | +0,51 |
+
+Jenis keluaran validation: persis 285, kosong 134 (30,5%), mirip 11, beda_huruf 6, dibuang 4.
+
+**Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang test 68,61 pada 440 baris; hasil 68,42 < 68,61, **tidak lolos; 996 soal test tidak dijalankan dan tidak ada file test**. **Hasil: negatif.** Selisih tanpa interval bootstrap (notebook 55 menyusunnya bila pengguna mengunduh `m3_dynfs_all.zip`, 97 KB); kenaikan +0,51 di 173 soal >= 9 kata berada di bawah ambang derau 0,5 yang dipakai sebelum hasil dan berasal dari subset kecil, jadi tidak dibaca sebagai peningkatan. HIPOTESIS (tidak diuji): contoh tetangga dari train tidak membantu karena kelemahan LLM pada keputusan jawab/kosong dan batas span tidak dipengaruhi gaya contoh; dugaan awal (batas span lebih baik) tidak terlihat pada nilai titik.
+
