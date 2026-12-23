@@ -1,0 +1,43 @@
+{
+ "model": "sail/Sailor2-8B-Chat",
+ "varian": "fs2",
+ "shots": [
+  "qa_6e9c8bd6921f0c42bc05",
+  "qa_23067d2f40da49498c67"
+ ],
+ "detik_validation": 523.511331319809,
+ "ringkasan": {
+  "subset300": {
+   "n": 300,
+   "EM": 35.0,
+   "F1": 52.8,
+   "score": 43.9,
+   "EM_answerable": 23.59,
+   "F1_answerable": 50.97,
+   "EM_unanswerable": 56.19,
+   "dijawab_%": 72.0,
+   "bukan_substring_%": 83.67,
+   "jenis_kosong_%": 0.33,
+   "jenis_persis_%": 16.0,
+   "jenis_beda_huruf_%": 1.0,
+   "jenis_mirip_%": 55.0,
+   "jenis_dibuang_%": 27.67
+  },
+  "val_>=9_kata": {
+   "n": 173,
+   "EM": 32.37,
+   "F1": 43.41,
+   "score": 37.89,
+   "EM_answerable": 27.91,
+   "F1_answerable": 50.12,
+   "EM_unanswerable": 36.78,
+   "dijawab_%": 73.99,
+   "bukan_substring_%": 83.82,
+   "jenis_kosong_%": 0.0,
+   "jenis_persis_%": 16.18,
+   "jenis_beda_huruf_%": 2.89,
+   "jenis_mirip_%": 54.91,
+   "jenis_dibuang_%": 26.01
+  }
+ }
+}

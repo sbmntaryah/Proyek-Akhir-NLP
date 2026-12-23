@@ -1,0 +1,2 @@
+perbandingan,n,gabungan,14B,subset 300 g/14B,>= 9 kata g/14B,selisih,interval,verdict
+"gabungan (keputusan 14B, span LoRA) vs Qwen3-14B",440,70.09,69.61,72.11 / 70.70,66.77 / 67.04,0.47,[-1.69; +2.72],tidak terbukti berbeda
