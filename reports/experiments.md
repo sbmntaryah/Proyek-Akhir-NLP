@@ -4358,3 +4358,11 @@ Keputusan setelah melihat hasil notebook 83: **submit `m3_st_d_test.zip` (ST_D) 
 Alasan: bukti terkuat dari leaderboard adalah P1 (menukar M2 dengan thinking di soal bergaya lama, -3,04), yang mendukung D; ST_D berisi dua perbaikan di soal yang berbeda (S+T untuk soal baru, D untuk soal lama). Perkiraan peluang naik (ST_D sekitar 75%, ST_think sekitar 65-70%; kenaikan ST_D +0,8 sampai +2) adalah penilaian, bukan hasil hitungan.
 
 Catatan keberatan saya (dugaan): bukti P1 berasal dari soal 5-6 kata (177 jawaban, tipe lama 88%), sedangkan D bekerja di soal >= 7 kata; bukti di soal 7-8 kata (+0,28 dari q9 ke q7) netral sampai sedikit negatif untuk D, dan 35 dari 104 perubahan D membalik langkah itu persis. Kelemahan yang disadari: bila ST_D turun, penyebabnya (D atau S+T) tidak bisa dipisah.
+
+### Hasil Codabench ST_D (dicatat 2026-12-24, setelah skor keluar)
+
+`submissions/m3_st_d_test.zip`, akun bddaax, ID **1161795**, diunggah 2026-12-24 02:21: **EM 79,48, F1 87,87, Score 83,68**. Pembanding file thinking 81,28 (EM 76,54, F1 86,02): **+2,94 EM, +1,85 F1, +2,40 Score**. Aturan keputusan: naik >= 0,5, jadi **diklaim** sebagai file terbaik baru. Dibandingkan dengan 251 jawaban yang berbeda dari file thinking (12,97% dari file), kenaikan bersih sekitar 46 soal (2,40 x 19,35), kira-kira 0,18 per jawaban yang diganti. Di leaderboard terlihat sebagai baris ke-16 dalam daftar semua submission yang ditempel (Score 0,8368).
+
+Yang TIDAK bisa disimpulkan: seberapa besar kenaikan itu berasal dari D (100 soal berbeda antara ST_D dan ST_think, 104 soal D terhadap thinking) dan seberapa dari S+T (167 soal), karena ST_think dan D belum diunggah sendiri-sendiri. Tidak ada label test, jadi bootstrap berpasangan tidak dapat dihitung; ini satu hasil leaderboard tunggal. Hipotesis (tidak terbukti): D dan S+T sama-sama berkontribusi; perkiraan saya sebelumnya bahwa bukti D lemah ternyata tidak sejalan dengan hasil ini (keberatan saya di catatan keputusan tidak terbukti pada soal >= 7 kata tipe lama, tetapi karena D tidak diunggah sendiri, tidak dapat dipisah dari S+T).
+
+**File terbaik sekarang: `m3_st_d_test` (83,68, ID 1161795), upload terakhir bddaax juga file ini**, jadi aturan "skor terakhir yang dinilai" untuk bddaax terpenuhi. Madeline (mdlnecg) upload terakhirnya masih file 81,23.
