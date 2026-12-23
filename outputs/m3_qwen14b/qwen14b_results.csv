@@ -1,0 +1,5 @@
+perbandingan,n,Qwen3-14B,Qwen3-8B,selisih,interval,verdict,M2
+subset 300: 14B vs 8B,300,70.7,65.91,4.79,[+0.93; +8.97],terbukti lebih baik,
+val >= 9 kata: 14B vs 8B,173,67.04,63.87,3.17,[-2.20; +8.31],tidak terbukti berbeda,
+val >= 9 kata: 14B vs M2,173,67.04,,-14.96,[-21.87; -8.07],terbukti lebih buruk,81.99
+subset 300: 14B vs M2,300,70.7,,-9.03,[-13.51; -4.30],terbukti lebih buruk,79.73
