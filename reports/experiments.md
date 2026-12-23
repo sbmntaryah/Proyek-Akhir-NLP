@@ -3570,3 +3570,38 @@ dituning (77,92).
 
 **Aturan submission test (dikunci sekarang).** ZIP M3-ft14c dituning disarankan disubmit hanya jika terbukti lebih baik
 dari M3-ft 7B di validation.
+
+## 2026-12-23 — M2-tv: ensemble 3 model dilatih di train + validation (protokol, ditulis sebelum run)
+
+**Bukti awal (run 2026-12-05 yang belum tercatat; kernel `shofie/pbm-m2-trainval-ab`).** Validation dibelah dua per passage
+(`src/m2_trainval.py`). XLM-R large (resep `xl42`, model akhir epoch 3) dilatih di train + belahan A (9018 soal) dan dinilai di
+belahan B (n = 1027), dibandingkan dengan `xl42` (train saja) di belahan yang sama:
+
+| model | EM | F1 | Score | passage >= 100 kata (n = 248) |
+|---|---|---|---|---|
+| train + A | 77,90 | 85,00 | 81,45 | 76,23 |
+| `xl42` (train saja) | 77,22 | 84,05 | 80,63 | 74,22 |
+
+Paired bootstrap 1000x: Score +0,81 [-0,40; +2,04], EM +0,68 [-0,68; +1,95], **tidak terbukti berbeda**. Catatan: epoch `xl42`
+dipilih memakai seluruh validation (termasuk B), jadi pembanding sedikit diuntungkan.
+
+**Setelan.** `src/m2_full.py`, `notebooks/25_m2_trainval_kaggle.ipynb` (Kaggle T4 x2). Tiga anggota ensemble yang sama (`xl42`, `xl13`,
+`mdb`) dengan resep yang sama, dilatih ulang di train + seluruh validation (10.045 soal), model akhir epoch 3, bobot sama rata,
+threshold 0. Tidak ada yang dituning.
+
+**Keterbatasan.** Validation ikut dilatih, jadi konfigurasi ini tidak punya skor validation yang sah. HIPOTESIS: tambahan 25% data
+menaikkan skor test sedikit; penyebab utama penurunan test (pergeseran distribusi) tidak ditangani.
+
+**Aturan submission test (dikunci sekarang).** Hanya {`xl42`, `xl13`, `mdb`} M2-tv yang menjadi kandidat, disubmit paling banyak satu
+kali; skor test dilaporkan apa pun hasilnya. Varian `xl2` (tanpa mDeBERTa) hanya cadangan bila `mdb` gagal dilatih.
+
+### Hasil M2-tv (Kaggle T4 x2, kernel `shofie/25-m2-trainval-kaggle` v1, selesai 2026-12-23 22:20)
+
+- Training 10.045 soal, 3 epoch: `xl42` 43,3 menit, `xl13` 43,5 menit, `mdb` 20,5 menit; train loss 0,552 / 0,555 / 0,557.
+- EM di validation 90,41 / 89,92 / 88,77: validation ikut dilatih, jadi hanya cek pipeline, **bukan** performa.
+- Test: `make_submission` OK (1935 baris, semua jawaban substring context), kosong 599 (30,96%). Prediksi ensemble 3 model lama tidak
+  ada di repo, jadi dibandingkan dengan {3 model + A} (test 67,82; kosong 653): 205 jawaban berbeda (10,6%), 80 di antaranya
+  lama kosong -> baru terisi, 26 lama terisi -> baru kosong.
+- Berkas: `outputs/m2_trainval/`, `submissions/m2tv_ens3_thr0_test.zip`. Skor test: belum disubmit.
+- Izin memakai validation untuk training model final: sudah diperoleh (disampaikan Shofie, 2026-12-23; pemberi izin dan
+  bentuk konfirmasinya perlu dilengkapi di sini). Laporan harus menyebut M2-tv dilatih di train + validation.
