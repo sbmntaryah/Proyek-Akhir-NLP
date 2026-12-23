@@ -4558,3 +4558,45 @@ Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan s
 6. Aturan submit tidak berubah: naik >= 0,5 diklaim, naik < 0,5 dipakai tanpa klaim, turun/sama kembali ke file terbaik sebelumnya. Bila notebook 70 gagal atau tidak selesai, tidak diulang; file terbaik saat itu menjadi penutup.
 7. Notebook 70 menyimpan checkpoint ke Drive (Colab) tiap 25 langkah dan ke Hugging Face tiap 50 langkah, sehingga sesi yang putus tidak menghilangkan kemajuan.
 
+
+## 2026-12-23 — Fase 37: Qwen3-14B dengan mode thinking untuk soal test >= 7 kata (protokol, ditulis 21.40 WIB, SEBELUM ada hasil)
+
+**Dasar (dihitung dari skor Codabench yang sudah tercatat, tanpa label test):**
+- Selisih skor antar-file yang hanya berbeda pada sekelompok soal memberi selisih rata-rata per soal di kelompok itu.
+  Rute 14B (78,49) vs M2 (68,03) hanya berbeda pada 996 soal >= 9 kata: 10,46 x 1935 / 996 = **sekitar +20,3 poin per soal**
+  untuk LLM dibanding M2 di soal panjang. q7 (79,65) vs V (79,37) hanya berbeda pada 257 soal 7-8 kata: 0,28 x 1935 / 257 =
+  **sekitar +2,1 poin per soal**. Lompatan sebesar itu sejalan dengan temuan Fase 9: 1.044 soal test yang tidak ada di
+  IDK-MRC/TyDiQA (median soal 13 kata, passage 126 kata) kemungkinan ditulis baru untuk kompetisi, sedangkan 891 sisanya
+  bergaya train/validation. Jadi skor ditentukan terutama oleh soal baru yang panjang (banyak soal parafrase dan multi-hop),
+  dan di sana M2 jauh tertinggal. Tafsiran ini HIPOTESIS (komposisi per soal tidak diketahui tanpa label).
+- Semua LLM sejauh ini dijalankan dengan `enable_thinking=False` (`src/m3_qwen35.prompt_text`). Mode thinking Qwen3
+  (penalaran sebelum menjawab) belum pernah diuji, padahal jenis soal baru menuntut penalaran lintas kalimat.
+- Skor tim teratas di leaderboard test: 0,8534; skor terbaik kita 0,7965 (q7).
+
+**Perubahan (satu saja):** Qwen3-14B fs2 seperti Fase 12, dengan `enable_thinking=True`. Prompt sistem, 2 contoh few-shot
+(`few_shot_examples(train, 1, 1, seed=0)`, id sama dengan Fase 12) dan `to_context_span` (MIN_SIM 0,5) tidak berubah. Kode:
+`src/m3_think.py`; notebook `notebooks/72_m3_qwen3_think_kaggle.ipynb` (Kaggle T4 x2 atau Colab) dan
+`notebooks/73_m3_think_build_local.ipynb` (lokal).
+- Model `Qwen/Qwen3-14B-AWQ` (bobot 4-bit AWQ resmi Qwen) lewat vLLM, fp16, tensor parallel = jumlah GPU. Berbeda dari Fase 12
+  (NF4 bitsandbytes lewat transformers): kuantisasi ikut berubah karena mode thinking menghasilkan ratusan token per soal dan
+  terlalu lambat dengan `generate` transformers. Dicatat sebagai keterbatasan perbandingan.
+- Decoding: setelan thinking anjuran Qwen (temperature 0,6, top_p 0,95, top_k 20, seed 0 per permintaan), maksimal 2.048 token
+  keluaran, `max_model_len` 4.096 (prompt terpanjang 1.823 token, dihitung dengan tokenizer). Bila `</think>` tidak muncul,
+  jenis = `terpotong`.
+- Data: soal test >= 7 kata (1.253 = 996 + 257), lalu 440 baris validation yang sama dengan notebook LLM lain (keterangan,
+  bukan gerbang, karena urutan validation tidak meramalkan test, Fase 28).
+
+**Aturan file (ditetapkan sekarang):** satu file `m3_think14b_q7_test`, dasar = file Codabench terbaik saat file dibuat (q7
+79,65, atau R bila skornya lebih tinggi). Untuk soal >= 7 kata, jawaban diganti jawaban thinking bila jenisnya `persis`,
+`beda_huruf`, `mirip`, atau `kosong`; jenis `terpotong` atau `dibuang` mempertahankan jawaban dasar. Soal < 7 kata (M2) tidak
+berubah. Aturan submit sama dengan Fase 34-36: naik >= 0,5 diklaim, naik < 0,5 dipakai tanpa klaim, turun atau sama kembali ke
+file terbaik sebelumnya. File penutup (upload terakhir sebelum 24 Des 12.00 WIB) = file dengan skor tertinggi.
+
+**Dilaporkan setelah run:** token keluaran (median, maks), jumlah `terpotong`, kosong % test per kelompok panjang soal, jumlah
+jawaban berubah dari dasar (kosong -> terjawab, terjawab -> kosong), 20 contoh perubahan beserta awal penalaran, validation 440
+baris thinking vs 14B fs2 (bootstrap berpasangan 1000x), lalu skor Codabench.
+
+**Risiko (HIPOTESIS):** (1) thinking bisa memperpanjang jawaban (penjelasan masuk ke jawaban); `clean_output` hanya mengambil
+baris pertama dan `to_context_span` memetakannya ke potongan context, tetapi batas span bisa melebar. (2) Sampling
+(temperature 0,6) membuat hasil tidak deterministik antar-versi vLLM. (3) Waktu belum diukur; bila perkiraan test > 3 jam,
+cakupan diturunkan ke soal >= 9 kata (dicatat bila terjadi).
