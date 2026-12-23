@@ -4149,3 +4149,13 @@ Notebook 73 **tidak dijalankan pengguna**; angka di bawah berasal dari uji coba 
 Selisih Score -0,05 (EM +0,36, F1 -0,46): jauh di bawah ambang derau 0,5, **tidak terbukti berbeda** dari 81,28; tidak ada klaim. Aturan: file terbaik tetap `m3_think14b_q7_test`.
 **Bila file 22:55 memang `m3_q7_thinkgate_test`** (q7 dengan 74 jawaban dikosongkan; diperiksa lokal: ke-74 perubahan semuanya terjawab -> kosong, 0 kosong -> terjawab): q7 (79,65) -> gate (81,23) = **+1,58**, sedangkan q7 -> thinking penuh (81,28) = +1,63. Jadi hampir seluruh kenaikan thinking di test datang dari keputusan kosong; 206 penggantian span dan 8 pengisian kosong menambah sekitar +0,05 (tidak terbedakan dari 0). Ini dugaan yang bergantung pada identitas file (dugaan sampai dikonfirmasi) dan pada selisih tanpa interval kepercayaan (tidak ada label test). Dampak pada Fase 40: nilai tambah P dan S kemungkinan lebih ditentukan oleh keputusan kosong daripada pilihan span; protokol P dan S tidak diubah.
 Tambahan: pengguna menyatakan file 22:55 "seharusnya" `m3_q7_thinkgate_test`. Branch `madeline` belum berisi catatan skornya (ujung masih 7d533bf, dicek dengan `git fetch`), jadi identitas file tetap **belum terkonfirmasi di repo**; keterangan di atas tetap berlaku sebagai dugaan sampai Madeline mencatatnya.
+
+### Hasil Fase 40: notebook 74 (thinking soal test 1-6 kata, seed 0; Kaggle, dijalankan pengguna; zip `m3_think_short_all.zip` diekstrak ke folder sementara lalu disalin tanpa menimpa ke `outputs/m3_qwen3_think_short/`)
+| Ukuran | Hasil |
+|---|---|
+| Soal | 682 baris, 682 id unik (252 soal 1-4 kata + 430 soal 5-6 kata) |
+| Waktu generasi | 776 detik (1,14 detik per soal; perkiraan saya 15 menit), 245 token per detik |
+| Jenis keluaran | persis 446, kosong 224, mirip 9, beda_huruf 3; **terpotong 0,0%**; token median 214, maks 1.662 |
+| Kosong thinking | 32,8% keseluruhan; 33,3% (1-4 kata); 32,6% (5-6 kata) |
+| Reproduksi 16 soal (seed 0) vs hasil Madeline | jawaban sama 15 dari 16; penalaran sama persis 12 dari 16 (sampling tidak identik antar-run, dilaporkan, tidak menghentikan) |
+**Pratinjau deskriptif (hitungan cepat saya dengan CSV, tanpa label test; angka resmi akan keluar dari notebook 76):** dibanding jawaban dasar (M2) di file thinking, kosong 1-4 kata 31,3% -> 33,3% (kosong -> terjawab 11, terjawab -> kosong 16, jawaban berbeda 78 dari 252); kosong 5-6 kata 25,1% -> 32,6% (kosong -> terjawab 19, terjawab -> kosong 51, jawaban berbeda 177 dari 430). Pada soal 5-6 kata arahnya sama dengan yang terjadi pada soal >= 7 kata di file thinking (lebih banyak terjawab -> kosong), tetapi apakah itu menaikkan skor di test belum diketahui. Langkah berikut: notebook 76 (P1, P2), lalu submit P1 bila dibangun tanpa kegagalan; P2 hanya bila P1 naik >= 0,5.
