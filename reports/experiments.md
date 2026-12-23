@@ -4090,3 +4090,14 @@ Sesuai aturan yang sudah ditulis: **R turun/sama -> file L dibangun dari q7 tanp
 ### Catatan Fase 36 (2026-12-23): sesi Colab notebook 70 putus
 Runtime Colab notebook 70 berhenti pada sel terakhir (inferensi test) karena kuota GPU Colab habis (laporan pengguna). Isi `/content` (termasuk berkas inferensi validation) hilang; adapter hasil pelatihan sudah diunggah ke Hugging Face sebelum inferensi (`bddaax/m3_qwen3_8b_lora_answerable_plus_empty`, privat). Pelanjut: notebook `72_m3_qlora_empty_infer_only.ipynb` (Kaggle atau Colab) memuat adapter yang sama dari Hugging Face tanpa melatih ulang, lalu mengulang inferensi validation (440), gerbang kosong 10%-50% (aturan tidak berubah), dan inferensi test soal >= 7 kata; sel inferensi dan gerbang identik dengan notebook 70. Perkiraan waktu sekitar 35 menit (belum diukur). Bila adapter akhir ternyata tidak ada di Hugging Face, notebook berhenti dengan pesan dan notebook 70 dijalankan ulang (melanjutkan dari checkpoint terakhir di Hugging Face, langkah 350 dari 369).
 
+### Hasil Fase 36 (L): pelatihan dan inferensi validation (notebook 70 di Colab T4, dijalankan pengguna; log tersimpan di notebook 70)
+| Ukuran | Hasil |
+|---|---|
+| Data latih | 5.893 contoh (4.421 berjawaban + 1.472 kosong; 95 contoh > 640 token dibuang; token rata-rata 304), 369 langkah |
+| Pelatihan | 133,5 menit (sesuai perkiraan 136), loss 0,515 -> 0,107; adapter diunggah ke `bddaax/m3_qwen3_8b_lora_answerable_plus_empty` (privat); 43,6 juta parameter dilatih (0,53%) |
+| Validation 440 baris, QLoRA dengan soal kosong sendirian | EM 73,86, F1 81,37, **Score 77,62**; subset 300: 76,95; soal >= 9 kata (173): 79,72; dijawab 60,45% |
+| **Gerbang (kosong 10%-50%)** | **LOLOS**: jawaban kosong 39,5% (gold kosong 40,0%) |
+Pembanding validation 440 baris (Fase 28/diagnosis): M2 80,88; Voting 4 LLM 71,42; Qwen3-14B 69,61; QLoRA lama tanpa soal kosong 44,35 (tidak pernah kosong). Menambahkan 25% soal kosong ke data latih menaikkan Score QLoRA dari 44,35 ke 77,62 pada validation (perbandingan dua pelatihan berbeda; tanpa interval kepercayaan berpasangan karena berkas baris validation QLoRA lama dan baru belum dibandingkan per soal).
+**Catatan hati-hati (dugaan, belum diuji pada test):** validation tidak meramalkan test (M2 80,88 di validation tetapi 68,03 di test), dan L dilatih dari train seperti M2, jadi bisa mengulang perilaku M2 di test (kosong lebih sering daripada LLM). Karena itu L dipakai hanya sebagai satu suara dari lima; skornya di test belum diketahui.
+**Kejadian:** setelah inferensi validation, sel inferensi test gagal dengan `NameError: gate_ok` karena kernel Colab dimulai ulang (kuota GPU habis); berkas hasil di `/content` hilang. Inferensi test dilakukan ulang lewat notebook 72 (adapter yang sama dari Hugging Face; validation juga diulang untuk memperoleh berkas baris).
+
