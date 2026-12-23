@@ -4039,3 +4039,16 @@ Catatan: kenaikan validation berasal dari 9 soal saja (CI hampir menyentuh 0); p
 
 Untuk pembanding, kosong pada soal >= 9 kata di V: 128/996 = 12,9%. Model dimuat dalam fp16 (14B 249 detik, 32B 578 detik). Berkas: `outputs/m3_qwen14b_variants/*_test_long_rows.csv` dan `outputs/m3_qwen32b/qwen3_32b_fs2_test_long_rows.csv` (tiap berkas 996 baris, id unik). Langkah berikutnya: notebook lokal 69 (voting tujuh kandidat, dasar q7). Belum ada skor Codabench.
 
+### Hasil Fase 35 (K) (2026-12-23 sekitar 20.55 WIB; notebook 69 dijalankan pengguna)
+Voting empat kandidat dari prediksi lama mereproduksi q7 pada soal >= 9 kata persis (0 perbedaan dari 996). Voting tujuh kandidat (14B, 8B, tipe, Q25, fs6, fs4long, 32B; pemilih sama dengan V, seri -> 14B) pada soal >= 9 kata, dasar q7:
+
+| Ukuran | Hasil |
+|---|---|
+| Kandidat terpilih (996 soal) | 14B 924, 8B 46, Q25 9, tipe 9, fs6 5, 32B 2, fs4long 1 |
+| Jawaban berbeda dari q7 | 59 (3,05% dari 1.935): kosong -> terjawab 3, terjawab -> kosong 5, terjawab -> terjawab lain 51 |
+| Kosong soal >= 9 kata | 12,9% -> 13,1% (kosong seluruh file 19,6% -> 19,7%) |
+| Keterangan validation (440 baris; bukan gerbang) | voting 4: 71,42; voting 7: 71,26; selisih -0,16 (CI95 [-1,95; +1,47], tidak terbukti berbeda); baris >= 9 kata (173): 68,68 -> 69,17 |
+| File | `m3_vote7_k_q7_test.zip` (1.935 baris, id unik, potongan persis context, format sama dengan q7, tidak ada perubahan di luar soal >= 9 kata) |
+
+Catatan: tiga kandidat baru hampir tidak pernah terpilih (8 dari 996 soal), jadi voting tujuh kandidat hampir identik dengan empat kandidat. Dugaan (HIPOTESIS): kenaikan di test jika ada akan < 0,5 (hanya 59 jawaban berubah, validation netral). Belum ada skor Codabench.
+
