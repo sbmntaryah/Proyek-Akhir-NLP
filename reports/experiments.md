@@ -4414,3 +4414,8 @@ Identik dengan uji coba di folder sementara (berkas hasil sama byte per byte). L
 ### Hasil notebook 85 (L, soal test < 7 kata, Kaggle T4 x2), dijalankan pengguna (2026-12-24)
 
 Adapter dimuat dari Hugging Face dalam 120 detik (VRAM GPU 0 6,1 GiB). 682 dari 682 soal selesai dalam 729 detik (sekitar 1,07 detik per soal); id lengkap dan sama dengan 682 soal test < 7 kata. Jenis keluaran: persis 493, kosong 186, mirip 3; **kosong 27,3%**. Hasil di `outputs/m3_qwen3_8b_lora_empty_lt7/` (zip `m3_lora_empty_lt7_all.zip`, diekstrak ke folder sementara lalu disalin tanpa menimpa). Langkah berikut: notebook 87 (lokal) membangun `m3_o_test` dengan aturan protokol Fase 45.
+
+### Hasil notebook 87 (file O), dijalankan pengguna (2026-12-24)
+
+Gerbang validation dibaca ulang dari notebook 84: LOLOS. Dari 846 soal test jenis lama: L dan xl5ep+verifier sepakat dan beda dari M2 pada **17** soal (diganti); sepakat dan sama dengan M2 pada 649; tidak sepakat pada 180. File `submissions/m3_o_test.zip` (1.935 baris, format zip sama dengan q7, semua perubahan potongan persis context): beda dari `m3_st_d_test` pada **17** jawaban (kosong->terjawab 13, terjawab->kosong 0, lain 4); 11 soal < 7 kata, 6 soal >= 7 kata; kosong file 22,3% (dasar 23,0%). Belum diunggah; skor tidak diketahui.
+Perkiraan sebelum skor (dugaan): hanya 17 jawaban berubah, jadi efek paling besar sekitar 17 soal x 0,05 poin = sekitar 0,9 bila semuanya berubah dari salah menjadi benar penuh, dan jauh lebih kecil secara realistis; untuk naik >= 0,5 dibutuhkan sekitar 10 soal bersih. Di validation 8 dari 10 perubahan membaik. 13 dari 17 perubahan mengisi jawaban yang tadinya kosong, jadi bila soal itu sebenarnya tidak berjawaban, tiap perubahan menjadi kerugian penuh.
