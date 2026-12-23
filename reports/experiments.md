@@ -3817,5 +3817,25 @@ Penjaga laporan: penilaian dari leaderboard, bukan validation; tidak ada gold te
 4. Turun atau sama -> kembali ke V; berhenti memperluas rute.
 5. Rute dipilih lewat leaderboard (seleksi pada test, dicatat sebagai penyetelan di test); tidak ada label test dipakai.
 
-**Catatan:** Fase 30 (notebook 59/60, Qwen3-14B saja pada soal 7-8 kata) dan rencana ini beririsan; pemeriksaan notebook 59 dan keputusan pemakaiannya dicatat setelah dilaporkan ke pengguna.
+**Keputusan 2026-12-23 (setelah laporan pemeriksaan notebook 59):** notebook 59 hanya menjalankan Qwen3-14B fs2 (257 test + 413 validation) sehingga tidak cukup untuk voting; **59 dan 60 tidak dijalankan** (tetap ada di repo, tidak dihapus). **61 dan 62 (Fase 31) ditunda** sampai Fase 32 selesai. Notebook 49 dan 54 dibiarkan selesai; bila berebut slot GPU dengan A/B, A/B diprioritaskan. Hanya soal test, tanpa validation. Pengguna yang mengirim ke Codabench; asisten tidak.
+
+**Notebook Fase 32** (semua belum dijalankan saat ditulis):
+- **64 (Kaggle T4 x2, sesi A, sekitar 45 menit):** Qwen3-14B 4-bit dimuat sekali; urutan fs2 batch 1 (7-8 kata, 257 soal), "tipe" batch 1, fs2 batch 2 (5-6 kata, 430 soal), "tipe" batch 2. Prompt "tipe" disalin tanpa perubahan dari notebook 46 (max 160 token).
+- **65 (Kaggle T4 x2, sesi B, sekitar 35 menit):** Qwen3-8B fp16 batch 1 lalu 2, kemudian Qwen2.5-14B-Instruct 4-bit batch 1 lalu 2.
+- Model, prompt, dua contoh few-shot, batch 8, dan decoding greedy sama dengan notebook 26, 28, 35, 46. Hasil disimpan tiap 100 soal ke `m3_vote_short/{kandidat}_{batch}_rows.csv` dan di-zip setelah tiap model dan batch; dapat dilanjutkan bila sesi putus.
+- **Cek kesamaan konfigurasi sebelum batch 1:** tiap kandidat menjalankan 16 soal test >= 9 kata pertama (dua batch pertama, urutan sama dengan generasi aslinya) dan membandingkan dengan prediksi lama yang dipakai V; **notebook berhenti bila lebih dari 1 dari 16 berbeda**, perbedaan ditampilkan dan disimpan di `cek16_{kandidat}.csv`.
+- **66 (lokal, CPU, sekitar 2 menit):** voting (kode pemilih disalin dari notebook 58), uji bahwa voting ulang soal >= 9 kata dari prediksi lama menghasilkan V identik (0 dari 1.935 berbeda; lulus pada uji awal dengan kandidat tiruan di folder sementara, bukan di `outputs/`), lalu membuat `m3_vote4_q7_test` (begitu batch 1 keempat kandidat ada, tanpa menunggu batch 2) dan `m3_vote4_q5_test`. Pengecekan tiap file: 1.935 baris, id lengkap dan unik, format zip sama dengan V, semua jawaban tidak kosong adalah potongan persis dari context, tidak ada perubahan di luar soal target, jumlah jawaban berubah / kosong -> terjawab / terjawab -> kosong, dan 20 contoh acak (seed 0).
+
+**Koreksi catatan (untuk laporan, bukan untuk memilih rute):** angka 80,9 (M2) vs 69,6 (Qwen3-14B) adalah skor seluruh 440 baris validation, bukan hanya soal pendek. Dihitung ulang dari file validation (Score = rata-rata (EM+F1)/2 per baris, 440 baris yang dijalankan LLM):
+
+| Kelompok baris | n | M2 3 model | Qwen3-14B fs2 | Selisih M2 - 14B |
+|---|---|---|---|---|
+| semua | 440 | 80,88 | 69,61 | +11,27 |
+| < 9 kata | 267 | 80,15 | 71,28 | +8,87 |
+| >= 9 kata | 173 | 81,99 | 67,04 | +14,95 |
+| 7-8 kata | 55 | 77,89 | 72,04 | +5,85 |
+| 5-6 kata | 145 | 79,53 | 69,85 | +9,68 |
+| 1-4 kata | 67 | 83,36 | 73,75 | +9,61 |
+
+Di validation, 14B kalah dari M2 di semua kelompok panjang soal (selisih terkecil di 7-8 kata, tetapi n = 55 saja, tanpa interval). Di test, soal >= 9 kata sudah terbukti terbalik (rute 14B 78,49 vs M2 68,03), sehingga validation tidak dipakai untuk memilih rute; arah untuk 5-8 kata tidak diketahui sampai leaderboard.
 
