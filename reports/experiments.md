@@ -4101,3 +4101,11 @@ Pembanding validation 440 baris (Fase 28/diagnosis): M2 80,88; Voting 4 LLM 71,4
 **Catatan hati-hati (dugaan, belum diuji pada test):** validation tidak meramalkan test (M2 80,88 di validation tetapi 68,03 di test), dan L dilatih dari train seperti M2, jadi bisa mengulang perilaku M2 di test (kosong lebih sering daripada LLM). Karena itu L dipakai hanya sebagai satu suara dari lima; skornya di test belum diketahui.
 **Kejadian:** setelah inferensi validation, sel inferensi test gagal dengan `NameError: gate_ok` karena kernel Colab dimulai ulang (kuota GPU habis); berkas hasil di `/content` hilang. Inferensi test dilakukan ulang lewat notebook 72 (adapter yang sama dari Hugging Face; validation juga diulang untuk memperoleh berkas baris).
 
+
+### Hasil Fase 36 (L): inferensi ulang di Kaggle, notebook 72 (dijalankan pengguna; berkas dari `m3_lora_empty_all.zip`, diekstrak ke folder sementara lalu disalin tanpa menimpa ke `outputs/m3_qwen3_8b_lora_empty/`)
+| Ukuran | Hasil |
+|---|---|
+| Validation 440 baris (ulang) | EM 73,86, F1 81,37, **Score 77,62**; jawaban kosong 39,55% (gold 40,0%); **angka sama dengan hasil di Colab**; gerbang LOLOS |
+| Test soal >= 7 kata | 1.253 baris, id unik 1.253; waktu 1.085 detik (0,87 detik per soal) |
+| Jenis keluaran test | persis 896, kosong 348, mirip 6, beda_huruf 2, dibuang 1; **kosong 27,9%** |
+Pembacaan: pada soal >= 9 kata, voting V punya 12,9% jawaban kosong (Fase 36), sedangkan L pada soal >= 7 kata kosong 27,9%. Ini sejalan dengan dugaan di atas (L cenderung lebih sering kosong seperti M2) tetapi belum diuji; perbandingan dengan V per kelompok panjang soal belum dihitung. Langkah berikut: notebook 71 dengan `MODE = "q7"` (R turun, jadi tanpa aturan R) menghasilkan `m3_vote5_l_test`; hasil dicatat sebelum disubmit.
