@@ -4140,3 +4140,11 @@ Notebook 73 **tidak dijalankan pengguna**; angka di bawah berasal dari uji coba 
 - Bila P1/P2 naik, seed baru untuk soal yang diganti dijalankan sebagai langkah terpisah (protokol ditulis ulang saat itu).
 **Perkiraan waktu (dari pengukuran Madeline: 1.667 detik untuk 1.253 soal di T4 x2, sekitar 1,33 detik per soal; belum diukur untuk notebook saya):** P sekitar 15 menit; S empat seed sekitar 111 menit; ditambah memuat model beberapa menit tiap sesi.
 **Aturan keputusan:** naik >= 0,5 dari 81,28 -> diklaim; < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking. Tidak ada label test dipakai. Notebook tidak men-submit apa pun. Unggahan terakhir tim sebelum penutupan harus file terbaik dan satu orang saja yang mengunggah terakhir (disepakati dengan Madeline).
+
+### Catatan Fase 40 (23 Des 2026, dicatat): submission kedua Madeline (dari papan peringkat yang ditempel pengguna)
+| Waktu | ID | Score | EM | F1 | Catatan |
+|---|---|---|---|---|---|
+| 22:39 | 1160312 | 81,28 | 76,54 | 86,02 | `m3_think14b_q7_test` (thinking, tercatat Madeline) |
+| 22:55 | 1160462 | 81,23 | 76,90 | 85,56 | **nama file belum dikonfirmasi**; waktunya sesudah commit Fase 38 (22:51), jadi diduga `m3_q7_thinkgate_test` |
+Selisih Score -0,05 (EM +0,36, F1 -0,46): jauh di bawah ambang derau 0,5, **tidak terbukti berbeda** dari 81,28; tidak ada klaim. Aturan: file terbaik tetap `m3_think14b_q7_test`.
+**Bila file 22:55 memang `m3_q7_thinkgate_test`** (q7 dengan 74 jawaban dikosongkan; diperiksa lokal: ke-74 perubahan semuanya terjawab -> kosong, 0 kosong -> terjawab): q7 (79,65) -> gate (81,23) = **+1,58**, sedangkan q7 -> thinking penuh (81,28) = +1,63. Jadi hampir seluruh kenaikan thinking di test datang dari keputusan kosong; 206 penggantian span dan 8 pengisian kosong menambah sekitar +0,05 (tidak terbedakan dari 0). Ini dugaan yang bergantung pada identitas file (dugaan sampai dikonfirmasi) dan pada selisih tanpa interval kepercayaan (tidak ada label test). Dampak pada Fase 40: nilai tambah P dan S kemungkinan lebih ditentukan oleh keputusan kosong daripada pilihan span; protokol P dan S tidak diubah.
