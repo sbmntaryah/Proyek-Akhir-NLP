@@ -4625,3 +4625,14 @@ Hasil dari dua entri "disiapkan" tanggal 22-23 Des (LR lebih kecil dan sweep `ma
   test dan M2 kalah sekitar 20 poin per soal dari LLM di soal panjang (Fase 37), sedangkan validation tidak menunjukkan
   kenaikan. Kuota submit dipakai untuk file berbasis LLM. Bila tetap di-submit untuk laporan, pilihan = cap 40 threshold 0
   (terbaik di validation tanpa tuning), dan file terbaik harus di-upload ulang sesudahnya sebagai upload terakhir.
+
+### Hasil Codabench: M2 XLM-R large LR 1e-5, cap 40, threshold 0 (2026-12-23 21:25)
+
+Submission `m2_xlmr_large_squad2_lr1e-5_ep4_seed42_cap40_thr0_test.zip`, ID **1159801**, diunggah 2026-12-23 21:25
+(baris leaderboard #80, peserta mdlnecg): **EM 64,60, F1 73,41, Score 69,01**.
+- Pembanding M2 3 model (ID 1130559): EM 63,98, F1 72,09, Score 68,03, jadi **+0,98 Score** (+0,62 EM, +1,32 F1).
+  Di validation model tunggal ini lebih rendah dari ensemble 3 model (81,21 vs 81,85), tetapi di test sedikit lebih tinggi:
+  urutan validation dan test kembali tidak sejalan (sama dengan Fase 28). Salah satu kemungkinan (HIPOTESIS): file ini lebih
+  jarang kosong (27,6% vs 33,7%), dan soal test tampaknya lebih jarang tak terjawab dibanding validation.
+- Masih jauh di bawah file terbaik q7 (79,65; selisih -10,64), jadi **tidak dipakai sebagai file penutup**. Upload terakhir
+  sebelum penutupan harus file dengan skor tertinggi.
