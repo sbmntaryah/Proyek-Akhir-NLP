@@ -4168,7 +4168,7 @@ Tambahan: pengguna menyatakan file 22:55 "seharusnya" `m3_q7_thinkgate_test`. Br
 | (hanya soal 1-4 kata, informasi) | 252 | 78 | 11 | 16 | 51 | 31,3% -> 33,3% | - |
 Terpotong atau dibuang: 0,0% (soal 1-4 dan 5-6 kata). Pemeriksaan zip: id lengkap 1.935, tidak ada perubahan di luar cakupan, jawaban berubah adalah potongan persis context, format zip sama dengan q7. Angka sama dengan pratinjau deskriptif saya (konsisten). Belum ada skor Codabench. Sesuai protokol: submit P1 dulu; P2 hanya bila P1 naik >= 0,5 dari 81,28; naik < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
 
-## 2026-12-24 — Fase 41 (G): thinking 14B dengan panduan dari train dan 6 contoh few-shot (protokol dicatat, SEBELUM dijalankan; menunggu persetujuan pengguna atas panduan dan contoh)
+## 2026-12-23 — Fase 41 (G): thinking 14B dengan panduan dari train dan 6 contoh few-shot (protokol dicatat, SEBELUM dijalankan; menunggu persetujuan pengguna atas panduan dan contoh)
 **Sumber:** perintah analisis yang ditempel pengguna. **Panduan hanya disusun dari train; tidak ada contoh atau pola dari test.** Tidak ada label test dan tidak ada validation untuk menyusun panduan. Berkas hasil hitungan: `outputs/m3_guide/train_stats.txt` (skrip hitung sementara).
 **Pengukuran dari train (8.042 baris: 4.491 berjawaban, 3.551 kosong = 44,2%):**
 | Pertanyaan | Hasil di train |
