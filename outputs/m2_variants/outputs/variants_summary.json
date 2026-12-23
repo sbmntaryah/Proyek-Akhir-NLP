@@ -1,0 +1,70 @@
+{
+ "xlaug": {
+  "run": "m2_xlmr_large_squad2_lr1.5e-5_ep3_longaug",
+  "menit_training": 37.6,
+  "window_latih": 8252,
+  "history": [
+   {
+    "epoch": 1,
+    "EM": 75.23714428357464,
+    "F1": 82.893331445204,
+    "disimpan": true
+   },
+   {
+    "epoch": 2,
+    "EM": 76.63504742885672,
+    "F1": 83.9653821774847,
+    "disimpan": true
+   },
+   {
+    "epoch": 3,
+    "EM": 77.28407388916625,
+    "F1": 84.47592125838345,
+    "disimpan": true
+   }
+  ],
+  "validation_thr0": {
+   "EM": 77.28,
+   "F1": 84.45,
+   "score": 80.87,
+   "dijawab_%": 62.6
+  }
+ },
+ "xlpool": {
+  "run": "m2_xlmr_large_squad2_lr1.5e-5_ep3_layerpool",
+  "menit_training": 37.5,
+  "window_latih": 8223,
+  "history": [
+   {
+    "epoch": 1,
+    "EM": 76.53519720419371,
+    "F1": 83.30779423014741,
+    "disimpan": true
+   },
+   {
+    "epoch": 2,
+    "EM": 77.68347478781827,
+    "F1": 85.0357778599352,
+    "disimpan": true
+   },
+   {
+    "epoch": 3,
+    "EM": 77.88317523714429,
+    "F1": 84.9521174713464,
+    "disimpan": true
+   }
+  ],
+  "bobot_lapisan": [
+   0.04,
+   0.0404,
+   0.0399,
+   0.8797
+  ],
+  "validation_thr0": {
+   "EM": 77.78,
+   "F1": 84.88,
+   "score": 81.33,
+   "dijawab_%": 61.8
+  }
+ }
+}

@@ -34,3 +34,6 @@ score.py
 
 # ZIP submission Codabench (dibuat ulang dari CSV prediksi)
 submissions/
+
+# Bahan mentoring pribadi (hanya dibaca sendiri, tidak di-commit)
+docs/

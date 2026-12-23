@@ -1,0 +1,441 @@
+id,is_impossible,output,answer,jenis,EM,F1,mentah,tipe
+qa_004df448c42d6eb118ab,True,40 tahun 6 bulan dan 8 hari,40 tahun 6 bulan dan 8 hari,persis,0.0,0.0,TIPE: jumlah | JAWABAN: 40 tahun 6 bulan dan 8 hari,jumlah
+qa_0355957a10d25c8dc2d8,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_038402b02cb8a0cf0396,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_0394b55873e002ce8fd3,False,secara efektif Korea sudah berada dalam wilayah prektorat Jepang dengan paksaan tanpa adanya perjanjian dan persetujuan dari Raja Gojong.,secara efektif Korea sudah berada dalam wilayah prektorat Jepang dengan paksaan tanpa adanya perjanjian dan persetujuan dari Raja Gojong,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: secara efektif Korea sudah berada dalam wilayah prektorat Jepang dengan paksaan tanpa adanya perjanjian dan persetujuan dari Raja Gojong.,penjelasan
+qa_047209a67391ac7c6b41,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_05d45f94d2217f7c210a,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_0635dc59d2de275921e5,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_07d7a7c7e5b3cd2962f1,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_09aa86de60a8b424c24b,False,sejak kejatuhan Republik Weimar pada tahun 1933,sejak kejatuhan Republik Weimar pada tahun 1933,persis,0.0,0.25,TIPE: waktu | JAWABAN: sejak kejatuhan Republik Weimar pada tahun 1933,waktu
+qa_0ae9674c62b7678f50f1,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_0b196c4f4239bbb0dcb5,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_0b2d1bd5932670d41dcd,False,sekitar tahun 1293 hingga 1500 M,sekitar tahun 1293 hingga 1500 M,persis,0.0,0.8,TIPE: waktu | JAWABAN: sekitar tahun 1293 hingga 1500 M,waktu
+qa_0b42ed05ce2d9283711c,False,"cabang linguistik yang mempelajari arti/makna yang terkandung pada suatu bahasa, kode, atau jenis representasi lain.","cabang linguistik yang mempelajari arti/makna yang terkandung pada suatu bahasa, kode, atau jenis representasi lain",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: cabang linguistik yang mempelajari arti/makna yang terkandung pada suatu bahasa, kode, atau jenis representasi lain.",penjelasan
+qa_0c7fcdf65519e0c65e68,False,Đồng Vietnam (VND),Đồng Vietnam (VND),persis,0.0,0.8,TIPE: penjelasan | JAWABAN: Đồng Vietnam (VND),penjelasan
+qa_101087e3f3fe6b7cfa1b,False,dua sampai empat orang,dua sampai empat orang,persis,1.0,1.0,TIPE: jumlah | JAWABAN: dua sampai empat orang,jumlah
+qa_10b5d49f232dcdb5b3e9,False,otak yang relatif besar dibandingkan dengan ukuran kepalanya,otak yang relatif besar dibandingkan dengan ukuran kepalanya,persis,0.0,0.9411764705882353,TIPE: penjelasan | JAWABAN: otak yang relatif besar dibandingkan dengan ukuran kepalanya,penjelasan
+qa_10fc53808644d5ed10e2,False,Louis Daguerre,Louis Daguerre,persis,0.0,0.0,TIPE: orang | JAWABAN: Louis Daguerre,orang
+qa_10fce9ab572e5b0d52dc,False,Berlin,Berlin,persis,1.0,1.0,TIPE: tempat | JAWABAN: Berlin,tempat
+qa_12f6098af58f26557440,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_138869d2b1129b5459ee,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_1443552cc2dbbecbdab8,True,Kristen,Kristen,persis,0.0,0.0,TIPE: agama | JAWABAN: Kristen,agama
+qa_15653f93c37f315bfed7,True,18,18,persis,0.0,0.0,TIPE: jumlah | JAWABAN: 18,jumlah
+qa_16c0e7baec1523de5283,False,membran,membran,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: membran,penjelasan
+qa_171fdb6525dabb09a88c,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_182895e35d64e0f76f0c,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_1854b822c19f29a46ae7,True,Rupert Grint,Rupert Grint,persis,0.0,0.0,TIPE: orang | JAWABAN: Rupert Grint,orang
+qa_186a43f2731085bc3aab,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_18e1e74ca42037e8b715,False,Sungai Thames,Sungai Thames,persis,1.0,1.0,TIPE: tempat | JAWABAN: Sungai Thames,tempat
+qa_1901640d0a4cc5a2064d,False,abad ke-2 M,abad ke-2 M,persis,1.0,1.0,TIPE: waktu | JAWABAN: abad ke-2 M,waktu
+qa_19cfe93e8da325df9294,False,semakin banyak animo masyarakat untuk masuk SMEA,semakin banyak animo masyarakat untuk masuk SMEA,persis,0.0,0.7272727272727273,TIPE: penjelasan | JAWABAN: semakin banyak animo masyarakat untuk masuk SMEA,penjelasan
+qa_1a516d8603dfe0d21113,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_1a68fb0bba8105e1c0f0,False,tahun 1923,tahun 1923,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1923,waktu
+qa_1c40cff5f2a3cd08f200,True,sebelah timur Laut Jepang,sebelah timur Laut Jepang,persis,0.0,0.0,TIPE: tempat | JAWABAN: sebelah timur Laut Jepang,tempat
+qa_1d4a81ece2f9a9d1792a,False,1945,1945,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1945,waktu
+qa_1d87fbcbda4f87e8b441,True,Jepang,Jepang,persis,0.0,0.0,TIPE: tempat | JAWABAN: Jepang,tempat
+qa_1db363812502e7d50dce,False,demokrasi dan liberalisme,demokrasi dan liberalisme,persis,0.0,0.8571428571428571,TIPE: sistem politik | JAWABAN: demokrasi dan liberalisme,sistem politik
+qa_1dd2548f915e93f8c817,True,1906,1906,persis,0.0,0.0,TIPE: waktu | JAWABAN: 1906,waktu
+qa_1eb59b68ebb0ff8f70db,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_201a27fe98a67d51f7bc,False,Rakai Mataram Sang Ratu Sanjaya,Rakai Mataram Sang Ratu Sanjaya,persis,1.0,1.0,TIPE: orang | JAWABAN: Rakai Mataram Sang Ratu Sanjaya,orang
+qa_201eda3dc5e32e0b322b,False,sferoid keras berlapis kulit,sferoid keras berlapis kulit,persis,0.0,0.6153846153846153,TIPE: penjelasan | JAWABAN: sferoid keras berlapis kulit,penjelasan
+qa_202b50345cbac398c139,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_225c6278dddad7608554,False,"Pasuruan, Jawa Timur","Pasuruan, Jawa Timur",persis,1.0,1.0,"TIPE: tempat | JAWABAN: Pasuruan, Jawa Timur",tempat
+qa_245c48f09eb22906c9a0,False,Alessandro Giuseppe Antonio Anastasio Gerolamo Umberto Volta,Alessandro Giuseppe Antonio Anastasio Gerolamo Umberto Volta,persis,1.0,1.0,TIPE: orang | JAWABAN: Alessandro Giuseppe Antonio Anastasio Gerolamo Umberto Volta,orang
+qa_248ad99b42b5fe146798,True,kanon dari Alkitab Ibrani,kanon dari Alkitab Ibrani,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: kanon dari Alkitab Ibrani,penjelasan
+qa_24ec01cb701703779ab3,False,menyusun sebuah barisan ahli tauhid (muwahhidin) yang diyakininya sebagai gerakan memurnikan dan mengembalikan akidah Islam,menyusun sebuah barisan ahli tauhid (muwahhidin) yang diyakininya sebagai gerakan memurnikan dan mengembalikan akidah Islam,persis,0.0,0.5,TIPE: penjelasan | JAWABAN: menyusun sebuah barisan ahli tauhid (muwahhidin) yang diyakininya sebagai gerakan memurnikan dan mengembalikan akidah Islam,penjelasan
+qa_26b5b9e882c3c55e0d82,False,bahasa Yunani Koine abad pertama,bahasa Yunani Koine abad pertama,persis,0.0,0.5714285714285715,TIPE: bahasa | JAWABAN: bahasa Yunani Koine abad pertama,bahasa
+qa_26b83f7912bc53a413b6,False,tahun 1920,tahun 1920,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1920,waktu
+qa_276c4cecd7e0f54b0acc,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_28ad3c2058de16ad8e4d,False,dengan membandingkan dengan manusia,dengan membandingkan dengan manusia,persis,0.0,0.3636363636363636,TIPE: penjelasan | JAWABAN: dengan membandingkan dengan manusia,penjelasan
+qa_2a5ed1c23c5770d7f070,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_2af0538c6c80b9fc98ab,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_2cd9a100eeae0fa30496,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_2d1b855520fe874c2de7,False,pembebasan dari penindasan melalui kebangkitan kesadaran kritis.,pembebasan dari penindasan melalui kebangkitan kesadaran kritis,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: pembebasan dari penindasan melalui kebangkitan kesadaran kritis.,penjelasan
+qa_2e70b6e138287b5dbc61,False,8 September 1852,8 September 1852,persis,1.0,1.0,TIPE: waktu | JAWABAN: 8 September 1852,waktu
+qa_2fa0cdb6670eed8de406,True,"1,828km","1,828km",persis,0.0,0.0,"TIPE: jumlah | JAWABAN: 1,828km",jumlah
+qa_30658dd292e578e582e8,False,"jenis lubang hitam terbesar, dengan massa dari ratusan ribu hingga miliaran kali massa matahari","jenis lubang hitam terbesar, dengan massa dari ratusan ribu hingga miliaran kali massa matahari",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: jenis lubang hitam terbesar, dengan massa dari ratusan ribu hingga miliaran kali massa matahari",penjelasan
+qa_309eb609962bf5a12c74,False,Académica de Coimbra,Académica de Coimbra,persis,1.0,1.0,TIPE: organisasi | JAWABAN: Académica de Coimbra,organisasi
+qa_30f2b69ea5500d1cbede,False,Taejo dari Joseon,Taejo dari Joseon,persis,0.0,0.0,TIPE: orang | JAWABAN: Taejo dari Joseon,orang
+qa_316dc96fda680adc3a61,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_318d08ed57df9c545408,False,29 April 1901,29 April 1901,persis,1.0,1.0,TIPE: waktu | JAWABAN: 29 April 1901,waktu
+qa_31d42338029628860255,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_31fa4c5df6f8e1933680,False,Heidelberg,Heidelberg,persis,1.0,1.0,TIPE: tempat | JAWABAN: Heidelberg,tempat
+qa_329a04fc62a3d22af579,False,"48-59,64 % zat tepung, 1,6-2,2 % kurkumin dan 1,48-1,63 % minyak asiri","48-59,64 % zat tepung, 1,6-2,2 % kurkumin dan 1,48-1,63 % minyak asiri",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: 48-59,64 % zat tepung, 1,6-2,2 % kurkumin dan 1,48-1,63 % minyak asiri",penjelasan
+qa_33dd6c6e9b4eda758755,False,15 Februari 1368,15 Februari 1368,persis,1.0,1.0,TIPE: waktu | JAWABAN: 15 Februari 1368,waktu
+qa_34728116e80c27392cfb,False,Liu Xiu,Liu Xiu,persis,1.0,1.0,TIPE: orang | JAWABAN: Liu Xiu,orang
+qa_34b157177e9a37e3888f,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_35fa2d738f8ad0d92d35,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_378b343a8d836d1a25ae,False,Lembah Harau,Lembah Harau,persis,1.0,1.0,TIPE: tempat | JAWABAN: Lembah Harau,tempat
+qa_383bbf12c1ce893738fa,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_383d1d85d0a146a6bf1a,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_387ea02593de3e608d60,False,15 Desember 1861,15 Desember 1861,persis,1.0,1.0,TIPE: waktu | JAWABAN: 15 Desember 1861,waktu
+qa_38806955d54a3ea36253,False,Agustus 1997,Agustus 1997,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: Agustus 1997,waktu
+qa_38c07f2198bcb6838e3e,False,GPIB Immanuel Semarang,GPIB Immanuel Semarang,persis,0.0,0.0,TIPE: organisasi | JAWABAN: GPIB Immanuel Semarang,organisasi
+qa_3bc5a209c0b7e1f62952,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_3c7d197016ccf2d7f290,True,Hanzi sederhana,Hanzi sederhana,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: Hanzi sederhana,penjelasan
+qa_3d3cb2770690388b4076,False,nama bulan pertama dalam setahun,nama bulan pertama dalam setahun,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: nama bulan pertama dalam setahun,penjelasan
+qa_3d52c953e96eb958cf59,True,kata bahasa Latin kuno missa,kata bahasa Latin kuno missa,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: kata bahasa Latin kuno missa,penjelasan
+qa_3d810cae1fc6e8f5e69b,False,Bahasa Latin sacramentum,Bahasa Latin sacramentum,persis,0.0,0.8,TIPE: penjelasan | JAWABAN: Bahasa Latin sacramentum,penjelasan
+qa_3efc52d9cb4026721fdd,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_424a95f73911d0d00557,False,Kaisar Wu,Kaisar Wu,persis,1.0,1.0,TIPE: orang | JAWABAN: Kaisar Wu,orang
+qa_4274a0058a0765cf4d05,False,"Pesawat tanpa awak atau Pesawat nirawak (EN: U</b>nmanned A</b>erial V</b>ehicle atau disingkat UAV atau sering disebut sebagai drone), adalah sebuah mesin terbang yang berfungsi dengan kendali jarak jauh oleh pilot atau mampu mengendalikan dirinya sendiri, menggunakan hukum aerodinamika untuk mengangkat dirinya, bisa digunakan kembali dan mampu membawa muatan baik senjata maupun muatan lainnya .","Pesawat tanpa awak atau Pesawat nirawak (EN: U</b>nmanned A</b>erial V</b>ehicle atau disingkat UAV atau sering disebut sebagai drone), adalah sebuah mesin terbang yang berfungsi dengan kendali jarak jauh oleh pilot atau mampu mengendalikan dirinya sendiri, menggunakan hukum aerodinamika untuk mengangkat dirinya, bisa digunakan kembali dan mampu membawa muatan baik senjata maupun muatan lainnya",persis,0.0,0.6881720430107526,"TIPE: penjelasan | JAWABAN: Pesawat tanpa awak atau Pesawat nirawak (EN: U</b>nmanned A</b>erial V</b>ehicle atau disingkat UAV atau sering disebut sebagai drone), adalah sebuah mesin terbang yang berfungsi dengan kendali jarak jauh oleh pilot atau mampu mengendalikan dirinya sendiri, menggunakan hukum aerodinamika untuk mengangkat dirinya, bisa digunakan kembali dan mampu membawa muatan baik senjata maupun muatan lainnya .",penjelasan
+qa_4281172bbb8e1df2b17d,False,Indische Partij,Indische Partij,persis,1.0,1.0,TIPE: organisasi | JAWABAN: Indische Partij,organisasi
+qa_457cf433e5ecb330dfc5,False,Berlin,Berlin,persis,1.0,1.0,TIPE: tempat | JAWABAN: Berlin,tempat
+qa_47734067bd3ad5700624,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_479be56751ec24e53986,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_49bbe5bdaa15eaf5329d,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_4b551828af80b022e4a4,False,Maldives,Maldives,persis,1.0,1.0,TIPE: nama | JAWABAN: Maldives,nama
+qa_4c2a9187f7eea8c6e9a1,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_4c3790f66beac950d170,False,"20,04km2","20,04km2",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 20,04km2",jumlah
+qa_4e1ce4a8548596f2ebb5,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_4e25ecd5b5a291283e3e,False,suatu ion yang terdiri dari satu molekul dengan atom-atom berikatan kovalen atau dari suatu kompleks logam yang dapat dianggap bertindak sebagai suatu unit tunggal dalam konteks kimia asam basa atau dalam pembentukan garam.,suatu ion yang terdiri dari satu molekul dengan atom-atom berikatan kovalen atau dari suatu kompleks logam yang dapat dianggap bertindak sebagai suatu unit tunggal dalam konteks kimia asam basa atau dalam pembentukan garam,persis,0.0,0.9850746268656716,TIPE: penjelasan | JAWABAN: suatu ion yang terdiri dari satu molekul dengan atom-atom berikatan kovalen atau dari suatu kompleks logam yang dapat dianggap bertindak sebagai suatu unit tunggal dalam konteks kimia asam basa atau dalam pembentukan garam.,penjelasan
+qa_4f4939528271cce17ff3,False,"sebutan untuk kesenjataan (persenjataan), pengetahuan kesenjataan, pasukan serta persenjataannya sendiri yang berupa senjata-senjata berat jarak jauh.","sebutan untuk kesenjataan (persenjataan), pengetahuan kesenjataan, pasukan serta persenjataannya sendiri yang berupa senjata-senjata berat jarak jauh",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: sebutan untuk kesenjataan (persenjataan), pengetahuan kesenjataan, pasukan serta persenjataannya sendiri yang berupa senjata-senjata berat jarak jauh.",penjelasan
+qa_511d039809790e83ddf9,False,Montagu House di Bloomsbury,Montagu House di Bloomsbury,persis,1.0,1.0,TIPE: tempat | JAWABAN: Montagu House di Bloomsbury,tempat
+qa_514d85d8fb6cd2c9eb4a,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_51db3704e0fe7a63ed31,False,"daratan Sumatera Barat, separuh daratan Riau, bagian utara Bengkulu, bagian barat Jambi, pantai barat Sumatera Utara, barat daya Aceh, dan Negeri Sembilan di Malaysia","daratan Sumatera Barat, separuh daratan Riau, bagian utara Bengkulu, bagian barat Jambi, pantai barat Sumatera Utara, barat daya Aceh, dan Negeri Sembilan di Malaysia",persis,0.0,0.15384615384615385,"TIPE: tempat | JAWABAN: daratan Sumatera Barat, separuh daratan Riau, bagian utara Bengkulu, bagian barat Jambi, pantai barat Sumatera Utara, barat daya Aceh, dan Negeri Sembilan di Malaysia",tempat
+qa_51fcfc6b2a965d73adb0,False,tahun 1920-an,tahun 1920-an,persis,0.0,0.8,TIPE: waktu | JAWABAN: tahun 1920-an,waktu
+qa_5269499874d633d638ff,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_5300415f76ed5e1e4ea6,False,17 Januari 2003,17 Januari 2003,persis,1.0,1.0,TIPE: waktu | JAWABAN: 17 Januari 2003,waktu
+qa_530e2b6ae3fb0320bb3a,True,21±2kt (87.9±8.4TJ),21±2kt (87.9±8.4TJ),persis,0.0,0.0,TIPE: jumlah | JAWABAN: 21±2kt (87.9±8.4TJ),jumlah
+qa_549a8566e7a8f90de229,False,1987,1987,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1987,waktu
+qa_5511c3537e28cdd6b075,False,sebuah perwujudan artistik yang merupakan hasil chatarsis disertai dengan estetika.,sebuah perwujudan artistik yang merupakan hasil chatarsis disertai dengan estetika,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: sebuah perwujudan artistik yang merupakan hasil chatarsis disertai dengan estetika.,penjelasan
+qa_555dd1ab0ca510e88ee2,False,mati kelaparan,mati kelaparan,persis,0.0,0.6666666666666666,TIPE: penjelasan | JAWABAN: mati kelaparan,penjelasan
+qa_55da477d91a50ceb8f80,True,untuk memperingati hari kelahiran Yesus Kristus,untuk memperingati hari kelahiran Yesus Kristus,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: untuk memperingati hari kelahiran Yesus Kristus,penjelasan
+qa_57f457abbedd12c5d6d3,False,"penyebaran, pembelian, penjualan, pemasaran barang dan jasa melalui sistem elektronik seperti internet atau televisi, www, atau jaringan komputer lainnya.","penyebaran, pembelian, penjualan, pemasaran barang dan jasa melalui sistem elektronik seperti internet atau televisi, www, atau jaringan komputer lainnya",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: penyebaran, pembelian, penjualan, pemasaran barang dan jasa melalui sistem elektronik seperti internet atau televisi, www, atau jaringan komputer lainnya.",penjelasan
+qa_59c6dfe44f527ac9b36c,False,Yoshihiro Togashi,Yoshihiro Togashi,persis,1.0,1.0,TIPE: orang | JAWABAN: Yoshihiro Togashi,orang
+qa_5a6cb6244030b8544ff6,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_5ba3ffa45651181628ab,False,Rumah Gadang,Rumah Gadang,persis,1.0,1.0,TIPE: nama | JAWABAN: Rumah Gadang,nama
+qa_5be941d7233bbe8f827b,False,Monoteisme,Monoteisme,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: Monoteisme,penjelasan
+qa_5c095f777eee23fabf0c,False,Lumière Bersaudara,Lumière Bersaudara,persis,0.0,0.0,TIPE: orang | JAWABAN: Lumière Bersaudara,orang
+qa_5e98c31bc5fcf5b87b74,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_5ea279533b129f8b02f5,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_61a54155014792da3bf0,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_62c2bc2089b47725aaea,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_639e40af3ebecd5fa49f,False,Wright Bersaudara,Wright Bersaudara,persis,0.0,0.0,TIPE: orang | JAWABAN: Wright Bersaudara,orang
+qa_6571812ded526878141d,False,6 kapal induk,6 kapal induk,persis,0.0,0.2608695652173913,TIPE: jumlah | JAWABAN: 6 kapal induk,jumlah
+qa_66eb41879ed20f079b27,False,13 Maret 624 Masehi atau 17 Ramadan 2 Hijriah,13 Maret 624 Masehi atau 17 Ramadan 2 Hijriah,persis,1.0,1.0,TIPE: waktu | JAWABAN: 13 Maret 624 Masehi atau 17 Ramadan 2 Hijriah,waktu
+qa_68d3ae92c6b34222a8c6,False,Lennon,Lennon,persis,1.0,1.0,TIPE: orang | JAWABAN: Lennon,orang
+qa_6ac13e3291dfde89efb9,False,bulan November 2008,bulan November 2008,persis,0.0,0.8,TIPE: waktu | JAWABAN: bulan November 2008,waktu
+qa_6b4b1f6ee1743ad9e5c3,False,29 Juli 1148,29 Juli 1148,persis,1.0,1.0,TIPE: waktu | JAWABAN: 29 Juli 1148,waktu
+qa_6d20c23443bb8ff33769,False,"16,796.19km²","16,796.19km²",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 16,796.19km²",jumlah
+qa_6d4b57e49bbab6da9c92,False,Mandinka yang mengakibatkan kehancuran kekaisarannya,Mandinka sendirilah yang mengakibatkan kehancuran kekaisarannya,mirip,0.0,0.11764705882352942,TIPE: peristiwa | JAWABAN: Mandinka yang mengakibatkan kehancuran kekaisarannya,peristiwa
+qa_6fc48c0c591869f50adf,False,"penyebaran peradaban Yunani pada bangsa bukan Yunani yang ditaklukkan oleh Aleksander Agung. Menurut Droysen, peradaban Hellenistik adalah fusi/gabungan dari peradaban Yunani dengan peradaban Timur Dekat.","penyebaran peradaban Yunani pada bangsa bukan Yunani yang ditaklukkan oleh Aleksander Agung. Menurut Droysen, peradaban Hellenistik adalah fusi/gabungan dari peradaban Yunani dengan peradaban Timur Dekat",persis,0.0,0.15,"TIPE: penjelasan | JAWABAN: penyebaran peradaban Yunani pada bangsa bukan Yunani yang ditaklukkan oleh Aleksander Agung. Menurut Droysen, peradaban Hellenistik adalah fusi/gabungan dari peradaban Yunani dengan peradaban Timur Dekat.",penjelasan
+qa_6ff5df05db64d3f8997a,False,6236 ayat,6236 ayat,persis,0.0,0.6666666666666666,TIPE: jumlah | JAWABAN: 6236 ayat,jumlah
+qa_7116651c22eb87a8c827,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_711fb2230c2a259af10c,False,Maret 1928,Maret 1928,persis,1.0,1.0,TIPE: waktu | JAWABAN: Maret 1928,waktu
+qa_724899513fe35a1a73ed,False,Akira Toriyama,Akira Toriyama,persis,1.0,1.0,TIPE: orang | JAWABAN: Akira Toriyama,orang
+qa_7315c0b3860739fbebc4,False,29 Agustus 1593,29 Agustus 1593,persis,1.0,1.0,TIPE: waktu | JAWABAN: 29 Agustus 1593,waktu
+qa_73a2292a2f1a1b7687e0,False,Mark Bosnia dan Herzegovina,Mark Bosnia dan Herzegovina,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: Mark Bosnia dan Herzegovina,penjelasan
+qa_75c69133b560777510dd,False,enam,enam,persis,1.0,1.0,TIPE: jumlah | JAWABAN: enam,jumlah
+qa_795f7ba64e3d2b13fca8,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_7a8934b0f9351326f78f,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_7adafbd4b60f4a2b23e1,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_7addeaf6a60642a6b1a6,False,892km²,892km²,persis,1.0,1.0,TIPE: jumlah | JAWABAN: 892km²,jumlah
+qa_7ba259ac60499532462f,False,"1.327,60 km2","1.327,60 km2",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 1.327,60 km2",jumlah
+qa_7bf0c1cee16d81731727,False,gelombang,gelombang,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: gelombang,penjelasan
+qa_7cd94d663ca5e5ddcb9b,False,26 September 1997,26 September 1997,persis,1.0,1.0,TIPE: waktu | JAWABAN: 26 September 1997,waktu
+qa_7ebf5cc32f037b8611e4,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_7ed719b32a6d9f9f985d,True,wilayah yang luas di sekitar cekungan Mediterania,wilayah yang luas di sekitar cekungan Mediterania,persis,0.0,0.0,TIPE: tempat | JAWABAN: wilayah yang luas di sekitar cekungan Mediterania,tempat
+qa_7f81a0b70f380a14b3c5,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_80169b49af8ecee43ef8,False,"sejumlah atribut, perilaku, dan peran yang terkait dengan anak laki-laki dan pria dewasa.","sejumlah atribut, perilaku, dan peran yang terkait dengan anak laki-laki dan pria dewasa",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: sejumlah atribut, perilaku, dan peran yang terkait dengan anak laki-laki dan pria dewasa.",penjelasan
+qa_803ef41d1ef315d476c5,False,cairan sisa yang diekskresikan oleh ginjal yang kemudian akan dikeluarkan dari dalam tubuh melalui proses urinasi.,cairan sisa yang diekskresikan oleh ginjal yang kemudian akan dikeluarkan dari dalam tubuh melalui proses urinasi,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: cairan sisa yang diekskresikan oleh ginjal yang kemudian akan dikeluarkan dari dalam tubuh melalui proses urinasi.,penjelasan
+qa_82173fe4bf5dc201c7b3,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_82a0491092a530f837cf,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_83a82de912d2a1f42f6c,False,kimono,kimono,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: kimono,penjelasan
+qa_83c3f8c479106191fb5b,False,penghasil kelapa sawit atau buah pasir,penghasil kelapa sawit atau buah pasir,persis,0.0,0.2222222222222222,TIPE: penjelasan | JAWABAN: penghasil kelapa sawit atau buah pasir,penjelasan
+qa_849b25ccfd9654062dbe,False,Peseta,Peseta,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: Peseta,penjelasan
+qa_87c55828866ba4896c15,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_87d19672372f0eed69c7,False,13 November 2011,13 November 2011,persis,1.0,1.0,TIPE: waktu | JAWABAN: 13 November 2011,waktu
+qa_887b4d9972870e68e909,False,abad ke-14,abad ke-14,persis,1.0,1.0,TIPE: waktu | JAWABAN: abad ke-14,waktu
+qa_8adc17c7f822eb4c60d8,False,H.A. Mears,H.A. Mears,persis,0.0,0.5,TIPE: orang | JAWABAN: H.A. Mears,orang
+qa_8b5e727ab20c5ba58be2,False,Podgorica,Podgorica,persis,1.0,1.0,TIPE: tempat | JAWABAN: Podgorica,tempat
+qa_8bdb349d1a578991dd61,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_8ce8bd9abcfdaff2e2a8,False,skt. 1145/1151,skt. 1145/1151,persis,0.0,0.8,TIPE: waktu | JAWABAN: skt. 1145/1151,waktu
+qa_8cee0a6384f2de9b0370,False,tahun 1983,tahun 1983,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1983,waktu
+qa_8dbdb253970b372e8c2e,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_8e421aca90a817a686ba,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_8ea3174135e2708a62a7,False,dari tahun 1967 sampai 1998,dari tahun 1967 sampai 1998,persis,0.0,0.7499999999999999,TIPE: waktu | JAWABAN: dari tahun 1967 sampai 1998,waktu
+qa_8ea3f44f1d79c6fb185f,False,Amon,Amon,persis,1.0,1.0,TIPE: orang | JAWABAN: Amon,orang
+qa_8ed362e655b7deb429a3,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_8f40056d13b5bf635843,False,perpindahan penduduk dengan tujuan untuk menetap dari suatu tempat ke tempat lain melewati batas administratif (migrasi internal) atau batas politik/negara (migrasi internasional),perpindahan penduduk dengan tujuan untuk menetap dari suatu tempat ke tempat lain melewati batas administratif (migrasi internal) atau batas politik/negara (migrasi internasional),persis,0.0,0.9545454545454545,TIPE: penjelasan | JAWABAN: perpindahan penduduk dengan tujuan untuk menetap dari suatu tempat ke tempat lain melewati batas administratif (migrasi internal) atau batas politik/negara (migrasi internasional),penjelasan
+qa_8f7265d3a93f0a152314,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_90c3e906fa92537657e2,False,Dmitri Mendeleev,Dmitri Mendeleev,persis,1.0,1.0,TIPE: orang | JAWABAN: Dmitri Mendeleev,orang
+qa_9167ede90abab307f3fd,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_929b05a008f765b7d1a8,True,satu,,dibuang,1.0,1.0,TIPE: jumlah | JAWABAN: satu,jumlah
+qa_9356152e746c191f1499,True,filsafat politik yang menganjurkan masyarakat tanpa negara atau sering didefinisikan sebagai lembaga sukarela yang mengatur diri sendiri.,filsafat politik yang menganjurkan masyarakat tanpa negara atau sering didefinisikan sebagai lembaga sukarela yang mengatur diri sendiri,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: filsafat politik yang menganjurkan masyarakat tanpa negara atau sering didefinisikan sebagai lembaga sukarela yang mengatur diri sendiri.,penjelasan
+qa_9378176e014ebcc17832,False,cabang biologi yang mempelajari pewarisan sifat pada organisme maupun suborganisme (seperti virus dan prion),cabang biologi yang mempelajari pewarisan sifat pada organisme maupun suborganisme (seperti virus dan prion),persis,0.0,0.8333333333333333,TIPE: penjelasan | JAWABAN: cabang biologi yang mempelajari pewarisan sifat pada organisme maupun suborganisme (seperti virus dan prion),penjelasan
+qa_94ae03e6bbe5b9d8f19c,False,Kordoba,Kordoba,persis,1.0,1.0,TIPE: tempat | JAWABAN: Kordoba,tempat
+qa_950afcda2673822031b1,False,1368 - 1644,1368 - 1644,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1368 - 1644,waktu
+qa_954ffac9297d2ba72215,False,Herzeleid,Herzeleid,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: Herzeleid,penjelasan
+qa_966c0ddf4e1c8986d9c2,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_96de652fd45ba2ce6fc6,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: negara | JAWABAN: TIDAK ADA,negara
+qa_9835ccaa9ac7918c34d3,True,22 November 1991,22 November 1991,persis,0.0,0.0,TIPE: waktu | JAWABAN: 22 November 1991,waktu
+qa_9839fd4edb341d9d8fdc,True,probiotik,probiotik,persis,0.0,0.0,TIPE: organisasi | JAWABAN: probiotik,organisasi
+qa_993acc79f80f54ecce89,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_9bd8cab1a835bcc673f9,False,1096–1099,1096–1099,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: 1096–1099,waktu
+qa_9be86ce484ad34ca2c90,False,gugusan yang secara elektris netral yang tersusun dari dua atau lebih atom yang saling berikatan melalui ikatan kimia.,gugusan yang secara elektris netral yang tersusun dari dua atau lebih atom yang saling berikatan melalui ikatan kimia,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: gugusan yang secara elektris netral yang tersusun dari dua atau lebih atom yang saling berikatan melalui ikatan kimia.,penjelasan
+qa_9d9ad82f522ebbc912ee,False,sejak tahun 1959,sejak tahun 1959,persis,0.0,0.5,TIPE: waktu | JAWABAN: sejak tahun 1959,waktu
+qa_9dc0ef6eaf294356d3bb,False,20 Oktober 2014 pagi,20 Oktober 2014 pagi,persis,0.0,0.8571428571428571,TIPE: waktu | JAWABAN: 20 Oktober 2014 pagi,waktu
+qa_9e371a0826ec0b35417c,False,sembilan,sembilan,persis,1.0,1.0,TIPE: jumlah | JAWABAN: sembilan,jumlah
+qa_9ec542619c0af370dc94,True,fungsi turunan,fungsi turunan,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: fungsi turunan,penjelasan
+qa_9ed5a53a708696d77c08,False,Stasiun Malang,Stasiun Malang,persis,1.0,1.0,TIPE: nama | JAWABAN: Stasiun Malang,nama
+qa_a009ee8c6f7ee0a8f851,False,1931,1931,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1931,waktu
+qa_a05df07e691cf04d501f,False,dari asal-usulnya di Rusia pertengahan abad ke-19,Dari asal-usulnya di Rusia pertengahan abad ke-19,beda_huruf,0.0,0.1818181818181818,TIPE: penjelasan | JAWABAN: dari asal-usulnya di Rusia pertengahan abad ke-19,penjelasan
+qa_a0817bb8dd0628cb67bb,False,"endapan di muara sungai yang terletak di lautan terbuka, pantai, atau danau, sebagai akibat dari berkurangnya laju aliran air saat memasuki laut.","endapan di muara sungai yang terletak di lautan terbuka, pantai, atau danau, sebagai akibat dari berkurangnya laju aliran air saat memasuki laut",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: endapan di muara sungai yang terletak di lautan terbuka, pantai, atau danau, sebagai akibat dari berkurangnya laju aliran air saat memasuki laut.",penjelasan
+qa_a1ebeef3b7daa5775b13,False,Rupert Grint,Rupert Grint,persis,1.0,1.0,TIPE: orang | JAWABAN: Rupert Grint,orang
+qa_a271da1b33a7ace6ba96,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_a38c93593aec3e6d677b,False,"daratan Sumatera Barat, separuh daratan Riau, bagian utara Bengkulu, bagian barat Jambi, pantai barat Sumatera Utara, barat daya Aceh, dan Negeri Sembilan di Malaysia","daratan Sumatera Barat, separuh daratan Riau, bagian utara Bengkulu, bagian barat Jambi, pantai barat Sumatera Utara, barat daya Aceh, dan Negeri Sembilan di Malaysia",persis,1.0,1.0,"TIPE: tempat | JAWABAN: daratan Sumatera Barat, separuh daratan Riau, bagian utara Bengkulu, bagian barat Jambi, pantai barat Sumatera Utara, barat daya Aceh, dan Negeri Sembilan di Malaysia",tempat
+qa_a505c5d309e22795bb82,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_a64888c73e851dd2140f,False,16 Agustus 1938,16 Agustus 1938,persis,1.0,1.0,TIPE: waktu | JAWABAN: 16 Agustus 1938,waktu
+qa_a69339bf527d37929fff,False,"Melaka, Malaysia","Melaka, Malaysia",persis,0.0,0.0,"TIPE: tempat | JAWABAN: Melaka, Malaysia",tempat
+qa_a85ab53b3f4b28bd5457,False,abad ke 1235 sampai abad 1610,abad ke 1235 sampai abad 1610,persis,1.0,1.0,TIPE: waktu | JAWABAN: abad ke 1235 sampai abad 1610,waktu
+qa_a8b68268c2c8b2ac84c1,False,Hendrar Prihadi,Hendrar Prihadi,persis,1.0,1.0,TIPE: orang | JAWABAN: Hendrar Prihadi,orang
+qa_ab270425b5c76344b4ae,False,21 Juli 1899,21 Juli 1899,persis,1.0,1.0,TIPE: waktu | JAWABAN: 21 Juli 1899,waktu
+qa_ab82ffe4ff60dc7aadf2,False,15 Oktober 1542,15 Oktober 1542,persis,1.0,1.0,TIPE: waktu | JAWABAN: 15 Oktober 1542,waktu
+qa_ad8622434c1cf3ebf8c2,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_ad8eee242aacfd852c25,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_af0ee831f075ffc08221,False,Anak benua India,Anak benua India,persis,0.0,0.0,TIPE: tempat | JAWABAN: Anak benua India,tempat
+qa_b010a7fa80e874c2d11b,False,alat komunikasi yang digunakan untuk menyampaikan pesan suara (terutama pesan yang berbentuk percakapan),alat komunikasi yang digunakan untuk menyampaikan pesan suara (terutama pesan yang berbentuk percakapan),persis,0.0,0.761904761904762,TIPE: penjelasan | JAWABAN: alat komunikasi yang digunakan untuk menyampaikan pesan suara (terutama pesan yang berbentuk percakapan),penjelasan
+qa_b08a307fe68059a672b9,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_b148e473ff208ea18393,True,bensin dan udara,bensin dan udara,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: bensin dan udara,penjelasan
+qa_b223e82b8d5bdae57731,False,"Kensington Gardens di borough kerajaan Kensington dan Chelsea, London, Inggris","Kensington Gardens di borough kerajaan Kensington dan Chelsea, London, Inggris",persis,0.0,0.8235294117647058,"TIPE: tempat | JAWABAN: Kensington Gardens di borough kerajaan Kensington dan Chelsea, London, Inggris",tempat
+qa_b2d6fef0d0bbe9f8aaa5,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_b2e56c6e1cf5b1864e14,False,199.085.847,199.085.847,persis,1.0,1.0,TIPE: jumlah | JAWABAN: 199.085.847,jumlah
+qa_b310476c8f823fa6d446,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_b345e0a81cfd7e812484,False,Fritz London,Fritz London,persis,1.0,1.0,TIPE: orang | JAWABAN: Fritz London,orang
+qa_b391a888ad9bb75ee5e4,False,15 Desember 1891,15 Desember 1891,persis,1.0,1.0,TIPE: waktu | JAWABAN: 15 Desember 1891,waktu
+qa_b3a35874f69f474811d9,False,Taejo dari Joseon,Taejo dari Joseon,persis,0.0,0.5,TIPE: orang | JAWABAN: Taejo dari Joseon,orang
+qa_b5bea02c17e9aab2e76a,True,dengan beasiswa,beasiswa,mirip,0.0,0.0,TIPE: penjelasan | JAWABAN: dengan beasiswa,penjelasan
+qa_b7989cb29031999b3547,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_b7d02a108fbcd0c5fa7d,False,Joanne Kathleen Rowling,Joanne Kathleen Rowling,persis,0.0,0.3333333333333333,TIPE: orang | JAWABAN: Joanne Kathleen Rowling,orang
+qa_b829f064ba3eac6272a7,False,Iwo Jima,Iwo Jima,persis,1.0,1.0,TIPE: tempat | JAWABAN: Iwo Jima,tempat
+qa_b9d0f5d26662d9bfca94,False,1967,1967,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1967,waktu
+qa_ba5c7b540a2136456846,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_bb20bc8a1689ceafd818,False,"169,21km²","169,21km²",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 169,21km²",jumlah
+qa_bbda0c9fb5b8a17d88cb,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_be269bb8526dbb453544,False,Kartu Mati,Kartu Mati,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: Kartu Mati,penjelasan
+qa_be56ea236ccffd774176,False,15 m²,15 m²,persis,1.0,1.0,TIPE: jumlah | JAWABAN: 15 m²,jumlah
+qa_c10df3fee76877888ba7,False,tanggal 30 November 1942,tanggal 30 November 1942,persis,0.0,0.8,TIPE: waktu | JAWABAN: tanggal 30 November 1942,waktu
+qa_c1c3db000e120e30f5ee,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_c1d200d7d4a7dec08582,False,21 Juli 1899,21 Juli 1899,persis,1.0,1.0,TIPE: waktu | JAWABAN: 21 Juli 1899,waktu
+qa_c23309f8c3affe77ffe7,False,Liu Bang,Liu Bang,persis,1.0,1.0,TIPE: orang | JAWABAN: Liu Bang,orang
+qa_c4a7fe2f1af22314a80d,False,kesamaan bahasa dengan suku Minangkabau,kesamaan bahasa dan adat dengan suku Minangkabau,mirip,0.0,0.25,TIPE: penjelasan | JAWABAN: kesamaan bahasa dengan suku Minangkabau,penjelasan
+qa_c8c454d0f8b55e4199ad,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_c92b48fb99b4e5b14601,False,Bob Marley,Bob Marley,persis,0.0,0.5714285714285715,TIPE: orang | JAWABAN: Bob Marley,orang
+qa_c9778e7927b62cf70130,False,komponen lingkungan yang terdiri atas makhluk hidup,komponen lingkungan yang terdiri atas makhluk hidup,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: komponen lingkungan yang terdiri atas makhluk hidup,penjelasan
+qa_cb6183ba1289204435e9,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_cf5cd4dd17ab07951b02,True,Petrus,Petrus,persis,0.0,0.0,TIPE: orang | JAWABAN: Petrus,orang
+qa_cf9c186fbd3e148cfa15,False,"suatu kegiatan yang bertujuan mengurangi atau menghabiskan daya guna suatu benda, baik berupa barang maupun jasa, untuk memenuhi kebutuhan dan kepuasan secara langsung.","suatu kegiatan yang bertujuan mengurangi atau menghabiskan daya guna suatu benda, baik berupa barang maupun jasa, untuk memenuhi kebutuhan dan kepuasan secara langsung",persis,0.0,0.9777777777777777,"TIPE: penjelasan | JAWABAN: suatu kegiatan yang bertujuan mengurangi atau menghabiskan daya guna suatu benda, baik berupa barang maupun jasa, untuk memenuhi kebutuhan dan kepuasan secara langsung.",penjelasan
+qa_cfebc9e6c1d461642a85,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_d0fc94cbdeb1e5b6030a,False,"sebuah desa bernama Zhangying (張營村), County Xiangcheng, Prefektur Chenzhou, Henan","sebuah desa bernama Zhangying (張營村), County Xiangcheng, Prefektur Chenzhou, Henan",persis,0.0,0.8235294117647058,"TIPE: tempat | JAWABAN: sebuah desa bernama Zhangying (張營村), County Xiangcheng, Prefektur Chenzhou, Henan",tempat
+qa_d29449bbad6744548fe9,False,tahun 2009,tahun 2009,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 2009,waktu
+qa_d29e50c15c5a41899c16,False,dua anak lelaki,dua anak lelaki,persis,0.0,0.5,TIPE: jumlah | JAWABAN: dua anak lelaki,jumlah
+qa_d3d9444dae792a22c962,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_d414eb243b2a6c1e31dd,False,sembilan,sembilan,persis,1.0,1.0,TIPE: jumlah | JAWABAN: sembilan,jumlah
+qa_d44b7f95e09a8a97a404,False,getah pohon hidup,getah pohon hidup,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: getah pohon hidup,penjelasan
+qa_d46a12ce3bfed8d7d835,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_d47d70972b846d448fd3,True,9.32 Ha,9.32 Ha,persis,0.0,0.0,TIPE: jumlah | JAWABAN: 9.32 Ha,jumlah
+qa_d4dc3784501cd1c0683b,True,"Ikeda, Prefektur Osaka, Jepang","Ikeda, Prefektur Osaka, Jepang",persis,0.0,0.0,"TIPE: tempat | JAWABAN: Ikeda, Prefektur Osaka, Jepang",tempat
+qa_d5f50443c2797af1f5e7,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_d6763aee60c2d114e83e,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_d708b0072644716efc17,False,Berlin,Berlin,persis,1.0,1.0,TIPE: tempat | JAWABAN: Berlin,tempat
+qa_d74913fb73d38db561be,False,"Fustat atau Kairo Lama, Mesir","Fustat atau Kairo Lama, Mesir",persis,0.0,0.7499999999999999,"TIPE: tempat | JAWABAN: Fustat atau Kairo Lama, Mesir",tempat
+qa_d78575475430f8947b31,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_d855902b12220304892a,False,"sebutan umum untuk para pengikut kesatria dalam khasanah kesusastraan Indonesia, terutama di Jawa.","sebutan umum untuk para pengikut kesatria dalam khasanah kesusastraan Indonesia, terutama di Jawa",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: sebutan umum untuk para pengikut kesatria dalam khasanah kesusastraan Indonesia, terutama di Jawa.",penjelasan
+qa_da4d24e8a2214943f944,False,Richard L. Daft dan Robert H. Lengel,Richard L. Daft dan Robert H. Lengel,persis,1.0,1.0,TIPE: orang | JAWABAN: Richard L. Daft dan Robert H. Lengel,orang
+qa_da8859e71384c8350130,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_dadadb92031d2c48be0d,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_db92c22eabd7779e5583,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_dbb8c6a210dab84d0e59,False,tahun 1905,tahun 1905,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1905,waktu
+qa_dbbe07b4c01ac84251a4,False,Benito Mussolini,Benito Mussolini,persis,1.0,1.0,TIPE: orang | JAWABAN: Benito Mussolini,orang
+qa_dd2b957cf7de87c65503,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_dd9aa5b0b6514f46911f,False,Guangzhou,Guangzhou,persis,1.0,1.0,TIPE: tempat | JAWABAN: Guangzhou,tempat
+qa_ddd9f1125a7112da0c19,False,"seorang tokoh protagonis dalam wiracarita Mahabharata. Ia merupakan putra Kunti, dan dikenal sebagai tokoh Pandawa yang kuat, bersifat selalu kasar dan menakutkan bagi musuh, walaupun sebenarnya berhati lembut.","seorang tokoh protagonis dalam wiracarita Mahabharata. Ia merupakan putra Kunti, dan dikenal sebagai tokoh Pandawa yang kuat, bersifat selalu kasar dan menakutkan bagi musuh,[1] walaupun sebenarnya berhati lembut",mirip,0.0,0.29411764705882354,"TIPE: orang | JAWABAN: seorang tokoh protagonis dalam wiracarita Mahabharata. Ia merupakan putra Kunti, dan dikenal sebagai tokoh Pandawa yang kuat, bersifat selalu kasar dan menakutkan bagi musuh, walaupun sebenarnya berhati lembut.",orang
+qa_ddf4dea04c6d6d379212,False,dua,dua,persis,1.0,1.0,TIPE: jumlah | JAWABAN: dua,jumlah
+qa_de4d5fafc7aded4b5417,False,1878,1878,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1878,waktu
+qa_dede1b717db51ee628ca,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_df9e87e660ef7355e55b,False,Viet Minh,Viet Minh,persis,1.0,1.0,TIPE: organisasi | JAWABAN: Viet Minh,organisasi
+qa_dfa288dd7c8bb962e6a7,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_dffb4f246f7860954b2c,False,11 Mei 1752,11 Mei 1752,persis,1.0,1.0,TIPE: waktu | JAWABAN: 11 Mei 1752,waktu
+qa_e0c1b1cddb88e51cfd3c,False,tahun 2002,tahun 2002,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 2002,waktu
+qa_e0ce3db93b36d68496e1,False,"di ujung barat Samudra Pasifik, di sebelah timur Laut Jepang","di ujung barat Samudra Pasifik, di sebelah timur Laut Jepang",persis,0.0,0.16666666666666669,"TIPE: tempat | JAWABAN: di ujung barat Samudra Pasifik, di sebelah timur Laut Jepang",tempat
+qa_e26fb2359086fde80e8e,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_e4754ab4440cbfd0cc78,False,16 Juni 2007,16 Juni 2007,persis,1.0,1.0,TIPE: waktu | JAWABAN: 16 Juni 2007,waktu
+qa_e4d4306cc761908ca935,False,Tiflis,Tiflis,persis,0.0,0.0,TIPE: tempat | JAWABAN: Tiflis,tempat
+qa_e6761cf165f57dd1d520,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_e6f9d72dfc17fabb13af,False,Stockholm,Stockholm,persis,1.0,1.0,TIPE: tempat | JAWABAN: Stockholm,tempat
+qa_e70265ececa1b383e146,False,etnis Armenia di Nagorno-Karabakh yang dibantu oleh Armenia melawan Azerbaijan,etnis Armenia di Nagorno-Karabakh yang dibantu oleh Negara Tercintanya sendiri yaitu Armenia melawan,mirip,0.0,0.23529411764705882,TIPE: organisasi | JAWABAN: etnis Armenia di Nagorno-Karabakh yang dibantu oleh Armenia melawan Azerbaijan,organisasi
+qa_e7d160bef5b6e8edeefa,False,tahun 1809,tahun 1809,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1809,waktu
+qa_eb87ab0b90f2dc7e5aa5,False,IndoNet,IndoNet,persis,1.0,1.0,TIPE: organisasi | JAWABAN: IndoNet,organisasi
+qa_ec34356a0a8b1b9c6ff6,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_ec97da56b2d6a43e1b91,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_ed16190e95ad821d8c82,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_ed447324a117ac091150,False,"percabangan studi ilmiah dari ilmu kimia mengenai struktur, sifat, komposisi, reaksi, dan sintesis senyawa organik","percabangan studi ilmiah dari ilmu kimia mengenai struktur, sifat, komposisi, reaksi, dan sintesis senyawa organik",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: percabangan studi ilmiah dari ilmu kimia mengenai struktur, sifat, komposisi, reaksi, dan sintesis senyawa organik",penjelasan
+qa_ed79c620623eafec1f8d,False,tahun 1829,tahun 1829,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1829,waktu
+qa_edbd3b9404eb5a1a9288,False,Osman I,Osman I,persis,1.0,1.0,TIPE: orang | JAWABAN: Osman I,orang
+qa_eec46f8f39991c9095e9,False,1560,1560,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1560,waktu
+qa_ef7edcc97624ffa3cb6f,False,"1.004,132 km2","1.004,132 km2",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 1.004,132 km2",jumlah
+qa_efc4980a72a546d8228c,False,"Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarkan.","Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarkan",persis,0.0,0.9545454545454546,"TIPE: penjelasan | JAWABAN: Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarkan.",penjelasan
+qa_f0e6ac0b4745816c208a,True,Kendaraan Besar,Kendaraan Besar,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: Kendaraan Besar,penjelasan
+qa_f1268c8eaea3d7773fe9,False,Sao Paulo FC,Sao Paulo FC,persis,1.0,1.0,TIPE: organisasi | JAWABAN: Sao Paulo FC,organisasi
+qa_f15a0f44f178709dffa0,False,"196,08 Ton","196,08 Ton",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 196,08 Ton",jumlah
+qa_f16b5cfd9bab177c1080,False,TVRI,TVRI,persis,1.0,1.0,TIPE: organisasi | JAWABAN: TVRI,organisasi
+qa_f187bc3c6ad21b32c41e,False,"100,4km²","100,4km²",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 100,4km²",jumlah
+qa_f188f8482db782807a71,False,21 Agustus 1987,21 Agustus 1987,persis,1.0,1.0,TIPE: waktu | JAWABAN: 21 Agustus 1987,waktu
+qa_f1908fdbadaaef331d16,False,Eropa Selatan,Eropa Selatan,persis,1.0,1.0,TIPE: tempat | JAWABAN: Eropa Selatan,tempat
+qa_f231ae873dcd62e1807c,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_f23c464f8d2f9679bc0a,False,Eropa,Eropa,persis,1.0,1.0,TIPE: tempat | JAWABAN: Eropa,tempat
+qa_f2482cd3b5cd2c1cb8a3,False,18,18,persis,1.0,1.0,TIPE: jumlah | JAWABAN: 18,jumlah
+qa_f254e1e1c2eb335bc902,False,Tony Fernandes,Tony Fernandes,persis,0.0,0.0,TIPE: orang | JAWABAN: Tony Fernandes,orang
+qa_f4f6ed50a3198e9e6c8f,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_f59b9414220b6cb3ab61,False,Kabupaten Banyuwangi,Kabupaten Banyuwangi,persis,0.0,0.6666666666666666,TIPE: tempat | JAWABAN: Kabupaten Banyuwangi,tempat
+qa_f5a09d10e3415c2f738d,False,1979,1979,persis,1.0,1.0,TIPE: waktu | JAWABAN: 1979,waktu
+qa_f955562c2f133f53b378,False,akhir 1980-an,akhir 1980-an,persis,0.0,0.8,TIPE: waktu | JAWABAN: akhir 1980-an,waktu
+qa_fbbc00e2e186aaa72c7a,False,"661,52km²","661,52km²",persis,1.0,1.0,"TIPE: jumlah | JAWABAN: 661,52km²",jumlah
+qa_fc90a77658cb11c388f4,True,tahun 1920-an,tahun 1920-an,persis,0.0,0.0,TIPE: waktu | JAWABAN: tahun 1920-an,waktu
+qa_fd18a84e2336315a40d7,True,Indische Partij,Indische Partij,persis,0.0,0.0,TIPE: organisasi | JAWABAN: Indische Partij,organisasi
+qa_fd4a4aebeaae0a40a8e0,False,16 April 1940,16 April 1940,persis,1.0,1.0,TIPE: waktu | JAWABAN: 16 April 1940,waktu
+qa_fdaf43533a3853f44851,False,Ir.J.Gerber,Ir.J.Gerber,persis,1.0,1.0,TIPE: orang | JAWABAN: Ir.J.Gerber,orang
+qa_fdca3e91490506b7d7b5,False,Berlin,Berlin,persis,1.0,1.0,TIPE: tempat | JAWABAN: Berlin,tempat
+qa_fe77a8d42a1895d8e88e,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_001382c51c44cfa04a29,False,bisnis ayahnya terkena dampak depresi pertengahan dekade 1920-an,bisnis ayahnya terkena dampak depresi pertengahan dekade 1920-an,persis,0.0,0.6428571428571429,TIPE: penjelasan | JAWABAN: bisnis ayahnya terkena dampak depresi pertengahan dekade 1920-an,penjelasan
+qa_008f5dd6c04d94d1fe22,False,"28 September 2018, pukul 18.02 WITA","28 September 2018, pukul 18.02 WITA",persis,1.0,1.0,"TIPE: waktu | JAWABAN: 28 September 2018, pukul 18.02 WITA",waktu
+qa_01ff6509c07302aa0045,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: agama | JAWABAN: TIDAK ADA,agama
+qa_029d29dfed4e8673dca1,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: nama makanan | JAWABAN: TIDAK ADA,nama makanan
+qa_04847f59047949d695b7,False,Frankfurter Schule,Frankfurter Schule,persis,0.0,0.0,TIPE: organisasi | JAWABAN: Frankfurter Schule,organisasi
+qa_04b1de08ebb2bba011dc,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_07bbd63eaa3de9a62336,False,asteroid,asteroid,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: asteroid,penjelasan
+qa_07ef59815a2d49fb4d8a,False,enam,enam,persis,0.0,0.6666666666666666,TIPE: jumlah | JAWABAN: enam,jumlah
+qa_0806cf8f59d0f084b537,False,El Niño–Osilasi Selatan,El Niño–Osilasi Selatan,persis,0.0,0.6666666666666666,TIPE: penjelasan | JAWABAN: El Niño–Osilasi Selatan,penjelasan
+qa_0af4ddfa7ec21287afa7,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_0d5827210ff9ffe71fe4,False,Akhirah,Akhirah,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: Akhirah,penjelasan
+qa_15e141ac38fd4c75f1f8,False,bulan Mei 1940,bulan Mei 1940,persis,0.0,0.8,TIPE: waktu | JAWABAN: bulan Mei 1940,waktu
+qa_1745cce5aae0d01a6221,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_17562ab2bbda55a5125c,False,konsumen,konsumen,persis,0.0,0.0,TIPE: orang | JAWABAN: konsumen,orang
+qa_17764adb366ee567d6b6,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_17f877735c5a7a2be391,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_19c23fa12096a69b542e,False,25 Desember,25 Desember,persis,1.0,1.0,TIPE: waktu | JAWABAN: 25 Desember,waktu
+qa_1ae0bf917b86e414cda6,False,Arya Wiraraja,Arya Wiraraja,persis,1.0,1.0,TIPE: orang | JAWABAN: Arya Wiraraja,orang
+qa_1b39cc4e8c22e8664873,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_1c014e8149cac7514db0,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_1e387c8b6500abcaadcc,False,tahun 1954,tahun 1954,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1954,waktu
+qa_1f6c89c0346f233d1303,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_231f616fef94e9c1bf47,False,membaca dan memahami bahasa Bugis kuno dalam bait-bait epos La Galigo,membaca dan memahami bahasa Bugis kuno dalam bait-bait epos La Galigo,persis,0.0,0.6,TIPE: peristiwa | JAWABAN: membaca dan memahami bahasa Bugis kuno dalam bait-bait epos La Galigo,peristiwa
+qa_2348db8f111a90cca410,False,Drs. R.P. Marto Herlan Koeswandi,Drs. R.P. Marto Herlan Koeswandi,persis,1.0,1.0,TIPE: orang | JAWABAN: Drs. R.P. Marto Herlan Koeswandi,orang
+qa_241420436ff4ce41ff90,True,emas batangan lebih mudah dijual kembali,emas batangan lebih mudah dijual kembali,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: emas batangan lebih mudah dijual kembali,penjelasan
+qa_24e7ace106a4be095dd6,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_25362ab2d04e754d6e0f,False,frasa,frasa,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: frasa,penjelasan
+qa_26afde741817f05275d5,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_27e843967ad5dc3839a0,False,tahun 1951,tahun 1951,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: tahun 1951,waktu
+qa_29610a81f37f3ed3fdf9,False,Sarah dan Thomas,Sarah dan Thomas,persis,1.0,1.0,TIPE: orang | JAWABAN: Sarah dan Thomas,orang
+qa_2a9801a7a870705ae151,False,10 Agustus 1867,10 Agustus 1867,persis,1.0,1.0,TIPE: waktu | JAWABAN: 10 Agustus 1867,waktu
+qa_2eb5b2abdd110ba49acb,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_35e7319847394e89628a,False,Hanzi tradisional,Hanzi tradisional,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: Hanzi tradisional,penjelasan
+qa_35f5bfe408da483f6c87,False,Ateisme,Ateisme,persis,1.0,1.0,TIPE: organisasi | JAWABAN: Ateisme,organisasi
+qa_3671ccd4571bccc37495,False,dua kali,dua kali,persis,0.0,0.1904761904761905,TIPE: jumlah | JAWABAN: dua kali,jumlah
+qa_3731894211d77e664fb4,False,Presiden Soekarno,Presiden Soekarno,persis,0.0,0.6666666666666666,TIPE: orang | JAWABAN: Presiden Soekarno,orang
+qa_3ad892fd35e739580f17,False,seluruh umat Katolik di Promasan,seluruh umat Katolik di Promasan,persis,0.0,0.5882352941176471,TIPE: organisasi | JAWABAN: seluruh umat Katolik di Promasan,organisasi
+qa_3b45ceeb8c45bd935a59,False,Disinfektan,Disinfektan,persis,1.0,1.0,TIPE: nama | JAWABAN: Disinfektan,nama
+qa_3b76ae33977ee852bc8a,False,Taman Monyet Jigokudani,Taman Monyet Jigokudani,persis,1.0,1.0,TIPE: tempat | JAWABAN: Taman Monyet Jigokudani,tempat
+qa_3c274ff64699396989d9,False,"Bank of Scotland, Royal Bank of Scotland, dan Clydesdale Bank","Bank of Scotland, Royal Bank of Scotland, dan Clydesdale Bank",persis,1.0,1.0,"TIPE: organisasi | JAWABAN: Bank of Scotland, Royal Bank of Scotland, dan Clydesdale Bank",organisasi
+qa_3c7c5b40b68275d999e1,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_3f2fd9894c1add38bc39,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_418a2242d1dc6fd9ead8,False,Sumatera Utara,Sumatera Utara,persis,1.0,1.0,TIPE: tempat | JAWABAN: Sumatera Utara,tempat
+qa_4570fa00993aa1413707,False,inti masalah ekonomi,Inti masalah ekonomi,beda_huruf,0.0,0.5,TIPE: penjelasan | JAWABAN: inti masalah ekonomi,penjelasan
+qa_457b5518586339db69a9,False,awal 1981,awal 1981,persis,0.0,0.6666666666666666,TIPE: waktu | JAWABAN: awal 1981,waktu
+qa_48cd5ede5bf6a28a7113,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_48d3986f3163f2b37549,False,Amerika Serikat,Amerika Serikat,persis,1.0,1.0,TIPE: negara | JAWABAN: Amerika Serikat,negara
+qa_495e927ed54d9f26ac24,False,"pendet, gabor, baris, sanghyang dan legong","pendet, gabor, baris, sanghyang dan legong",persis,1.0,1.0,"TIPE: penjelasan | JAWABAN: pendet, gabor, baris, sanghyang dan legong",penjelasan
+qa_4b467a58373a921f640b,True,berkembang biak,berkembang biak,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: berkembang biak,penjelasan
+qa_4db6b758bdbc748f6f1b,False,Nate,Nate,persis,0.0,0.19999999999999998,TIPE: orang | JAWABAN: Nate,orang
+qa_4fb9bed7b74bd90b5171,False,3.062 delegasi dengan hak suara dan 158 tanpa hak suara,3.062 delegasi dengan hak suara dan 158 tanpa hak suara,persis,0.0,0.3076923076923077,TIPE: jumlah | JAWABAN: 3.062 delegasi dengan hak suara dan 158 tanpa hak suara,jumlah
+qa_5341c64edcf8da7d0cc4,False,Karl Marx,Karl Marx,persis,1.0,1.0,TIPE: orang | JAWABAN: Karl Marx,orang
+qa_5502518fc68a89eb09cb,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_5aeb1228e19212912521,True,Amsterdam,Amsterdam,persis,0.0,0.0,TIPE: tempat | JAWABAN: Amsterdam,tempat
+qa_5c65209b9280ee00cd1a,False,Ilmu Sastra,Ilmu Sastra,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: Ilmu Sastra,penjelasan
+qa_5c8f34967d51de9ddc26,True,"umat Islam, Quraisy",umat Islam,mirip,0.0,0.0,"TIPE: organisasi | JAWABAN: umat Islam, Quraisy",organisasi
+qa_5d99f96a7ca04c39d557,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_5de1eb57b4fa3a4d4523,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_5e2dfd7f1129ec4b49e9,True,“Keluyuran di Pusat Mode New York”,Keluyuran di Pusat Mode New York,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: “Keluyuran di Pusat Mode New York”,penjelasan
+qa_6171f970fd4161b08133,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_642c9a9648bb73c8a682,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_6eb1dbe3f4a960dbf527,False,abad ke-17an,abad ke-17an,persis,1.0,1.0,TIPE: waktu | JAWABAN: abad ke-17an,waktu
+qa_717e5d95e90ee075f993,True,Sarasah Aie Angek,Sarasah Aie Angek,persis,0.0,0.0,TIPE: tempat | JAWABAN: Sarasah Aie Angek,tempat
+qa_7579ed76d10fe0a11178,False,"Labuhan Deli, Sumatera","Labuhan Deli, Sumatera",persis,1.0,1.0,"TIPE: tempat | JAWABAN: Labuhan Deli, Sumatera",tempat
+qa_77e070a8c2e7b9cb4764,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_784c2ae17716c2a5c664,False,berkembang biak,berkembang biak,persis,0.0,0.5714285714285715,TIPE: penjelasan | JAWABAN: berkembang biak,penjelasan
+qa_81bd098df290f90543cb,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_81d611b48b5db7441c64,False,"Uruguay, Argentina, dan Chili","Uruguay, Argentina, dan Chili",persis,1.0,1.0,"TIPE: tempat | JAWABAN: Uruguay, Argentina, dan Chili",tempat
+qa_84af4f971a47e866070d,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_869fad90c62791616761,False,Januari 1929,Januari 1929,persis,1.0,1.0,TIPE: waktu | JAWABAN: Januari 1929,waktu
+qa_87b22027deeef784cd7a,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_886cb238cdeda61ea6f7,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_89d11b8bebb9c8152125,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_8bc6f2df03a9744eaa4b,True,dengan membandingkan dengan manusia,dengan membandingkan dengan manusia,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: dengan membandingkan dengan manusia,penjelasan
+qa_8c47c4c85fa3c050d2a1,True,El Niño–Osilasi Selatan,El Niño–Osilasi Selatan,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: El Niño–Osilasi Selatan,penjelasan
+qa_8cc3d19f853b54a9a588,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_8ef4655fdba14d0a2ab4,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_90525ada2c544faadb7c,False,gitar listrik,Gitar listrik,beda_huruf,1.0,1.0,TIPE: penjelasan | JAWABAN: gitar listrik,penjelasan
+qa_906d1cc4853db4d34121,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_925f871b148a415ebe05,False,Angkatan Laut Kekaisaran Jepang (Kaigun),Angkatan Laut Kekaisaran Jepang (Kaigun),persis,1.0,1.0,TIPE: organisasi | JAWABAN: Angkatan Laut Kekaisaran Jepang (Kaigun),organisasi
+qa_9263dde742b3753afb7f,False,hutan sekunder,hutan sekunder,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: hutan sekunder,penjelasan
+qa_9423cc2f04d3ba27c105,False,"antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya pun sudah tidak ada lagi.","antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya pun sudah tidak ada lagi",persis,0.0,0.7499999999999999,"TIPE: penjelasan | JAWABAN: antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya pun sudah tidak ada lagi.",penjelasan
+qa_94bb4d5c772f13b91e0b,True,"perpindahan penduduk besar-besaran dari desa ke kota, dan pada akhirnya menyebabkan membengkaknya populasi di kota-kota besar di Inggris.","perpindahan penduduk besar-besaran dari desa ke kota, dan pada akhirnya menyebabkan membengkaknya populasi di kota-kota besar di Inggris",persis,0.0,0.0,"TIPE: peristiwa | JAWABAN: perpindahan penduduk besar-besaran dari desa ke kota, dan pada akhirnya menyebabkan membengkaknya populasi di kota-kota besar di Inggris.",peristiwa
+qa_95d068abc84bbe8c927f,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_95d1a8d4794cc8f3c2ef,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_969485522927c1666948,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_97bd87b1151841cc8773,False,TIDAK ADA,,kosong,0.0,0.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_9875c079af28ff838dea,True,aksara Han yang tidak mengandung karakter/huruf yang baru dibuat atau tidak memiliki karakter/huruf substitusi setelah tahun 1946,aksara Han yang tidak mengandung karakter/huruf yang baru dibuat atau tidak memiliki karakter/huruf substitusi setelah tahun 1946,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: aksara Han yang tidak mengandung karakter/huruf yang baru dibuat atau tidak memiliki karakter/huruf substitusi setelah tahun 1946,penjelasan
+qa_9cffad5ed3a71620fb06,False,Januari 2004 hingga 1 November 2006,Januari 2004 hingga 1 November 2006,persis,0.0,0.2857142857142857,TIPE: waktu | JAWABAN: Januari 2004 hingga 1 November 2006,waktu
+qa_9d35b3f99e1247a75f13,False,UNICEF,UNICEF,persis,1.0,1.0,TIPE: organisasi | JAWABAN: UNICEF,organisasi
+qa_9e9ee76feaedac1920fb,True,hutan sekunder,hutan sekunder,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: hutan sekunder,penjelasan
+qa_9f77f8cdccbd81392ea2,False,kopi gayo,kopi gayo,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: kopi gayo,penjelasan
+qa_a28353b01c5abbfad015,False,karena meninggal dunia di malam hari sebelumnya karena serangan jantung.,meninggal dunia di malam hari sebelumnya karena serangan jantung,mirip,0.0,0.3636363636363636,TIPE: penjelasan | JAWABAN: karena meninggal dunia di malam hari sebelumnya karena serangan jantung.,penjelasan
+qa_a38d450138178b4abf42,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_a7874f4e45d9b2609e60,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_aa98ddc3e4b1eff76188,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: nama | JAWABAN: TIDAK ADA,nama
+qa_accc4d64bcf3ccf59ff2,True,1931,1931,persis,0.0,0.0,TIPE: waktu | JAWABAN: 1931,waktu
+qa_ad16682fed1efd5f0607,False,Kosei Tomita,Kosei Tomita,persis,1.0,1.0,TIPE: orang | JAWABAN: Kosei Tomita,orang
+qa_afbdc0073016167e8fa1,False,ion,ion,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: ion,penjelasan
+qa_b15132b67f503d7147a4,False,pemimpin dan ninja terkuat di desanya,pemimpin dan ninja terkuat di desanya,persis,0.0,0.8,TIPE: penjelasan | JAWABAN: pemimpin dan ninja terkuat di desanya,penjelasan
+qa_b38d53c699421f768d6b,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_b6b65befd4fbbddf4ba7,True,wilayah yang kini termasuk dalam perbatasan negara Yunani modern,wilayah yang kini termasuk dalam perbatasan negara Yunani modern,persis,0.0,0.0,TIPE: tempat | JAWABAN: wilayah yang kini termasuk dalam perbatasan negara Yunani modern,tempat
+qa_bab0d7506b7704e8c914,False,karena tidak ditahbiskan secara penuh sebagai Uskup.,karena tidak ditahbiskan secara penuh sebagai Uskup,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: karena tidak ditahbiskan secara penuh sebagai Uskup.,penjelasan
+qa_bcbd36b3ce971a662761,False,Janamejaya,Janamejaya,persis,0.0,0.6666666666666666,TIPE: orang | JAWABAN: Janamejaya,orang
+qa_bdbb99cd5ae5d6062a56,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_bfa297b2592aac99bf66,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_c087af289e062a55279f,True,seluruh umat Katolik di Promasan,seluruh umat Katolik di Promasan,persis,0.0,0.0,TIPE: organisasi | JAWABAN: seluruh umat Katolik di Promasan,organisasi
+qa_c23da2f6e6e1c9403454,True,Maldives,Maldives,persis,0.0,0.0,TIPE: nama | JAWABAN: Maldives,nama
+qa_c481a7fd363b41ce3748,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_c552539f2dee710042f0,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_c640a7d847889fcdf71e,False,Partai Golkar,Partai Golkar,persis,0.0,0.6666666666666666,TIPE: organisasi | JAWABAN: Partai Golkar,organisasi
+qa_c68d4d454e6813fa082b,True,enam,enam,persis,0.0,0.0,TIPE: jumlah | JAWABAN: enam,jumlah
+qa_c9e49af6ce89ffcf18b4,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_cad9f202928ee9d43635,False,Bandar Udara Internasional OR Tambo,Bandar Udara Internasional OR Tambo,persis,1.0,1.0,TIPE: tempat | JAWABAN: Bandar Udara Internasional OR Tambo,tempat
+qa_ccddf1adaa2d1fadff93,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_ce4002ff085594420353,False,Hindu,Hindu,persis,1.0,1.0,TIPE: agama | JAWABAN: Hindu,agama
+qa_ce4e89625f2ca18bfc46,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_cf5a45f91512692f6709,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_d07bf872ce0fa54ac634,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: jumlah | JAWABAN: TIDAK ADA,jumlah
+qa_d0a8b078fb6b17920f9a,True,"antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya pun sudah tidak ada lagi.","antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya pun sudah tidak ada lagi",persis,0.0,0.0,"TIPE: penjelasan | JAWABAN: antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya pun sudah tidak ada lagi.",penjelasan
+qa_d39f5593e44d8376562e,False,Dan Stevens,Dan Stevens,persis,1.0,1.0,TIPE: orang | JAWABAN: Dan Stevens,orang
+qa_d414b8cf56b848ef80b4,False,pemimpin dan ninja terkuat di desanya,pemimpin dan ninja terkuat di desanya,persis,0.0,0.8,TIPE: penjelasan | JAWABAN: pemimpin dan ninja terkuat di desanya,penjelasan
+qa_d59b084363249fb89b17,False,peralihan dari perekonomian yang berbasis pertanian ke perekonomian yang berbasis manufaktur,peralihan dari perekonomian yang berbasis pertanian ke perekonomian yang berbasis manufaktur,persis,0.0,0.0,TIPE: penjelasan | JAWABAN: peralihan dari perekonomian yang berbasis pertanian ke perekonomian yang berbasis manufaktur,penjelasan
+qa_d7e40a959f33ffbc3a59,False,pencak silat,Pencak silat,beda_huruf,1.0,1.0,TIPE: penjelasan | JAWABAN: pencak silat,penjelasan
+qa_d9d73370407a6dad277b,False,Prefek Apostolik,Prefek Apostolik,persis,1.0,1.0,TIPE: orang | JAWABAN: Prefek Apostolik,orang
+qa_df22f4081f777f774cef,True,"Sulit bagi Kevin Systrom dan Mike Krieger untuk mengurangi fitur-fitur yang ada, dan memulai lagi dari awal, namun akhirnya mereka hanya memfokuskan pada bagian foto, komentar, dan juga kemampuan untuk menyukai sebuah foto.","Sulit bagi Kevin Systrom dan Mike Krieger untuk mengurangi fitur-fitur yang ada, dan memulai lagi dari awal, namun akhirnya mereka hanya memfokuskan pada bagian foto, komentar, dan juga kemampuan untuk menyukai sebuah foto",persis,0.0,0.0,"TIPE: penjelasan | JAWABAN: Sulit bagi Kevin Systrom dan Mike Krieger untuk mengurangi fitur-fitur yang ada, dan memulai lagi dari awal, namun akhirnya mereka hanya memfokuskan pada bagian foto, komentar, dan juga kemampuan untuk menyukai sebuah foto.",penjelasan
+qa_e8a19ba22a39fbc0f780,False,Darius yang Agung,Darius yang Agung,persis,0.0,0.0,TIPE: orang | JAWABAN: Darius yang Agung,orang
+qa_e8f3af116ceba8faade9,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_ea412d9e52c6e942b1c2,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: organisasi | JAWABAN: TIDAK ADA,organisasi
+qa_eaa2156b79f0b871a8bf,False,Kepulauan Ionia atau Mani di Peloponnesos,Kepulauan Ionia atau Mani di Peloponnesos,persis,1.0,1.0,TIPE: tempat | JAWABAN: Kepulauan Ionia atau Mani di Peloponnesos,tempat
+qa_ecff1d330cbf67a0649f,True,dua,dua,persis,0.0,0.0,TIPE: jumlah | JAWABAN: dua,jumlah
+qa_f01455e18635dbd740e6,False,bahasa Ibrani,bahasa Ibrani,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: bahasa Ibrani,penjelasan
+qa_f0eabf7cc3554a46525b,True,Presiden Soekarno,Presiden Soekarno,persis,0.0,0.0,TIPE: orang | JAWABAN: Presiden Soekarno,orang
+qa_f0f644e48586dd0a45da,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan
+qa_f148d74417d5b2448b4a,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: orang | JAWABAN: TIDAK ADA,orang
+qa_f438999324cfab249e35,False,dari 1978 hingga 1984,dari 1978 hingga 1984,persis,0.0,0.8571428571428571,TIPE: waktu | JAWABAN: dari 1978 hingga 1984,waktu
+qa_f53f4702f85d7347361d,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: tempat | JAWABAN: TIDAK ADA,tempat
+qa_fa372c000bf02fdc7d52,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: waktu | JAWABAN: TIDAK ADA,waktu
+qa_fd11c980a3a816e8d346,False,pelindung kelahiran dan kehidupan,pelindung kelahiran dan kehidupan,persis,1.0,1.0,TIPE: penjelasan | JAWABAN: pelindung kelahiran dan kehidupan,penjelasan
+qa_ffdef06d594f55c8326c,True,TIDAK ADA,,kosong,1.0,1.0,TIPE: penjelasan | JAWABAN: TIDAK ADA,penjelasan

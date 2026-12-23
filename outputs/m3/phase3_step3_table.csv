@@ -1,0 +1,12 @@
+set,varian,Score,dijawab_%,selisih,lo,hi,verdict,catatan
+validation 2003,fs2 greedy (pembanding),58.12,77.23,0.0,0.0,0.0,-,
+validation 2003,logprob thr 0,58.37,72.74,0.25,-0.5,1.05,tidak terbukti berbeda,tanpa tuning
+validation 2003,logprob thr dituning,63.11,52.47,4.98,3.27,6.77,terbukti lebih baik,optimistis: threshold dipilih di data yang sama
+validation 2003,logprob CV 5-fold per passage,62.89,51.22,4.77,3.01,6.6,terbukti lebih baik,"threshold per fold [4.27, 3.92, 4.27, 4.27, 3.92]"
+subset 300,fs2 greedy (pembanding),59.77,76.33,0.0,0.0,0.0,-,
+subset 300,zero-shot,55.75,87.67,-4.02,-8.36,0.42,tidak terbukti berbeda,
+subset 300,few-shot 3 contoh (fs3),58.68,79.0,-1.09,-3.26,1.19,tidak terbukti berbeda,
+subset 300,beam 4,55.14,79.67,-4.63,-7.46,-1.9,terbukti lebih buruk,
+subset 300,constrained greedy,59.41,76.0,-0.36,-1.7,0.82,tidak terbukti berbeda,
+subset 300,constrained beam 4,6.14,100.0,-53.63,-58.74,-48.16,terbukti lebih buruk,
+subset 300,model Qwen3-1.7B (fs2 greedy),64.16,54.67,4.39,-1.31,9.96,tidak terbukti berbeda,beda model

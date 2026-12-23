@@ -1,0 +1,2 @@
+varian,Score,selisih,interval,verdict,selisih seed 0-4
+pemeriksa + ensemble (lambda dipilih di separuh validation),82.22363147058923,0.37425492848936626,[-0.26; +1.02],tidak terbukti berbeda,+0.37 +0.33 +0.59 +0.36 +0.54

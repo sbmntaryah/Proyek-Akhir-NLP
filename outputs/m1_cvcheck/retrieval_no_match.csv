@@ -1,0 +1,11 @@
+split,kelompok,soal,gold di top-1_%,gold di top-3_%,kalimat_median
+train,zero_score,84,66.7,95.2,4.0
+train,skor > 0,4407,50.8,88.8,4.0
+train,"overlap <= 0,2",190,60.5,93.7,3.0
+train,beda_bahasa,18,44.4,77.8,5.0
+train,semua answerable,4491,51.1,88.9,4.0
+validation,zero_score,73,72.6,89.0,3.0
+validation,skor > 0,1209,54.2,89.4,4.0
+validation,"overlap <= 0,2",61,65.6,90.2,2.0
+validation,beda_bahasa,6,83.3,100.0,2.5
+validation,semua answerable,1282,55.2,89.4,4.0

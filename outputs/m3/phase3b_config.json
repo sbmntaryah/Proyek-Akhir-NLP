@@ -1,0 +1,46 @@
+{
+ "gemma_probe_counts": {
+  "float16 batch 8": 1,
+  "float16 batch 1": 8,
+  "bfloat16 batch 8": 8,
+  "bfloat16 batch 1": 8
+ },
+ "gemma_best": "float16 batch 1",
+ "gemma_summary": {
+  "n": 300,
+  "EM": 51.0,
+  "F1": 61.74,
+  "score": 56.37,
+  "EM_answerable": 61.03,
+  "F1_answerable": 77.55,
+  "EM_unanswerable": 32.38,
+  "dijawab_%": 87.67,
+  "bukan_substring_%": 2.33,
+  "jenis_kosong_%": 12.33,
+  "jenis_persis_%": 85.33,
+  "jenis_beda_huruf_%": 0.33,
+  "jenis_mirip_%": 2.0,
+  "jenis_dibuang_%": 0.0,
+  "detik_per_soal": 0.69,
+  "konfigurasi": "float16 batch 1",
+  "vram_puncak_GiB": 9.68
+ },
+ "qwen3_full": {
+  "n": 2003,
+  "EM": 58.56,
+  "F1": 68.29,
+  "score": 63.43,
+  "EM_answerable": 44.07,
+  "F1_answerable": 59.27,
+  "EM_unanswerable": 84.33,
+  "dijawab_%": 55.62,
+  "bukan_substring_%": 9.24,
+  "jenis_kosong_%": 43.63,
+  "jenis_persis_%": 47.13,
+  "jenis_beda_huruf_%": 2.8,
+  "jenis_mirip_%": 5.69,
+  "jenis_dibuang_%": 0.75,
+  "detik_per_soal": 0.26,
+  "vram_puncak_GiB": 4.66
+ }
+}

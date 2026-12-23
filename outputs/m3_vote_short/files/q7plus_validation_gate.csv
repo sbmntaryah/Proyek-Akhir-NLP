@@ -1,0 +1,7 @@
+himpunan,kelompok,n,Score M2,Score LLM,selisih LLM-M2,LLM menang,LLM kalah,seri
+< 9 kata (GERBANG),semua yang dipilih,24,68.65,32.63,-36.02,7.0,16.0,1.0
+< 9 kata (GERBANG),LLM menjawab,23,71.64,29.7,-41.94,6.0,16.0,1.0
+< 9 kata (GERBANG),LLM kosong,1,0.0,100.0,100.0,1.0,0.0,0.0
+5-6 kata (keterangan),semua yang dipilih,12,76.19,27.23,-48.96,3.0,9.0,0.0
+5-6 kata (keterangan),LLM menjawab,12,76.19,27.23,-48.96,3.0,9.0,0.0
+5-6 kata (keterangan),LLM kosong,0,,,,,,
