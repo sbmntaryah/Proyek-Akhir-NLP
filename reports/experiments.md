@@ -4322,3 +4322,20 @@ Irisan perubahan: D dan S 17 soal (jawaban sama 7); D dan T 0; S dan T 42 soal (
 **Bukti dari submission lama untuk membaca T (dugaan):** thinkgate (q7 dengan 74 jawaban dikosongkan) 81,23 dibanding thinking 81,28 dan q7 79,65: hampir seluruh kenaikan thinking atas q7 (+1,63) sudah ada di keputusan kosong (+1,58); sisanya, soal yang dijawab dua-duanya tetapi beda (sekitar 200 soal), hanya sekitar +0,05 (sekitar +1 soal bersih). Jadi laju dasar untuk 81 perubahan "lain" di T mendekati nol, dan 9 perubahan kosong->terjawab mengembalikan jenis keputusan yang dulu menguntungkan (+0,41 per soal rata-rata di 74 soal itu). Efek T bergantung pada seberapa baik 32B memilih; kenaikan >= 0,5 membutuhkan sekitar 10 soal bersih dari 90 perubahan. Bukti dari V vs 14B (+0,88 dari 74 perubahan, voting empat kandidat berbeda) mendukung voting umum, tetapi S memakai satu model dengan lima seed, kandidatnya kurang beragam.
 
 **Dua sinyal sepakat:** 35 soal di mana voting 5 seed (S) dan penengah 32B (T) memilih jawaban baru yang sama dengan thinking. Belum dibuat file untuk itu; tidak dihitung skornya.
+
+## Fase 44 / ST: file gabungan S + T, dua versi (protokol, SEBELUM file dibuat)
+
+Waktu protokol: lihat waktu commit.
+
+**Keputusan (setelah melihat tabel perbandingan S, T, D):** submit D lebih dulu; lalu satu file gabungan S+T (ST). File "pola" (SB) dan file "35 soal sepakat" TIDAK dibuat: S dan T sudah banyak mengubah batas jawaban (S 76 dari 119 perubahan hanya beda panjang, 64%; T 63 dari 90, 70%), dan 35 soal sepakat sudah termasuk di ST. S dan T digabung karena keduanya menyasar soal baru dan 35 jawabannya sudah sama; D dipisah karena menyasar soal lama.
+
+**Catatan keberatan (dugaan, dicatat apa adanya):** saya memperkirakan laju dasar T mendekati nol, karena soal berjawaban dua-duanya yang berbeda hanya +0,05 dari q7 ke thinking. Pandangan sebaliknya: thinking dan voting yang seri bisa berarti keduanya benar di soal yang berbeda, dan di situ penengah berguna, walaupun kemampuan 32B memilih belum terbukti. Tidak ada cara memutuskan tanpa mengunggah. Menggabung S dan T berarti bila ST turun, penyebabnya tidak bisa dipisah antara S dan T (kelemahan yang disadari).
+
+**Aturan pembuatan (CPU, tanpa GPU, notebook 83 lokal):**
+1. Dasar soal >= 7 kata = jawaban S (file `m3_think_s5_test`), soal < 7 kata = jawaban file thinking (sama dengan M2).
+2. Di 228 soal sasaran T: pilih jawaban S atau jawaban voting q7 yang `0,5*EM + 0,5*F1` lebih tinggi terhadap jawaban 32B; normalisasi, EM, dan F1 memakai skrip panitia `data/raw/scoring_script.py` (`pair_scores`). Seri atau 32B terpotong atau dibuang: pakai jawaban S.
+3. Dua versi, hanya satu yang disubmit:
+   - **ST_think**: tanpa D (dipakai bila D <= 81,28).
+   - **ST_D**: soal jenis lama yang >= 7 kata (251 soal, cakupan D) memakai jawaban D (jawaban M2 di sana); sisanya sama dengan ST_think (dipakai bila D > 81,28).
+4. Pengecekan seperti q7: 1.935 baris, id lengkap, format zip sama dengan q7, jawaban berubah harus potongan persis context. Dilaporkan: jumlah berubah dari file thinking dan dari S, arah kosong/terjawab, berapa soal dengan perubahan beda panjang saja (tidak dihitung ulang di sini).
+5. Tidak diunggah oleh saya; dua file zip dibuat, pengguna memilih satu sesuai hasil D. Aturan klaim tetap: naik >= 0,5 dari 81,28 diklaim; < 0,5 boleh dipakai tanpa klaim; sama atau turun kembali ke file thinking. Unggahan terakhir sebelum Codabench ditutup harus file dengan skor tertinggi (PDF 4.3: skor terakhir yang dinilai).
