@@ -1,0 +1,5 @@
+{
+ "model": "Qwen/Qwen3-32B",
+ "n_test": 996,
+ "detik_test": 3813.1886615753174
+}

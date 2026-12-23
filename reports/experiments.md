@@ -4030,3 +4030,12 @@ Aturan dari train (4.341 soal berjawaban terpakai, 150 dilewati karena gold tida
 
 Catatan: kenaikan validation berasal dari 9 soal saja (CI hampir menyentuh 0); pada test hanya 26 jawaban (1,3% dari 1.935) yang berubah, sehingga kenaikan skor test hampir pasti < 0,5 (HIPOTESIS; belum diuji). Beberapa pemotongan di test berisiko, mis. "36 negara" -> "36", "Belang Negara" -> "Belang" (kata "negara" di akhir jawaban jarang masuk gold di train, tetapi di soal "berapa negara" bisa masuk). Aturan tidak diubah setelah hasil dilihat. Status: file siap, belum di-submit; keputusan submit mengikuti aturan (naik < 0,5 dipakai tanpa klaim; turun kembali ke q7).
 
+### Hasil Fase 31 / bahan Fase 35 (K): kandidat tambahan untuk soal test >= 9 kata (2026-12-23 sekitar 20.45 WIB; notebook 61 dan 62 di Kaggle dijalankan pengguna)
+| Kandidat | Soal | Waktu | Detik/soal | Jawaban kosong | Jenis keluaran |
+|---|---|---|---|---|---|
+| Qwen3-14B fs6 | 996 | 2.886 detik | 2,90 | 12,4% | persis 841, kosong 124, mirip 23, beda_huruf 8 |
+| Qwen3-14B fs4long | 996 | 2.574 detik | 2,58 | 13,2% | persis 802, kosong 130, beda_huruf 43, mirip 20, dibuang 1 |
+| Qwen3-32B fs2 | 996 | 3.813 detik | 3,83 (batas hentikan 5 detik tidak tercapai) | 10,8% | persis 863, kosong 108, mirip 15, beda_huruf 10 |
+
+Untuk pembanding, kosong pada soal >= 9 kata di V: 128/996 = 12,9%. Model dimuat dalam fp16 (14B 249 detik, 32B 578 detik). Berkas: `outputs/m3_qwen14b_variants/*_test_long_rows.csv` dan `outputs/m3_qwen32b/qwen3_32b_fs2_test_long_rows.csv` (tiap berkas 996 baris, id unik). Langkah berikutnya: notebook lokal 69 (voting tujuh kandidat, dasar q7). Belum ada skor Codabench.
+
