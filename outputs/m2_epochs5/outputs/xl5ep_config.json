@@ -1,0 +1,42 @@
+{
+ "run": "m2_xlmr_large_squad2_lr1.5e-5_ep5",
+ "menit": 61.2,
+ "history": [
+  {
+   "epoch": 1,
+   "EM": 75.34,
+   "F1": 82.73,
+   "disimpan": true
+  },
+  {
+   "epoch": 2,
+   "EM": 77.73,
+   "F1": 85.17,
+   "disimpan": true
+  },
+  {
+   "epoch": 3,
+   "EM": 77.38,
+   "F1": 84.38,
+   "disimpan": false
+  },
+  {
+   "epoch": 4,
+   "EM": 77.63,
+   "F1": 84.68,
+   "disimpan": false
+  },
+  {
+   "epoch": 5,
+   "EM": 77.68,
+   "F1": 84.93,
+   "disimpan": false
+  }
+ ],
+ "validation_thr0": {
+  "EM": 77.73,
+  "F1": 85.12,
+  "score": 81.43,
+  "dijawab_%": 64.6
+ }
+}

@@ -1,0 +1,2 @@
+prompt,model,dtype,batch,n,EM,F1,score,EM_answerable,F1_answerable,EM_unanswerable,dijawab_%,bukan_substring_%,jenis_kosong_%,jenis_persis_%,jenis_beda_huruf_%,jenis_mirip_%,jenis_dibuang_%,detik_per_soal
+fs2,Qwen/Qwen3.5-2B,float16,8,2003,51.87,64.37,58.12,50.7,70.24,53.95,77.23,5.04,22.32,72.64,1.8,2.8,0.45,0.3

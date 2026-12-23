@@ -1,0 +1,77 @@
+{
+ "members": {
+  "xl42": "m2_xlmr_large_squad2_lr1.5e-5_ep3",
+  "xl13": "m2_xlmr_large_squad2_lr1.5e-5_ep3_seed13",
+  "mdb": "m2_mdeberta_squad2_lr3e-5_ep3",
+  "mdb13": "m2_mdeberta_squad2_lr3e-5_ep3_seed13"
+ },
+ "final": "3 model",
+ "weights": {
+  "xl42": 1,
+  "xl13": 1,
+  "mdb": 1
+ },
+ "threshold": 0.0,
+ "reproduksi": [
+  {
+   "konfigurasi": "xl42",
+   "EM": 77.73,
+   "F1": 84.76,
+   "score": 81.25,
+   "tercatat": 81.25,
+   "selisih": 0.0,
+   "kosong_%": 38.79,
+   "score_resmi": 81.23
+  },
+  {
+   "konfigurasi": "xl13",
+   "EM": 77.58,
+   "F1": 84.7,
+   "score": 81.14,
+   "tercatat": 81.14,
+   "selisih": 0.0,
+   "kosong_%": 38.94,
+   "score_resmi": 81.12
+  },
+  {
+   "konfigurasi": "mdb",
+   "EM": 76.04,
+   "F1": 83.12,
+   "score": 79.58,
+   "tercatat": 79.58,
+   "selisih": 0.0,
+   "kosong_%": 36.99,
+   "score_resmi": 79.56
+  },
+  {
+   "konfigurasi": "mdb13",
+   "EM": 75.79,
+   "F1": 82.97,
+   "score": 79.38,
+   "tercatat": 79.38,
+   "selisih": 0.0,
+   "kosong_%": 37.29,
+   "score_resmi": 79.35
+  },
+  {
+   "konfigurasi": "3 model",
+   "EM": 78.43,
+   "F1": 85.27,
+   "score": 81.85,
+   "tercatat": 81.85,
+   "selisih": 0.0,
+   "kosong_%": 39.14,
+   "score_resmi": 81.83
+  },
+  {
+   "konfigurasi": "4 model",
+   "EM": 78.38,
+   "F1": 84.96,
+   "score": 81.67,
+   "tercatat": 81.67,
+   "selisih": 0.0,
+   "kosong_%": 38.94,
+   "score_resmi": 81.66
+  }
+ ]
+}

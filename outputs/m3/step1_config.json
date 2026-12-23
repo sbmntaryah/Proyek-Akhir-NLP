@@ -1,0 +1,96 @@
+{
+ "model": "Qwen/Qwen3.5-2B",
+ "dtype": "float16",
+ "batch": 8,
+ "max_new_tokens": 64,
+ "min_sim": 0.5,
+ "no_answer_marker": "TIDAK ADA",
+ "subset_seed": 0,
+ "subset_n": 300,
+ "few_shot_ids": {
+  "zs": [],
+  "fs2": [
+   "qa_6e9c8bd6921f0c42bc05",
+   "qa_23067d2f40da49498c67"
+  ],
+  "fs3": [
+   "qa_6e9c8bd6921f0c42bc05",
+   "qa_963e6cf137de94f90fb0",
+   "qa_23067d2f40da49498c67"
+  ]
+ },
+ "best_prompt": "fs2",
+ "subset": [
+  {
+   "prompt": "zs",
+   "n": 300,
+   "EM": 51.0,
+   "F1": 60.5,
+   "score": 55.75,
+   "EM_answerable": 61.03,
+   "F1_answerable": 75.64,
+   "EM_unanswerable": 32.38,
+   "dijawab_%": 87.67,
+   "bukan_substring_%": 5.0,
+   "jenis_kosong_%": 12.0,
+   "jenis_persis_%": 83.0,
+   "jenis_beda_huruf_%": 2.0,
+   "jenis_mirip_%": 2.67,
+   "jenis_dibuang_%": 0.33,
+   "detik_per_soal": 0.23
+  },
+  {
+   "prompt": "fs2",
+   "n": 300,
+   "EM": 55.0,
+   "F1": 64.54,
+   "score": 59.77,
+   "EM_answerable": 54.36,
+   "F1_answerable": 69.03,
+   "EM_unanswerable": 56.19,
+   "dijawab_%": 76.33,
+   "bukan_substring_%": 3.33,
+   "jenis_kosong_%": 23.67,
+   "jenis_persis_%": 73.0,
+   "jenis_beda_huruf_%": 1.67,
+   "jenis_mirip_%": 1.67,
+   "jenis_dibuang_%": 0.0,
+   "detik_per_soal": 0.3
+  },
+  {
+   "prompt": "fs3",
+   "n": 300,
+   "EM": 53.0,
+   "F1": 64.36,
+   "score": 58.68,
+   "EM_answerable": 52.82,
+   "F1_answerable": 70.3,
+   "EM_unanswerable": 53.33,
+   "dijawab_%": 79.0,
+   "bukan_substring_%": 3.0,
+   "jenis_kosong_%": 21.0,
+   "jenis_persis_%": 76.0,
+   "jenis_beda_huruf_%": 2.0,
+   "jenis_mirip_%": 1.0,
+   "jenis_dibuang_%": 0.0,
+   "detik_per_soal": 0.33
+  }
+ ],
+ "validation": {
+  "n": 2003,
+  "EM": 51.87,
+  "F1": 64.37,
+  "score": 58.12,
+  "EM_answerable": 50.7,
+  "F1_answerable": 70.24,
+  "EM_unanswerable": 53.95,
+  "dijawab_%": 77.23,
+  "bukan_substring_%": 5.04,
+  "jenis_kosong_%": 22.32,
+  "jenis_persis_%": 72.64,
+  "jenis_beda_huruf_%": 1.8,
+  "jenis_mirip_%": 2.8,
+  "jenis_dibuang_%": 0.45,
+  "detik_per_soal": 0.3
+ }
+}

@@ -1,0 +1,17 @@
+varian,pembanding,Score validation,selisih,interval,putusan
+xlaug sendiri,"xl42 (81,25)",80.87,-0.38,[-1.28; +0.51],tidak terbukti berbeda
+3 model + xlaug,"3 model (81,85)",81.51,-0.34,[-0.84; +0.17],tidak terbukti berbeda
+xlpool sendiri,"xl42 (81,25)",81.33,0.08,[-0.66; +0.82],tidak terbukti berbeda
+3 model + xlpool,"3 model (81,85)",81.44,-0.41,[-0.93; +0.13],tidak terbukti berbeda
+3 model + xlaug + xlpool,"3 model (81,85)",81.31,-0.54,[-1.09; +0.01],tidak terbukti berbeda
+xl5ep sendiri,"xl42 (81,25)",81.43,0.18,[-0.85; +1.19],tidak terbukti berbeda
+3 model + xl5ep,"3 model (81,85)",81.51,-0.34,[-0.94; +0.17],tidak terbukti berbeda
+"3 model, xl42 diganti xl5ep","3 model (81,85)",82.31,0.46,[-0.20; +1.11],tidak terbukti berbeda
+xlsq sendiri,"xl42 (81,25)",80.39,-0.85,[-1.71; +0.01],tidak terbukti berbeda
+3 model + xlsq,"3 model (81,85)",81.54,-0.31,[-0.87; +0.24],tidak terbukti berbeda
+3c-1 soup sendiri,"xl42 sendiri (81,25)",81.25,0.0,[-0.75; +0.72],tidak terbukti berbeda
+3c-1b soup sendiri,"3 model (81,85)",81.25,-0.6,[-1.26; +0.04],tidak terbukti berbeda
+3c-2 soup:mdb = 2:1,"3 model (81,85)",81.56,-0.29,[-0.79; +0.20],tidak terbukti berbeda
+3c-3 soup:mdb:mdb13 = 2:1:1,"3 model (81,85)",81.55,-0.3,[-0.86; +0.27],tidak terbukti berbeda
+pemeriksa + ensemble (lambda dipilih di separuh validation),,82.22,0.37,[-0.26; +1.02],tidak terbukti berbeda
+xl5ep-swap + pemeriksa (lambda dipilih di separuh validation),,82.88,1.03,[+0.24; +1.78],terbukti lebih baik

@@ -1,0 +1,469 @@
+id,is_impossible,output,answer,jenis,EM,F1
+qa_004df448c42d6eb118ab,True,40 tahun 6 bulan dan 8 hari (berdasarkan tahun Kamariah) atau 39 tahun 3 bulan 8 hari (berdasarkan tahun Syamsiah/Solar),"tahun kamariah (penanggalan berdasarkan bulan), atau 39 tahun 3 bulan 8 hari menurut perhitungan tahun syamsiah atau tahun masehi (penanggalan berdasarkan",mirip,0.0,0.0
+qa_0355957a10d25c8dc2d8,True,"Informasi tentang raja Franka terakhir tidak tersedia dalam konteks yang diberikan; fokusnya pada Teudebert, raja awal. Oleh karena itu:
+
+TIDAK ADA (berdasarkan informasi spesifik yang diberikan)",,dibuang,1.0,1.0
+qa_038402b02cb8a0cf0396,True,Panjang Pulau Bangka mencakup 11.000 km² (luas Kabupaten Bangka saat pemekaran),"Saat lepas dari Sumsel, luas Kabupaten Bangka meliputi 91% luas pulau Bangka (11.000",mirip,0.0,0.0
+qa_0394b55873e002ce8fd3,False,Dipaksa ke dalam wilayah prektorat Jepang tanpa perjanjian dan persetujuan dari Raja Gojong pada 25 Juli 1905.,berada dalam wilayah prektorat Jepang dengan paksaan tanpa adanya perjanjian dan persetujuan dari Raja Gojong,mirip,0.0,0.0
+qa_047209a67391ac7c6b41,True,Eisha Singh (sebutan spesifik ketika dia tidak bermain) - jika saat ini tidak aktif dalam proyek tertentu yang sedang disebutkan bersama Adnan Khan sebagai pemain utama. Konteks aslinya menyiratkan kehadiran mereka; nam,,dibuang,1.0,1.0
+qa_05d45f94d2217f7c210a,True,"Tidak relevan dengan informasi tentang luas Hong Kong pada Abad Pertengahan; konteks hanya memberikan data geografis modern. Oleh karena itu:
+
+TIDAK ADA (mengacu pada periode Abad Pertengahan)",,dibuang,1.0,1.0
+qa_0635dc59d2de275921e5,False,California (terutama setelah pindah pada tahun 1923),"Pada tahun 1923, ia pindah ke California",mirip,0.0,0.0
+qa_07d7a7c7e5b3cd2962f1,True,"Sekolah perfilman modern mulai muncul pada abad ke-20, terutama setelah perkembangan teknologi kamera, editing, dan distribusi film, serta adopsi prinsip-prinsip naratif dan struktur cerita yang lebih kompleks. Institusi pend",,dibuang,1.0,1.0
+qa_09aa86de60a8b424c24b,False,sejak kejatuhan Republik Weimar pada tahun 1933,sejak kejatuhan Republik Weimar pada tahun 1933,persis,0.0,0.25
+qa_0ae9674c62b7678f50f1,False,"661,52 km² (data 2017 disebutkan) - Konteksnya tetap relevan hingga 2017; asumsikan informasi 2015 mirip atau serupa.",,dibuang,0.0,0.0
+qa_0b196c4f4239bbb0dcb5,True,"Orang Sunda (asal-usul dari bagian barat Pulau Jawa, Indonesia)","yang berasal dari bagian barat pulau Jawa, Indonesia",mirip,0.0,0.0
+qa_0b2d1bd5932670d41dcd,False,147 tahun (dari 1293 hingga 1500 M),tahun 1293 hingga 1500 M,mirip,0.0,0.888888888888889
+qa_0b42ed05ce2d9283711c,False,"cabang linguistik yang mempelajari arti/makna yang terkandung pada suatu bahasa, kode, atau jenis representasi lainnya","cabang linguistik yang mempelajari arti/makna yang terkandung pada suatu bahasa, kode, atau jenis representasi",mirip,0.0,0.967741935483871
+qa_0c7fcdf65519e0c65e68,False,Mata uang negara Vietnam adalah Đồng Vietnam (VND),Đồng Vietnam (VND) merupakan sebuah mata uang resmi negara Vietnam,mirip,0.0,0.33333333333333337
+qa_101087e3f3fe6b7cfa1b,False,Dua hingga empat orang (dalam konteks pertunjukan),oleh dua sampai empat orang,mirip,0.0,0.888888888888889
+qa_10b5d49f232dcdb5b3e9,False,Otak burung relatif besar dibandingkan dengan ukuran kepalanya.,burung memiliki otak yang relatif besar dibandingkan dengan ukuran kepalanya,mirip,0.0,0.9473684210526316
+qa_10fc53808644d5ed10e2,False,Joseph Nicepore Niepce dan Louis Daguerre (melalui kerja sama mereka),,dibuang,0.0,0.0
+qa_10fce9ab572e5b0d52dc,False,Berlin (setelah kesepakatan berdasarkan Akta Berlin/Bonn pada tahun 1994),Berlin lagi pada tahun 1994 (berdasarkan Akta Berlin/Bonn,mirip,0.0,0.19999999999999998
+qa_12f6098af58f26557440,True,"Informasi spesifik tentang tanggal akhir kompetisi Spelling bee tidak diberikan; konteks hanya menyebutkan asal-usul dan evolusi kompetisi. Oleh karena itu:
+
+TIDAK ADA (dalam format tanggal tertentu)",,dibuang,1.0,1.0
+qa_138869d2b1129b5459ee,True,"(Tidak secara langsung disebutkan; fokus pada energi potensial)
+
+Jawaban: Energi non-potensial tidak didefinisikan dalam konteks yang diberikan, tetapi berlawanan dengan energi potensial.",,dibuang,1.0,1.0
+qa_1443552cc2dbbecbdab8,True,Kristen (merujuk pada Perjanjian Lama dengan pembagian ala Yahudi),dengan pembagian yang dipakai oleh orang Kristen pada bagian Perjanjian Lama,mirip,0.0,0.0
+qa_15653f93c37f315bfed7,True,18 fakultas (termasuk Sekolah Vokasi dan Sekolah Pascasarjana),18 Fakultas dan dua Sekolah yaitu Sekolah Vokasi,mirip,0.0,0.0
+qa_16c0e7baec1523de5283,False,membran (berbentuk),berbentuk membran,mirip,0.0,0.6666666666666666
+qa_171fdb6525dabb09a88c,True,"Tidak relevan; informasi mengenai Kota Raha, bukan Samu.",,dibuang,1.0,1.0
+qa_182895e35d64e0f76f0c,True,Bahasa resmi: bahasa Arab (tidak secara spesifik menyebutkan bahasa resmi untuk Arab Selatan),,dibuang,1.0,1.0
+qa_1854b822c19f29a46ae7,True,Rupert Grint,Rupert Grint,persis,0.0,0.0
+qa_186a43f2731085bc3aab,True,tidak; prinsip ekonomi adalah dengan pengorbanan sekecil-kecilnya untuk hasil maksimal atau pengorbanan tetap untuk hasil semaksimal mungkin.,"maksimal. Prinsip ekonomi adalah dengan pengorbanan sekecil-kecilnya untuk memperoleh hasil tertentu, atau dengan pengorbanan tertentu untuk memperoleh hasil semaksimal mungkin",mirip,0.0,0.0
+qa_18e1e74ca42037e8b715,False,Sungai Thames (terletak di tepi utara),di tepi utara Sungai Thames,mirip,0.0,0.5714285714285715
+qa_1901640d0a4cc5a2064d,False,abad ke-2 M (dari kelahiran Sang Buddha Siddharta Gautama),abad ke-2 M sampai sekarang dari lahirnya sang Buddha Siddharta Gautama,mirip,0.0,0.5
+qa_19cfe93e8da325df9294,False,Animisme pendaftar meningkat dari tahun ke tahun.,Berhubung dari tahun ke tahun,mirip,0.0,0.0
+qa_1a516d8603dfe0d21113,True,"TIDAK ADA (Insiden Pelemparan di Praha kedua terjadi pada tahun 1618, bukan 1816)","Sedangkan Pelemparan di Praha yang kedua, terjadi pada tahun 1618, di",mirip,0.0,0.0
+qa_1a68fb0bba8105e1c0f0,False,Observatorium Bosscha dibangun mulai tahun 1923.,Observatorium Bosscha dimulai pada tahun 1923,mirip,0.0,0.2857142857142857
+qa_1c40cff5f2a3cd08f200,True,di sebelah timur Laut Jepang,di sebelah timur Laut Jepang,persis,0.0,0.0
+qa_1d4a81ece2f9a9d1792a,False,Uni Soviet memulai industri pembuatan nuklir setelah menyadari pengeboman atom Hiroshima dan Nagasaki pada tahun 1945 (dipercepat setelah tes bom atom AS pada tahun 1945),,dibuang,0.0,0.0
+qa_1d87fbcbda4f87e8b441,True,Daging Wagyu berasal dari Jepang (sapi Jepang),,dibuang,1.0,1.0
+qa_1db363812502e7d50dce,False,"Sistem politik Republik Tiongkok (Taiwan) didasarkan pada prinsip-prinsip demokrasi dan liberalisme, mirip dengan banyak negara Barat.",,dibuang,0.0,0.0
+qa_1dd2548f915e93f8c817,True,1906 (terjemahan bukunya),bukunya,mirip,0.0,0.0
+qa_1eb59b68ebb0ff8f70db,True,2019 (hitung mundur dari 2021 - awal abad ke-2 M),Sejarah agama Buddha mulai dari abad ke-2 M,mirip,0.0,0.0
+qa_201a27fe98a67d51f7bc,False,Rakai Mataram Sang Ratu Sanjaya,Rakai Mataram Sang Ratu Sanjaya,persis,1.0,1.0
+qa_201eda3dc5e32e0b322b,False,bentuk sferoid keras berlapis kulit,sferoid keras berlapis kulit,mirip,0.0,0.6153846153846153
+qa_202b50345cbac398c139,True,"Sejarahnya yang kompleks - pemerintahan kaisar, periode otokrasi nasionalis, dan kepemimpinan partai komunis pasca 1949 menyebabkan ketidakpastian dalam mengklasifikasikan struktur pemerintah",,dibuang,1.0,1.0
+qa_225c6278dddad7608554,False,"Pasuruan, Jawa Timur","Pasuruan, Jawa Timur",persis,1.0,1.0
+qa_245c48f09eb22906c9a0,False,Alessandro Giuseppe Antonio Anastasio Gerolamo Umberto Volta (Volta),Alessandro Giuseppe Antonio Anastasio Gerolamo Umberto Volta,mirip,1.0,1.0
+qa_248ad99b42b5fe146798,True,kanon dari Alkitab Ibrani (tradisional disebut Teks Masoret),kanon dari Alkitab Ibrani. Teks Ibrani tradisional,mirip,0.0,0.0
+qa_24ec01cb701703779ab3,False,Gagasan utamanya adalah memurnikan dan mengembalikan akidah Islam melalui pembentukan barisan ahli tauhid (muwahhidin). Gerakan ini kemudian disebut Wahabiyyah.,"barisan ahli tauhid (muwahhidin) yang diyakininya sebagai gerakan memurnikan dan mengembalikan akidah Islam. Oleh lawan-lawannya, gerakan ini kemudian disebut",mirip,0.0,0.24
+qa_26b5b9e882c3c55e0d82,False,bahasa Ibrani (untuk Alkitab Ibrani/Tanakh) dan bahasa Yunani Koine (untuk Perjanjian Baru),Ibrani dan Septuaginta Yunani; Alkitab Ibrani dikenal dalam Yudaisme dengan sebutan Tanakh. Perjanjian Baru,mirip,0.0,0.125
+qa_26b83f7912bc53a413b6,False,Mulai dibangun tahun 1920,Mulai dibangun tahun 1920,persis,0.0,0.4
+qa_276c4cecd7e0f54b0acc,True,"TIDAK ADA (merujuk pada kesalahpahaman tentang lokasi - kejadian tersebut terjadi di Praha, Republik Ceko)",,dibuang,1.0,1.0
+qa_28ad3c2058de16ad8e4d,False,Cara mudah mengingat: * Masa kehamilan kucing = 9 minggu (setara dengan 9 kali durasi kehamilan manusia 9 bulan) * Bandingkan dengan manusia (9 bulan vs 9 minggu),,dibuang,0.0,0.0
+qa_2a5ed1c23c5770d7f070,True,George McTurnan Kahin lahir pada 7 Februari 1916. (tidak secara langsung disebutkan tanggal lahir spesifik tetapi dapat dihitung dari usianya saat kematiannya),,dibuang,1.0,1.0
+qa_2af0538c6c80b9fc98ab,False,Henry Dunant (melalui usulannya yang mengarah pada pembentukan Konvensi Jenewa Pertama),"Konvensi Jenewa Pertama. Atas kedua pencapaian ini, Henry Dunant pada",mirip,0.0,0.33333333333333337
+qa_2cd9a100eeae0fa30496,True,"Warna non-bendera Israel: merah, kuning, hijau, hitam (tidak disebutkan secara eksplisit dalam deskripsi tetapi kontras dengan skema biru-putih)",,dibuang,1.0,1.0
+qa_2d1b855520fe874c2de7,False,Tujuan dari pedagogi kritis adalah pembebasan dari penindasan melalui kebangkitan kesadaran kritis.,Tujuan dari pedagogi kritis adalah pembebasan dari penindasan melalui kebangkitan kesadaran kritis,persis,0.0,0.7368421052631579
+qa_2e70b6e138287b5dbc61,False,8 September 1852,8 September 1852,persis,1.0,1.0
+qa_2fa0cdb6670eed8de406,True,"1,828 km (panjang garis tepi)","panjang garis tepi sebesar 1,828km",mirip,0.0,0.0
+qa_30658dd292e578e582e8,False,"lubang hitam terbesar, dengan massa dari ratusan ribu hingga miliaran kali massa Matahari","lubang hitam terbesar, dengan massa dari ratusan ribu hingga miliaran kali massa matahari",beda_huruf,0.0,0.962962962962963
+qa_309eb609962bf5a12c74,False,Académica de Coimbra (A.A.C. - O.A.F.) didirikan pada tahun 1876 dan merupakan klub sepak bola tertua di Portugal.,Autónomo de Futebol (A.A.C. - O.A.F.) atau Académica de Coimbra merupakan sebuah klub sepak bola Portugal yang bermain di,mirip,0.0,0.24000000000000002
+qa_30f2b69ea5500d1cbede,False,Taejo dari Joseon (Yi Seong-gye),Taejo dari Joseon (11,mirip,0.0,0.0
+qa_316dc96fda680adc3a61,True,TIDAK ADA (Informasi tentang kematiannya tidak disediakan),,dibuang,1.0,1.0
+qa_318d08ed57df9c545408,False,29 April 1901,29 April 1901,persis,1.0,1.0
+qa_31d42338029628860255,True,30 juz (menurut konteks),30 juz,mirip,0.0,0.0
+qa_31fa4c5df6f8e1933680,False,Kastil Heidelberg dan Kota Tua (Heidelberger Schloss und Altstadt),"Heidelberg terkenal dengan kastil, kota tua, dan",mirip,0.0,0.25
+qa_329a04fc62a3d22af579,False,"Zat yang terkandung: - 1,6-2,2% kurkumin - 1,48-1,63% minyak asiri (dan komponen lain seperti zat tepung)","% zat tepung, 1,6-2,2 % kurkumin dan 1,48-1,63 % minyak asiri dan dipercaya dapat meningkatkan kerja ginjal serta",mirip,0.0,0.7368421052631577
+qa_33dd6c6e9b4eda758755,False,15 Februari 1368,15 Februari 1368,persis,1.0,1.0
+qa_34728116e80c27392cfb,False,Liu Xiu (dikenal juga sebagai Kaisar Gao dari Han),kaisar pertama dinasti Han Barat Liu Xiu,mirip,0.0,0.4444444444444445
+qa_34b157177e9a37e3888f,True,"kontitusional demokratis dengan sistem tiga tingkat dan institusi kehakiman yang bebas (termasuk pembagian antara pemerintahan nasional, regional, dan lokal)","dengan sistem tiga tingkat dan institusi kehakiman yang bebas. Terdapat tiga peringkat yaitu nasional, wilayah dan pemerintahan lokal",mirip,0.0,0.0
+qa_35fa2d738f8ad0d92d35,True,"Henry Dunant (terlibat dalam pembentukan Palang Merah dan Konvensi Jenewa Pertama, tetapi tidak secara langsung ""tidak menetapkannya"")",,dibuang,1.0,1.0
+qa_378b343a8d836d1a25ae,False,Lembah Harau (cagar alam dan suaka margasatwa),cagar alam dan suaka margasatwa Lembah Harau,mirip,0.0,0.4444444444444445
+qa_383bbf12c1ce893738fa,True,"38-40 minggu (dari pembuahan, bukan periode menstruasi terakhir)",menstruasi terakhir dan kelahiran (38 minggu dari pembuahan,mirip,0.0,0.0
+qa_383d1d85d0a146a6bf1a,True,"TIDAK ADA (berdasarkan konteks yang disediakan, fokusnya adalah pada fonologi, bukan filsafat)",,dibuang,1.0,1.0
+qa_387ea02593de3e608d60,False,15 Desember 1861 (pada usia 46 tahun),15 Desember 1861 pada umur 46 tahun,mirip,0.0,0.6
+qa_38806955d54a3ea36253,False,Serial anime Naruto pertama kali dimulai pada Oktober 2002. (berdasarkan tanggal perdana episode pertama),,dibuang,0.0,0.0
+qa_38c07f2198bcb6838e3e,False,GPIB Immanuel Semarang (nama populer: Gereja Blenduk),GPIB Immanuel Semarang (populer dengan nama Gereja Blenduk,mirip,0.0,0.4
+qa_3bc5a209c0b7e1f62952,True,"Jawaban: Tidak relevan dengan informasi tentang mengapa ia tidak dijuluki - fakta bahwa ia memang dijuluki ""Singa Allah"" (أسد الله).",,dibuang,1.0,1.0
+qa_3c7d197016ccf2d7f290,True,Hanzi sederhana (simplified Chinese characters),adalah Hanzi sederhana,mirip,0.0,0.0
+qa_3d3cb2770690388b4076,False,nama untuk tiga hari pertama pada awal tahun (tahun baru) di Jepang,hanya digunakan untuk menyebut tiga hari pertama pada awal tahun,mirip,0.0,0.16666666666666669
+qa_3d52c953e96eb958cf59,True,dari istilah Latin kuno missa (pergi berpencar atau diutus),Latin kuno missa yang secara harafiah berarti pergi berpencar atau diutus,mirip,0.0,0.0
+qa_3d810cae1fc6e8f5e69b,False,dari Bahasa Latin sacramentum,dari Bahasa Latin sacramentum,persis,0.0,0.6666666666666666
+qa_3efc52d9cb4026721fdd,False,Alkitab (Bible),Alkitab (English: Bible,mirip,0.0,0.5
+qa_424a95f73911d0d00557,False,"Kaisar Wu (Wudi), memerintah selama 54 tahun.","Wudi, yang memerintah selama 54 tahun",mirip,0.0,0.0
+qa_4274a0058a0765cf4d05,False,"UAV (Unmanned Aerial Vehicle) atau drone, merujuk pada pesawat tanpa awak yang dikendalikan jarak jauh atau mampu mengendalikan dirinya sendiri, dapat digunakan kembali, dan mampu membawa muatan.","yang berfungsi dengan kendali jarak jauh oleh pilot atau mampu mengendalikan dirinya sendiri, menggunakan hukum aerodinamika untuk mengangkat dirinya, bisa digunakan kembali dan mampu membawa muatan",mirip,0.0,0.8666666666666666
+qa_4281172bbb8e1df2b17d,False,Indische Partij (Partai India),Indische Partij,mirip,1.0,1.0
+qa_457cf433e5ecb330dfc5,False,Berlin (setelah kesepakatan berdasarkan Akta Berlin/Bonn pada tahun 1994),Berlin lagi pada tahun 1994 (berdasarkan Akta Berlin/Bonn,mirip,0.0,0.19999999999999998
+qa_47734067bd3ad5700624,True,"Fungsi utama AdNexus mirip dengan Google AdSense, yaitu menyediakan iklan bayar per klik, AdSense untuk pencarian, dan iklan arahan bagi pemilik situs web untuk menghasilkan pendapatan.","iklan-iklan dengan sistem bayar per klik, Google AdSense juga menyediakan AdSense untuk pencarian (AdSense for Search) dan iklan arahan (Referral). Pada AdSense untuk pencarian, pemilik situs web",mirip,0.0,0.0
+qa_479be56751ec24e53986,True,TIDAK ADA (George Dell tidak disebutkan; hanya fokus pada Dorothy Dell),,dibuang,1.0,1.0
+qa_49bbe5bdaa15eaf5329d,True,"Invoke Media (tempat asal HootSuite) didirikan di - **Leiden**, Belanda (secara implisit disebutkan dalam hubungan pendiriannya)",,dibuang,1.0,1.0
+qa_4b551828af80b022e4a4,False,Maldive Islands (versi lidah Inggris),Maldive Islands adalah versi lidah,mirip,0.0,0.0
+qa_4c2a9187f7eea8c6e9a1,False,Musik Gamad masuk melalui akulturasi budaya pribumi Minangkabau dengan budaya Barat (terutama di daerah pantai barat Sumatera Barat),di daerah pantai barat Sumatera Barat. Musik ini lahir akibat perbauran antara budaya pribumi Minangkabau dan budaya Barat (akulturasi,mirip,0.0,0.5365853658536586
+qa_4c3790f66beac950d170,False,"Luas kecamatan Poso Kota Utara: 20,04 km²","Kecamatan Poso Kota Utara memiliki luas 20,04km2",mirip,0.0,0.4
+qa_4e1ce4a8548596f2ebb5,True,"Ayah Mochtar Riady tidak mendukung karena menganggap profesi bankir hanya untuk orang kaya, sedangkan keluarga mereka miskin.","tidak mendukung karena profesi bankir menurut ayahnya hanya untuk orang kaya, sedangkan kondisi keluarga mereka",mirip,0.0,0.0
+qa_4e25ecd5b5a291283e3e,False,"suatu ion yang terdiri dari satu molekul dengan atom-atom berikatan kovalen atau kompleks logam, bertindak sebagai unit tunggal dalam konteks kimia asam-basa atau pembentukan garam",satu molekul dengan atom-atom berikatan kovalen atau dari suatu kompleks logam yang dapat dianggap bertindak sebagai suatu unit tunggal dalam konteks kimia asam basa atau dalam pembentukan garam,mirip,0.0,0.9354838709677419
+qa_4f4939528271cce17ff3,False,"kesenjataan (persenjataan), pengetahuan kesenjataan, dan pasukan beserta persenjataannya (senjata-senjata berat jarak jauh)","kesenjataan (persenjataan), pengetahuan kesenjataan, pasukan serta persenjataannya sendiri yang berupa senjata-senjata berat jarak jauh",mirip,0.0,0.9375
+qa_511d039809790e83ddf9,False,Bloomsbury (lokasinya saat ini),,dibuang,0.0,0.0
+qa_514d85d8fb6cd2c9eb4a,True,"Ashabul Kahf (Penghuni-Penghuni Gua) - merujuk pada tema utama cerita dalam surah tersebut, meskipun istilah ini secara langsung menjelaskan makna ""Al-Kahf"" (Gua) itu sendiri dalam konteks jud",,dibuang,1.0,1.0
+qa_51db3704e0fe7a63ed31,False,"secara geografis mencakup daratan Sumatera Barat, dll., termasuk bagian-bagian tertentu di Riau, Bengkulu, Jambi, Sumatera Utara, Aceh, dan Negeri Sembilan di Malaysia.","Sumatera Barat, separuh daratan Riau, bagian utara Bengkulu, bagian barat Jambi, pantai barat Sumatera Utara, barat daya Aceh, dan Negeri Sembilan di Malaysia",mirip,0.0,0.16
+qa_51fcfc6b2a965d73adb0,False,konsep Melayu Raya diajukan pada tahun 1920-an (oleh pelajar Universitas Pendidikan Sultan Idris),"Raya diajukan oleh para pelajar dan alumni Universitas Pendidikan Sultan Idris, Malaya Britania, pada tahun 1920-an",mirip,0.0,0.21052631578947367
+qa_5269499874d633d638ff,True,"TIDAK ADA (konteksnya mengenai Israel, bukan Rusia)",,dibuang,1.0,1.0
+qa_5300415f76ed5e1e4ea6,False,17 Januari 2003 (melalui SK Dirjen Bimas Kristen),melalui Surat Keputusan Dirjen Bimas Kristen,mirip,0.0,0.0
+qa_530e2b6ae3fb0320bb3a,True,Bom Fat Man memiliki kekuatan setara dengan 21±2kt (87.9±8.4TJ).,lembah di sekitarnya.[190] Ledakan bom setara dengan 21±2kt (87.9±8.4TJ,mirip,0.0,0.0
+qa_549a8566e7a8f90de229,False,1987 (dimasukkan dalam daftar Situs Warisan Dunia UNESCO),dimasukkan dalam daftar Situs Warisan Dunia UNESCO,mirip,0.0,0.0
+qa_5511c3537e28cdd6b075,False,"Sebuah karya seni adalah perwujudan artistik yang merupakan hasil chatarsis disertai dengan estetika (pengungkapan kumpulan perasaan dengan dorongan normatif, mencerminkan realitas)",sebuah karya seni adalah sebuah perwujudan artistik yang merupakan hasil chatarsis disertai dengan estetika.[2] Chatarsis adalah pengungkapan kumpulan perasaan,mirip,0.0,0.6666666666666666
+qa_555dd1ab0ca510e88ee2,False,kelaparan (perlahan),kelaparan,mirip,1.0,1.0
+qa_55da477d91a50ceb8f80,True,"Kelahiran Yesus Kristus diperingati karena itu adalah peristiwa sentral dalam iman Kristen, menandai hari kelahirannya.",,dibuang,1.0,1.0
+qa_57f457abbedd12c5d6d3,False,"penyebaran, pembelian, penjualan, pemasaran barang dan jasa melalui sistem elektronik (misalnya, internet, WWW, atau jaringan komputer)","penyebaran, pembelian, penjualan, pemasaran barang dan jasa melalui sistem elektronik seperti internet atau televisi, www, atau jaringan komputer",mirip,0.0,0.972972972972973
+qa_59c6dfe44f527ac9b36c,False,"Yoshihiro Togashi (untuk manga) (tidak secara langsung disebutkan untuk anime adaptasi spesifik, tetapi asosiasi dengan materi sumber)",,dibuang,0.0,0.0
+qa_5a6cb6244030b8544ff6,True,78 kecamatan (distrik),78 kecamatan,mirip,0.0,0.0
+qa_5ba3ffa45651181628ab,False,Rumah Gadang (nama lain: Rumah Bagonjong atau Rumah Baanjuang),Rumah Bagonjong atau ada juga yang menyebut dengan nama Rumah Baanjuang,mirip,0.0,0.15384615384615385
+qa_5be941d7233bbe8f827b,False,Monoteisme,Monoteisme,persis,1.0,1.0
+qa_5c095f777eee23fabf0c,False,"Lumière Bersaudara (dengan film ""Workers Leaving the Lumière's Factory"" pada 28 Desember 1895)",dengan judul Workers Leaving the Lumière's Factory pada tanggal 28 Desember 1895,mirip,0.0,0.0
+qa_5e98c31bc5fcf5b87b74,True,Ir. Eh. De Roo (bukan bagian dari tim arsitek utama),,dibuang,1.0,1.0
+qa_5ea279533b129f8b02f5,True,"Tidak secara langsung disebutkan; fokus utama adalah pada dampak intelektual, seni, dan manusia Renaissance, bukan ekonomi.",,dibuang,1.0,1.0
+qa_61a54155014792da3bf0,True,"Informasi tentang bahasa spesifik yang digunakan di Provinsi Sulawesi Utara tidak disediakan dalam konteks yang diberikan; Oleh karena itu:
+
+TIDAK ADA",,dibuang,1.0,1.0
+qa_62c2bc2089b47725aaea,True,"Virtualisasi (tradisional): Teknik untuk menyembunyikan karakteristik fisik dari sumber daya komputer agar interaksi menjadi logis, menciptakan satu atau banyak sumber daya logis dari yang fisik.","virtualisasi (English: virtualization) adalah istilah umum yang mengacu kepada abstraksi dari sumber daya komputer. Definisi lainnya adalah ""sebuah teknik untuk menyembunyikan karakteristik fisik dari sumber daya",mirip,0.0,0.0
+qa_639e40af3ebecd5fa49f,False,Wright Bersaudara (Orville Wright dan Wilbur Wright),Wright Bersaudara (Orville Wright dan Wilbur Wright),persis,0.0,0.0
+qa_6571812ded526878141d,False,"- Kapal induk (6 asli, termasuk 2 ringan)
+- Catatan: Termasuk variasi dan kerugian, total signifikan dalam strategi perang (terutama di awal Perang Pasifik)",dan 2 kapal induk ringan,mirip,0.0,0.4
+qa_66eb41879ed20f079b27,False,13 Maret 624 Masehi (atau 17 Ramadan 2 Hijriah),13 Maret 624 Masehi atau 17 Ramadan 2 Hijriah,mirip,1.0,1.0
+qa_68d3ae92c6b34222a8c6,False,John Lennon (sebagai vokalis utama) dan Paul McCartney (kontribusi melodi dan lirik),,dibuang,0.0,0.0
+qa_6ac13e3291dfde89efb9,False,November 2008 (dan diluncurkan pada Desember 2008),November 2008 dan diluncurkan pada bulan Desember 2008,mirip,0.0,0.4
+qa_6b4b1f6ee1743ad9e5c3,False,29 Juli 1148,29 Juli 1148,persis,1.0,1.0
+qa_6d20c23443bb8ff33769,False,"Luas wilayahnya sekitar 16,796.19 km²","Mamuju. Luas wilayahnya sekitar 16,796.19km²",mirip,0.0,0.6
+qa_6d4b57e49bbab6da9c92,False,"Penyebab utama kejatuhan Kekaisaran Mali adalah kombinasi:
+
+1. Kehabisan Mansa yang memicu minat Moroko.
+2. Ketidakmampuan penerus Mahmud IV untuk mempertahankan kontrol atas wilayah Manden.
+3",,dibuang,0.0,0.0
+qa_6fc48c0c591869f50adf,False,"penyebaran peradaban Yunani pada bangsa non-Yunani yang ditaklukkan oleh Aleksander Agung, dicirikan oleh fusi peradaban Yunani dengan peradaban Timur Dekat, dengan pusat budaya utama di berbagai lokasi seperti Pergamon,","penyebaran peradaban Yunani pada bangsa bukan Yunani yang ditaklukkan oleh Aleksander Agung. Menurut Droysen, peradaban Hellenistik adalah fusi/gabungan dari peradaban Yunani dengan peradaban Timur Dekat. Pusat kebudayaan utama",mirip,0.0,0.1395348837209302
+qa_6ff5df05db64d3f8997a,False,6236 (menurut riwayat Hafsh) atau variasi (6262 atau 6214 menurut riwayat-riwayat lain),"6236 ayat menurut riwayat Hafsh,[1] 6262 ayat menurut riwayat ad-Dur, atau 6214 ayat menurut riwayat",mirip,0.0,0.1111111111111111
+qa_7116651c22eb87a8c827,True,"Bukti yang paling dapat diandalkan tentang penyebaran awal Islam di Nusantara (Asia Tenggara) berasal dari Sumatera Utara, seperti yang dilaporkan oleh Marco Polo pada tahun 1292 dan nisan Sultan Malik al-S",3 Bukti yang paling dapat diandalkan tentang penyebaran awal Islam di Nusantara berasal dari tulisan di batu nisan dan sejumlah kesaksian peziarah. Nisan paling awal yang terbaca tertulis tahun 475,mirip,0.0,0.0
+qa_711fb2230c2a259af10c,False,"Ikhwanul Muslimin berdiri pada Maret 1928 (di kota Ismailiyah, Mesir) dengan pendiri Hassan al-Banna dan enam tokoh lainnya.","Ikhwanul Muslimin berdiri di kota Ismailiyah, Mesir pada Maret 1928 dengan pendiri Hassan al-Banna, bersama keenam tokoh lainnya",mirip,0.0,0.1904761904761905
+qa_724899513fe35a1a73ed,False,Akira Toriyama,Akira Toriyama,persis,1.0,1.0
+qa_7315c0b3860739fbebc4,False,29 Agustus 1593,29 Agustus 1593,persis,1.0,1.0
+qa_73a2292a2f1a1b7687e0,False,Mark Bosnia dan Herzegovina (KM),Mark Bosnia dan Herzegovina (simbol: KM,mirip,0.0,0.8
+qa_75c69133b560777510dd,False,enam (dialek yang berbeda),enam dialek yang berbeda,mirip,0.0,0.4
+qa_795f7ba64e3d2b13fca8,False,"1920-an (secara spesifik, setelah 1924, ketika diubah menjadi PKI)",,dibuang,0.0,0.0
+qa_7a8934b0f9351326f78f,True,"Presiden Suharto (pemecatan Gubernur BI, Sudrajad Djiwandono) dan faktor-faktor seperti krisis rupiah, inflasi, dan reaksi publik (menukar rupiah dengan dolar AS) berkontribusi pada krisis",,dibuang,1.0,1.0
+qa_7adafbd4b60f4a2b23e1,True,putih (dari desain serupa dengan bendera Denmark),"Denmark), adalah bendera merah dengan salib Skandinavia putih",mirip,0.0,0.0
+qa_7addeaf6a60642a6b1a6,False,Luas Berlin kurang lebih 892 km²,"luas kurang lebih 892km², Berlin",mirip,0.0,0.33333333333333337
+qa_7ba259ac60499532462f,False,"Sekitar 1.327,60 km² (setara dengan 132.759,56 ha)","Banyumas sekitar 1.327,60 km2 atau setara dengan 132.759,56 ha",mirip,0.0,0.47058823529411764
+qa_7bf0c1cee16d81731727,False,gelombang (dalam medium),Gelombang,mirip,1.0,1.0
+qa_7cd94d663ca5e5ddcb9b,False,26 September 1997,26 September 1997,persis,1.0,1.0
+qa_7ebf5cc32f037b8611e4,True,"Tidak relevan; konteksnya membahas Italia, bukan Albania. Luas Albania tidak disebutkan dalam informasi yang diberikan.",,dibuang,1.0,1.0
+qa_7ed719b32a6d9f9f985d,True,wilayah yang luas di sekitar cekungan Mediterania (dengan Konstantinopel sebagai ibu kotanya),Dengan Konstantinopel sebagai ibu kotanya dan kekuasaannya atas wilayah yang luas di sekitar cekungan,mirip,0.0,0.0
+qa_7f81a0b70f380a14b3c5,True,"Tidak relevan; konteksnya mengenai ibu kota Belanda, bukan AS.",,dibuang,1.0,1.0
+qa_80169b49af8ecee43ef8,False,"maskulinitas adalah sejumlah atribut, perilaku, dan peran yang terkait dengan anak laki-laki dan pria dewasa, didefinisikan secara sosial dan mencakup karakteristik seperti keberanian, kemandirian, dan ketegasan, yang berv","Maskulinitas (disebut juga kejantanan atau kedewasaan) adalah sejumlah atribut, perilaku, dan peran yang terkait dengan anak laki-laki dan pria dewasa. Maskulinitas didefinisikan secara sosial dan diciptakan secara",mirip,0.0,0.6666666666666666
+qa_803ef41d1ef315d476c5,False,"Urin (air seni) adalah cairan sisa yang diekskresikan oleh ginjal, menghilangkan molekul-molekul sisa dari darah dan mempertahankan homeostasis cairan tubuh.",Eksreksi urin diperlukan untuk membuang molekul-molekul sisa dalam darah yang disaring oleh ginjal dan untuk menjaga homeostasis cairan tubuh,mirip,0.0,0.38888888888888884
+qa_82173fe4bf5dc201c7b3,True,"TIDAK ADA (berdasarkan konteks tentang Flores, Indonesia)",,dibuang,1.0,1.0
+qa_82a0491092a530f837cf,True,"Tidak relevan; konteksnya membahas Swedia, bukan Finlandia. Luas wilayah Swedia adalah 450,295 km².",,dibuang,1.0,1.0
+qa_83a82de912d2a1f42f6c,False,kimono (着物),Kimono(着物,mirip,0.0,0.6666666666666666
+qa_83c3f8c479106191fb5b,False,kelapa sawit (penghasil terbesar di Kecamatan Sungai Rumbai) dan karet (lahan perkebunan dominan),Lahan perkebunan di sana lebih didominasi karet dan sawit. Penghasil kelapa,mirip,0.0,0.42857142857142855
+qa_849b25ccfd9654062dbe,False,Mata uang Spanyol (sampai 2002) adalah Peseta (€ setelah pengenalan Euro),adalah mata uang Spanyol sejak tahun 1869 hingga 2002,mirip,0.0,0.0
+qa_87c55828866ba4896c15,False,Mata uang Montenegro adalah Dinar Montenegro. (Jika secara langsung disebutkan dalam konteks),,dibuang,0.0,0.0
+qa_87d19672372f0eed69c7,False,13 November 2011,13 November 2011,persis,1.0,1.0
+qa_887b4d9972870e68e909,False,"Sejak abad ke-14, berdasarkan catatan sejarah pada masa pemerintahan Raja Gelgel ""Dalem Ketut Kresna Kepakisan"" (Prof. Dr. I Wayan Jendra)","pertama kali disebutkan dalam catatan sejarah bertarikh abad ke-14, yakni pada masa pemerintahan Raja Gelgel ""Dalem Ketut Kresna Kepakisan",mirip,0.0,0.2608695652173913
+qa_8adc17c7f822eb4c60d8,False,"H.A. Mears (bersama dengan pemilihan nama dari kota tetangga, Chelsea)",,dibuang,0.0,0.0
+qa_8b5e727ab20c5ba58be2,False,Podgorica,Podgorica,persis,1.0,1.0
+qa_8bdb349d1a578991dd61,True,etnis asli Aceh (kecuali Nias),Aceh hanya etnis Nias,mirip,0.0,0.0
+qa_8ce8bd9abcfdaff2e2a8,False,skt. 1145/1151,skt. 1145/1151,persis,0.0,0.8
+qa_8cee0a6384f2de9b0370,False,1983 (penemuan oleh Paul Mockapetris),Paul Mockapetris menemukan,mirip,0.0,0.0
+qa_8dbdb253970b372e8c2e,True,"Tidak relevan dengan informasi tentang kondisi suhu pada saat Big Bang; disebutkan bahwa ia dimulai ""sangat panas"" menurut model-model. Oleh karena itu, tidak ada referensi langsung untuk kondisi 'dingin'. Konteks fokus pada asal",,dibuang,1.0,1.0
+qa_8e421aca90a817a686ba,True,"Bandar Udara Internasional OR Tambo (JNB, FAJS)","Bandar Udara Internasional OR Tambo (IATA: JNB, ICAO: FAJS",mirip,0.0,0.0
+qa_8ea3174135e2708a62a7,False,dari tahun 1967 hingga 1998 (31 tahun),dari tahun 1967 sampai 1998,mirip,0.0,0.7499999999999999
+qa_8ea3f44f1d79c6fb185f,False,"Amon (pemimpin Equalists, ahli chi-blocker)",,dibuang,0.0,0.0
+qa_8ed362e655b7deb429a3,True,"Tidak disebutkan tentang masuknya Gamad ke Afrika Barat dalam konteks yang diberikan; fokusnya pada asal-usul dan pelestarian di Sumatera Barat, Indonesia.",,dibuang,1.0,1.0
+qa_8f40056d13b5bf635843,False,"perpindahan penduduk dengan tujuan untuk menetap dari satu tempat ke tempat lain, baik secara internal maupun internasional (melintasi batas administratif atau politik/negara)",perpindahan penduduk dengan tujuan untuk menetap dari suatu tempat ke tempat lain melewati batas administratif (migrasi internal) atau batas politik/negara (migrasi internasional,mirip,0.0,0.9545454545454545
+qa_8f7265d3a93f0a152314,True,Eusebius (merujuk pada penyusunan bagian-bagian Injil Matius bahasa Yunani),Eusebius merujuk kepada bagian-bagian Injil Matius bahasa Yunani,mirip,0.0,0.0
+qa_90c3e906fa92537657e2,False,Dmitri Mendeleev,Dmitri Mendeleev,persis,1.0,1.0
+qa_9167ede90abab307f3fd,False,Cathie,Cathie,persis,1.0,1.0
+qa_929b05a008f765b7d1a8,True,Satu (Sungai Zaire),Sungai Zaire,mirip,0.0,0.0
+qa_9356152e746c191f1499,True,"Filsafat politik yang menganjurkan masyarakat tanpa negara atau lembaga-lembaga sukarela yang mengatur diri sendiri, menekankan anti-statisme dan penolakan terhadap otoritas atau organisasi hierarkis dalam hubungan antarmanus",atau dieja anarkhisme adalah filsafat politik yang menganjurkan masyarakat tanpa negara atau sering didefinisikan sebagai lembaga sukarela yang mengatur diri sendiri.[1][2][3][4] Tapi beberapa penulis telah mendefinisikan sebagai lembaga,mirip,0.0,0.0
+qa_9378176e014ebcc17832,False,ilmu tentang gen dan segala aspeknya (pewarisan sifat),ilmu tentang gen dan segala aspeknya,mirip,0.0,0.0
+qa_94ae03e6bbe5b9d8f19c,False,"Kordoba, Spanyol (sekarang bagian dari Spanyol modern)",,dibuang,0.0,0.0
+qa_950afcda2673822031b1,False,1368 - 1644 (276 tahun),tahun 1368,mirip,0.0,0.5
+qa_954ffac9297d2ba72215,False,Album pertama Rammstein adalah **Herzeleid**.,"Rammstein. Album pertama mereka, Herzeleid",mirip,0.0,0.33333333333333337
+qa_966c0ddf4e1c8986d9c2,True,"TIDAK ADA (berdasarkan informasi yang diberikan, lokasi kematiannya tidak disebutkan)",,dibuang,1.0,1.0
+qa_96de652fd45ba2ce6fc6,True,"Negara terakhir yang berhasil melakukan uji coba senjata nuklir adalah Korea Utara, setelah tes pertamanya pada tahun 2006. Konteks AS memberikan informasi hingga 1954 tetapi memvalidasi pencapaian global dalam urutan kron",,dibuang,1.0,1.0
+qa_9835ccaa9ac7918c34d3,True,22 November 1991 (rilis asli),22 November 1991,mirip,0.0,0.0
+qa_9839fd4edb341d9d8fdc,True,"Bakteri probiotik (misalnya, Lactobacillus acidophilus)",Lactobacillus acidophilus.[6] Beberapa jenis bakteri,mirip,0.0,0.0
+qa_993acc79f80f54ecce89,True,"Mekanika kuantum, sebagai tonggak dari fisika modern, pertama kali dipraktekkan (lahir) pada abad ke-20.",Mekanika kuantum yang merupakan tonggak dari lahirnya fisika modern juga lahir pada abad ke-20,mirip,0.0,0.0
+qa_9bd8cab1a835bcc673f9,False,1096-1099,1096–1099,mirip,0.0,0.6666666666666666
+qa_9be86ce484ad34ca2c90,False,gugusan yang secara elektrik netral tersusun dari dua atau lebih atom yang saling berikatan melalui ikatan kimia (tanpa muatan listrik),gugusan yang secara elektris netral yang tersusun dari dua atau lebih atom yang saling berikatan melalui ikatan kimia,mirip,1.0,1.0
+qa_9d9ad82f522ebbc912ee,False,Iravati mulai mengajar musik pada tahun 1959 (sebagai pengajar piano di Sekolah Musik Yayasan Pendidikan Musik),"sebagai pengajar piano di Sekolah Musik Yayasan Pendidikan Musik sejak tahun 1959. Pada tahun 1968, Iravati",mirip,0.0,0.11764705882352941
+qa_9dc0ef6eaf294356d3bb,False,20 Oktober 2014,20 Oktober 2014,persis,1.0,1.0
+qa_9e371a0826ec0b35417c,False,sembilan (9),sembilan,mirip,1.0,1.0
+qa_9ec542619c0af370dc94,True,fungsi turunan (dari dua fungsi utama: asli),dua yaitu fungsi asli dan fungsi turunan,mirip,0.0,0.0
+qa_9ed5a53a708696d77c08,False,Stasiun Malang (ML),Stasiun Malang (ML),persis,0.0,0.8
+qa_a009ee8c6f7ee0a8f851,False,Diciptakan pertama kali tahun 1931 (oleh George Beauchamp) dengan badan gitar yang berlubang (hollow-body).,"oleh George Beauchamp pada 1931, diamana saat itu ia masih menggunakan badan gitar yang berlubang (hollow-body",mirip,0.0,0.1111111111111111
+qa_a05df07e691cf04d501f,False,asal-usulnya di Rusia pertengahan abad ke-19 (terkait dengan nama keluarga Stroganov),dengan smetana (krim asam). Dari asal-usulnya di Rusia pertengahan abad ke-19,mirip,0.0,0.13333333333333336
+qa_a0817bb8dd0628cb67bb,False,"endapan di muara sungai yang terbentuk karena berkurangnya laju aliran air saat memasuki laut (terbuka, pantai, atau danau)","muara sungai yang terletak di lautan terbuka, pantai, atau danau, sebagai akibat dari berkurangnya laju aliran air saat memasuki laut",mirip,0.0,0.9523809523809523
+qa_a1ebeef3b7daa5775b13,False,Rupert Grint,Rupert Grint,persis,1.0,1.0
+qa_a271da1b33a7ace6ba96,True,TIDAK ADA (Informasi tentang pembubaran Super Idola Band tidak disebutkan dalam konteks),,dibuang,1.0,1.0
+qa_a38c93593aec3e6d677b,False,"Wilayah Minangkabau secara geografis mencakup:
+- Daratan Sumatera Barat
+- Separuh daratan Riau
+- Bagian utara Bengkulu
+- Bagian barat Jambi
+- Pantai barat Sumatera Utara
+- Barat","Secara geografis, Minangkabau",mirip,0.0,0.0
+qa_a505c5d309e22795bb82,False,1882 (lahir) - informasi spesifik tentang pengangkatan kepastoran tidak diberikan dalam rentang tanggal yang diberikan; fokus utamanya adalah pada posisi berikutnya seperti pemimpin misi dan uskup apostolik,,dibuang,0.0,0.0
+qa_a64888c73e851dd2140f,False,16 Agustus 1938,16 Agustus 1938,persis,1.0,1.0
+qa_a69339bf527d37929fff,False,"Gereja Santo Paulus di Melaka, Malaysia","gereja bersejarah di Melaka, Malaysia",mirip,0.0,0.25
+qa_a85ab53b3f4b28bd5457,False,dari sekitar 1235 sampai 1610 (sekitar 375 tahun),sekitar abad ke 1235 sampai abad 1610,mirip,0.0,0.923076923076923
+qa_a8b68268c2c8b2ac84c1,False,Hendrar Prihadi (menjabat sejak 2016),menjabat sejak 17 Februari 2016,mirip,0.0,0.0
+qa_ab270425b5c76344b4ae,False,21 Juli 1899,21 Juli 1899,persis,1.0,1.0
+qa_ab82ffe4ff60dc7aadf2,False,15 Oktober 1542,15 Oktober 1542,persis,1.0,1.0
+qa_ad8622434c1cf3ebf8c2,True,"GBM (12 sinode) - Statistik menyiratkan semua denominasi Protestan non-nasional di bawah payung GBM, tetapi secara langsung disebutkan:
+
+**4.808 jemaat** (dari berbagai sinode termasuk GBM",,dibuang,1.0,1.0
+qa_ad8eee242aacfd852c25,True,Yerusalem (dalam klaim bersama dengan Palestina) - meskipun ibu kota de facto Taiwan adalah Taipei,,dibuang,1.0,1.0
+qa_af0ee831f075ffc08221,False,Asal tanaman jelai terletak di situs arkeologis Mehrgarh di Anak benua India (7000 SM) dan situs Epi-Paleolitik di Levant (Natufian).,"Bukti paling awal pertanian jelai datang dari situs arkeologis di Anak benua India yang dinamai Mehrgarh, dari 7000 SM",mirip,0.0,0.1
+qa_b010a7fa80e874c2d11b,False,Alat komunikasi untuk menyampaikan pesan suara (terutama percakapan) melalui transmisi sinyal listrik dalam jaringan telepon.,suara (terutama pesan yang berbentuk percakapan). Kebanyakan telepon beroperasi dengan menggunakan transmisi sinyal listrik dalam jaringan,mirip,0.0,0.25
+qa_b08a307fe68059a672b9,True,Boris Yeltsin (menjabat 1991-1999) selama Perang Chechen Pertama (1994-1996) dan Perang Chechen Kedua (1999-2000),,dibuang,1.0,1.0
+qa_b148e473ff208ea18393,True,bensin (dari campuran bensin dan udara),mencampur bensin dan udara,mirip,0.0,0.0
+qa_b223e82b8d5bdae57731,False,"borough kerajaan Kensington dan Chelsea, London, Inggris","borough kerajaan Kensington dan Chelsea, London, Inggris",persis,1.0,1.0
+qa_b2d6fef0d0bbe9f8aaa5,True,"TIDAK ADA (berdasarkan konteks tentang Suku Sunda, bukan Rusia)",,dibuang,1.0,1.0
+qa_b2e56c6e1cf5b1864e14,False,199.085.847 (atau 199.100.000),populasi Pakistan mencapai 199.085.847 (199.100.000,mirip,0.0,0.5
+qa_b310476c8f823fa6d446,True,"suatu cara hidup yang berkembang, dimiliki bersama oleh sebuah kelompok orang, dan diwariskan dari generasi ke generasi (didefinisikan oleh bangsa Barat)","adalah suatu cara hidup yang berkembang, dan dimiliki bersama oleh sebuah kelompok orang, dan diwariskan dari generasi ke generasi",mirip,0.0,0.0
+qa_b345e0a81cfd7e812484,False,Fritz London (fisikawan Jerman-Amerika),fisikawan Jerman-Amerika Fritz London,mirip,0.0,0.5714285714285715
+qa_b391a888ad9bb75ee5e4,False,15 Desember 1891,15 Desember 1891,persis,1.0,1.0
+qa_b3a35874f69f474811d9,False,Taejo dari Joseon (Yi Seong-gye),Taejo dari Joseon (11,mirip,0.0,0.4
+qa_b5bea02c17e9aab2e76a,True,"Bisnis ayahnya terpengaruh oleh depresi pertengahan dekade 1920-an, sehingga menghalangi beasiswanya untuk kuliah di Fettes atau Universitas Oxford.",tidak bisa kuliah di Fettes atau Oxford University karena bisnis ayahnya terkena dampak depresi pertengahan dekade 1920-an,mirip,0.0,0.0
+qa_b7989cb29031999b3547,True,TIDAK ADA (berdasarkan konteks tentang Montenegro) - Ibukota Slovenia adalah Ljubljana.,,dibuang,1.0,1.0
+qa_b7d02a108fbcd0c5fa7d,False,J.K. Rowling (Joanne Kathleen Rowling),Joanne Kathleen Rowling atau lebih dikenal sebagai J.K,mirip,0.0,0.5
+qa_b829f064ba3eac6272a7,False,Iwo Jima (pulau),Iwo Jima,mirip,1.0,1.0
+qa_b9d0f5d26662d9bfca94,False,1967,1967,persis,1.0,1.0
+qa_ba5c7b540a2136456846,True,"Warna-warna bendera Zambia: hijau, merah, hitam, oranye (tidak relevan dengan bendera Inggris)",,dibuang,1.0,1.0
+qa_bb20bc8a1689ceafd818,False,"Luas wilayah daratan: 169,21 km²","luas wilayah daratan 169,21km²",mirip,0.0,0.5714285714285715
+qa_bbda0c9fb5b8a17d88cb,True,Tidak disebutkan tanggal penutupan spesifik; beroperasi sampai pendudukan Jepang pada tahun 1942 dan kemudian dibuka lagi setelah Perang Dunia II.,,dibuang,1.0,1.0
+qa_be269bb8526dbb453544,False,Lagu pertama yang dirilis: Kartu Mati (oleh Heaven Records),dengan single Kartu Mati [2] oleh Heaven Records,mirip,0.0,0.4
+qa_be56ea236ccffd774176,False,luas 15 m²,luas 15 m²,persis,0.0,0.8
+qa_c10df3fee76877888ba7,False,30 November 1942,30 November 1942,persis,0.0,0.6666666666666666
+qa_c1c3db000e120e30f5ee,True,870 MB (untuk CD berdiameter 120mm) atau hingga 210 MB (untuk mini CD),,dibuang,1.0,1.0
+qa_c1d200d7d4a7dec08582,False,1899,1899,persis,0.0,0.5
+qa_c23309f8c3affe77ffe7,False,Liu Bang (pendiri dinasti Han dan kaisar pertama dinasti Han Barat),Liu Bang = pendiri dinasti Han dan kaisar pertama dinasti Han Barat,mirip,0.0,0.3076923076923077
+qa_c4a7fe2f1af22314a80d,False,"Bahasa yang digunakan (disebut) sama dengan suku Minangkabau, yaitu Bahasa Minangkabau (tradisi lisan) atau variasinya (tergantung subkelompok)",,dibuang,0.0,0.0
+qa_c8c454d0f8b55e4199ad,False,spastic hemiplegia (salah satu jenis lumpuh otak/CP),,dibuang,0.0,0.0
+qa_c92b48fb99b4e5b14601,False,Bob Marley (Robert Nesta Marley),"Robert Nesta Marley""Bob"" Marley",mirip,1.0,1.0
+qa_c9778e7927b62cf70130,False,"komponen lingkungan yang terdiri atas makhluk hidup (misalnya, manusia, hewan, dan tumbuhan)",Komponen biotik adalah komponen lingkungan yang terdiri atas makhluk hidup,mirip,0.0,0.8235294117647058
+qa_cb6183ba1289204435e9,True,"Instagram didirikan di Perusahaan Burbn, Inc., yang berlokasi di San Francisco, California (asosiasi awal dengan Burbn, Inc.)",,dibuang,1.0,1.0
+qa_cf5cd4dd17ab07951b02,True,"Simon Petrus (tidak disebutkan secara eksplisit bahwa ia tidak berkhianat, tetapi fokus pada pertobatannya)",,dibuang,1.0,1.0
+qa_cf9c186fbd3e148cfa15,False,konsumsi adalah kegiatan mengurangi/ menghabiskan daya guna barang/jasa untuk memenuhi kebutuhan dan kepuasan langsung (pemakai akhir) - **dalam konteks ekonomi**,"mengurangi atau menghabiskan daya guna suatu benda, baik berupa barang maupun jasa, untuk memenuhi kebutuhan dan kepuasan secara langsung. Konsumen adalah",mirip,0.0,0.8837209302325582
+qa_cfebc9e6c1d461642a85,True,"Uni Soviet memulai industri pembuatan nuklir melalui pembentukan komite spesial yang sepenuhnya didanai, dipimpin oleh Beria, fokus pada ilmuwan, insinyur, dan profesional non-militer.",,dibuang,1.0,1.0
+qa_d0fc94cbdeb1e5b6030a,False,"Zhangying (张营村) County Xiangcheng, Prefektur Chenzhou, Henan","Zhangying (張營村), County Xiangcheng, Prefektur Chenzhou, Henan",mirip,1.0,1.0
+qa_d29449bbad6744548fe9,False,Animonsta Studios didirikan pada tahun 2009,"Pada tahun 2009, Nizam",mirip,0.0,0.4
+qa_d29e50c15c5a41899c16,False,Dua anak lelaki (Agus Harimurti Yudhoyono dan Edhie Baskoro Yudhoyono),"dua anak lelaki, yaitu Agus Harimurti Yudhoyono (lahir 1978) dan Edhie Baskoro",mirip,0.0,0.15384615384615385
+qa_d3d9444dae792a22c962,True,Johann Scultze (penemu sensitivitas garam perak terhadap cahaya) - menyiratkan arah perkembangan tetapi penciptaan kamera praktis awal (dengan film) dikaitkan dengan penemuan dan penyempurnaan lebih lanj,,dibuang,1.0,1.0
+qa_d414eb243b2a6c1e31dd,False,sembilan (9),sembilan,mirip,1.0,1.0
+qa_d44b7f95e09a8a97a404,False,getah pohon hidup,getah pohon hidup,persis,1.0,1.0
+qa_d46a12ce3bfed8d7d835,True,"Tidak ada informasi spesifik tentang pembubarannya; namun, kegiatan partai secara efektif dihentikan setelah Perang Dunia II dan formal dibubarkan pada tahun 1945.",,dibuang,1.0,1.0
+qa_d47d70972b846d448fd3,True,"Luasnya 9,32 Ha (hektar)",seluas 9.32 Ha,mirip,0.0,0.0
+qa_d4dc3784501cd1c0683b,True,"Ikeda, Prefektur Osaka, Jepang","Ikeda, Prefektur Osaka, Jepang",persis,0.0,0.0
+qa_d5f50443c2797af1f5e7,True,bagian sistem komputer yang tidak berwujud (kontras dengan perangkat lunak),"Dengan kata lain, bagian sistem komputer yang tidak berwujud",mirip,0.0,0.0
+qa_d6763aee60c2d114e83e,True,"Utari (bukan disebutkan secara langsung tetapi pasangan yang benar adalah Abimanyu) - hubungan yang tepat adalah dengan Raja Wirata (ayah Utari) sebagai ayah mertua, bukan istri.",,dibuang,1.0,1.0
+qa_d708b0072644716efc17,False,Berlin (setelah kesepakatan berdasarkan Akta Berlin/Bonn pada tahun 1994),Berlin lagi pada tahun 1994 (berdasarkan Akta Berlin/Bonn,mirip,0.0,0.19999999999999998
+qa_d74913fb73d38db561be,False,"Fustat atau Kairo Lama, Mesir (Sinagoga Ben Ezra)","Sinagoga Ben Ezra di Fustat atau Kairo Lama, Mesir",mirip,0.0,0.5
+qa_d78575475430f8947b31,True,Januari 1929 (pengangkatan sebagai kepala pengawal pribadi Hitler),sebagai kepala pengawal pribadi Hitler pada Januari 1929,mirip,0.0,0.0
+qa_d855902b12220304892a,False,"tokoh panakawan (pengikut kesatria dalam kesusastraan Jawa, terlibat dalam humor dan nasihat informal bagi kesatria)",,dibuang,0.0,0.0
+qa_da4d24e8a2214943f944,False,Richard L. Daft dan Robert H. Lengel,Richard L. Daft dan Robert H. Lengel,persis,1.0,1.0
+qa_da8859e71384c8350130,True,"getaran mekanis (tanpa perpindahan massa) atau non-berkelanjutan (misalnya, gelombang elektromagnetik)",,dibuang,1.0,1.0
+qa_dadadb92031d2c48be0d,True,"Masashi Kishimoto (bukan, dia adalah penulis)",,dibuang,1.0,1.0
+qa_db92c22eabd7779e5583,True,Tidak relevan; informasi mengenai pendiri Air Afrika tidak disebutkan dalam konteks yang diberikan. Konteksnya adalah tentang AirAsia.,,dibuang,1.0,1.0
+qa_dbb8c6a210dab84d0e59,False,1905,1905,persis,1.0,1.0
+qa_dbbe07b4c01ac84251a4,False,Benito Mussolini,Benito Mussolini,persis,1.0,1.0
+qa_dd2b957cf7de87c65503,True,TIDAK ADA (Sony PlayStation 4 belum dihancurkan; informasi mengenai rilis dan kompetisi),,dibuang,1.0,1.0
+qa_dd9aa5b0b6514f46911f,False,Guangzhou (广州),Guangzhou,mirip,1.0,1.0
+qa_ddd9f1125a7112da0c19,False,"Bima (nama alternatif: Bimasena) - tokoh protagonis dalam Mahabharata, putra Kunti, anggota kelompok Pandawa, dikenal karena kekuatan, sifat kasar, namun hatinya yang lembut.","Bima  atau Bimasena  adalah seorang tokoh protagonis dalam wiracarita Mahabharata. Ia merupakan putra Kunti, dan dikenal sebagai tokoh Pandawa yang",mirip,0.0,0.4
+qa_ddf4dea04c6d6d379212,False,Dua cabang,dua cabang,beda_huruf,0.0,0.6666666666666666
+qa_de4d5fafc7aded4b5417,False,1878 (Newton Heath LYR Football Club),Newton Heath LYR Football Club,mirip,0.0,0.0
+qa_dede1b717db51ee628ca,True,TIDAK ADA (Nama pakaian tradisional China adalah Hanfu/Hanzi),,dibuang,1.0,1.0
+qa_df9e87e660ef7355e55b,False,Viet Minh (dan sekutunya),dan Viet Minh,mirip,0.0,0.8
+qa_dfa288dd7c8bb962e6a7,False,"Azas utama yang dianut oleh Partai Nazi adalah kesetiaan kepada Adolf Hitler; setelah kematiannya, partai tersebut kehilangan dasar fundamental ini, sehingga menjadi tidak dapat bertahan tanpanya. Secara resmi dilarang oleh pemerintah pendudukan",,dibuang,0.0,0.0
+qa_dffb4f246f7860954b2c,False,11 Mei 1752,11 Mei 1752,persis,1.0,1.0
+qa_e0c1b1cddb88e51cfd3c,False,2002,2002,persis,1.0,1.0
+qa_e0ce3db93b36d68496e1,False,"di ujung barat Samudra Pasifik, di sebelah timur Laut Jepang, bertetangga dengan Republik Rakyat Tiongkok, Korea, dan Rusia","di ujung barat Samudra Pasifik, di sebelah timur Laut Jepang, dan bertetangga dengan Republik Rakyat Tiongkok, Korea, dan Rusia",mirip,0.0,0.09523809523809525
+qa_e26fb2359086fde80e8e,False,"Nama lagu kebangsaan Finlandia tetap ""Suomen taistelu"" (Perjuangan Finlandia). Konteks yang disediakan berkaitan dengan lagu kebangsaan mantan entitas (RSS Karelo-Finlandia), bukan negara saat ini Finlandia. Ole",,dibuang,0.0,0.0
+qa_e4754ab4440cbfd0cc78,False,16 Juni 2007,16 Juni 2007,persis,1.0,1.0
+qa_e4d4306cc761908ca935,False,didirikan di Tiflis (ibukota Georgia saat itu),,dibuang,0.0,0.0
+qa_e6761cf165f57dd1d520,True,"Tidak relevan; informasi mengenai luas Kota Florida tidak disediakan. Konteksnya adalah tentang Barcelona, Spanyol.",,dibuang,1.0,1.0
+qa_e6f9d72dfc17fabb13af,False,Stockholm,Stockholm,persis,1.0,1.0
+qa_e70265ececa1b383e146,False,Etnis Armenia di Nagorno-Karabakh (dibantu oleh Armenia) vs Azerbaijan,antara etnis Armenia di Nagorno-Karabakh yang dibantu oleh,mirip,0.0,0.16666666666666666
+qa_e7d160bef5b6e8edeefa,False,1809 (oleh Samuel Thomas von Sömmering) kemudian disempurnakan secara bertahap oleh berbagai penemu hingga versi komersial pertama oleh William Fothergill Cooke pada tahun 1837 (diadopsi di Inggris),,dibuang,0.0,0.0
+qa_eb87ab0b90f2dc7e5aa5,False,IndoNet (ISP komersial pertama Indonesia),IndoNet merupakan ISP komersial pertama Indonesia,mirip,0.0,0.2857142857142857
+qa_ec34356a0a8b1b9c6ff6,False,"Pejabat senior dalam Gereja Katolik Roma, ditunjuk langsung oleh Paus; bertindak sebagai kepala keuskupan agung tertentu dan anggota Dewan Kardinal.",pejabat senior dalam Gereja Katolik Roma. Berada di bawah Paus dan ditunjuk langsung oleh paus sebagai anggota dewan kardinal,mirip,0.0,0.4799999999999999
+qa_ec97da56b2d6a43e1b91,True,TIDAK ADA,,kosong,1.0,1.0
+qa_ed16190e95ad821d8c82,True,"Data tidak spesifik untuk olahraga; tingkat normal adalah 1,8 hingga 2,4 gram oksigen per menit saat istirahat. Peningkatan dapat diamati selama aktivitas fisik.",,dibuang,1.0,1.0
+qa_ed447324a117ac091150,False,"kimia organik adalah cabang studi ilmiah kimia tentang struktur, sifat, komposisi, reaksi, dan sintesis senyawa organik, terutama dibangun oleh karbon dan hidrogen, serta elemen lain seperti nitrogen, oksigen, fosfor","studi ilmiah dari ilmu kimia mengenai struktur, sifat, komposisi, reaksi, dan sintesis senyawa organik. Senyawa organik dibangun terutama oleh karbon dan hidrogen, dan dapat mengandung unsur-unsur lain seperti nitrogen, oksigen, fosfor",mirip,0.0,0.5957446808510638
+qa_ed79c620623eafec1f8d,False,"tahun 1829 (William Justin Burt menciptakan ""typowriter"")","tahun 1829, William Justin Burt menciptakan",mirip,0.0,0.2857142857142857
+qa_edbd3b9404eb5a1a9288,False,Osman I (pendiri),Osman I,mirip,1.0,1.0
+qa_eec46f8f39991c9095e9,False,1560,1560,persis,1.0,1.0
+qa_ef7edcc97624ffa3cb6f,False,"Luas wilayah Kabupaten Jepara: 1.004,132 km²","luas wilayah daratan Kabupaten Jepara 1.004,132",mirip,0.0,0.5
+qa_efc4980a72a546d8228c,False,"Hukum penawaran ekonomi: Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan; semakin rendah harga, semakin sedikit jumlah barang yang bersedia ditawarkan.","Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarkan",mirip,0.0,0.9545454545454546
+qa_f0e6ac0b4745816c208a,True,Makna metaforik: Kendaraan Besar (mahāyāna),berarti 'Kendaraan Besar,mirip,0.0,0.0
+qa_f1268c8eaea3d7773fe9,False,FC Sao Paulo (Brasil),Sao Paulo FC dari Brasil,mirip,0.0,0.7499999999999999
+qa_f15a0f44f178709dffa0,False,"Berat: 196,08 ton","Berat: 196,08 Ton",beda_huruf,0.0,0.8571428571428571
+qa_f16b5cfd9bab177c1080,False,Televisi Republik Indonesia (TVRI),Televisi Republik Indonesia atau TVRI,mirip,0.0,0.33333333333333337
+qa_f187bc3c6ad21b32c41e,False,"Luas Barcelona: 100,4 km² (2001)",,dibuang,0.0,0.0
+qa_f188f8482db782807a71,False,RCTI berdiri pada 21 Agustus 1987,RCTI berdiri pada 21 Agustus 1987,persis,0.0,0.6666666666666666
+qa_f1908fdbadaaef331d16,False,"Eropa Selatan, tepatnya di wilayah Balkan, berbatasan dengan Laut Adriatik, Kroasia, Bosnia dan Herzegovina, Serbia, serta Albania. Ibukotanya adalah Podgorica.","Eropa Selatan. Tepatnya berada di negara Balkan dan berbatasan dengan Laut Adriatik di selatan, Kroasia di barat, Bosnia dan Herzegovina dan Serbia",mirip,0.0,0.8444444444444444
+qa_f231ae873dcd62e1807c,True,"Luas Kabupaten Takalar: 566,51 km²",,dibuang,1.0,1.0
+qa_f23c464f8d2f9679bc0a,False,Eropa (pada abad ke-17),Eropa pada abad ke-17,mirip,0.0,0.33333333333333337
+qa_f2482cd3b5cd2c1cb8a3,False,18 golongan (termasuk 17 dengan penomoran modern IUPAC),Penomoran modern yaitu Golongan 1 hingga Golongan 18,mirip,0.0,0.2222222222222222
+qa_f254e1e1c2eb335bc902,False,Tony Fernandes (mantan eksekutif Time Warner),"mantan eksekutif Time Warner, Tony Fernandes",mirip,0.0,0.0
+qa_f4f6ed50a3198e9e6c8f,True,"Boswellia resin (dari pohon-pohon seperti B. sacra, B. frereana, atau B. serrata)","Boswellia sacra (Sinonim B. carteri, B. thurifera, B. bhaw-dajiana), B. frereana dan B. serrata",mirip,0.0,0.0
+qa_f59b9414220b6cb3ab61,False,Kabupaten Banyuwangi (terluas di Jawa Timur),Banyuwangi merupakan kabupaten terluas di Jawa Timur,mirip,0.0,0.25
+qa_f5a09d10e3415c2f738d,False,1979,1979,persis,1.0,1.0
+qa_f955562c2f133f53b378,False,akhir 1980-an,akhir 1980-an,persis,0.0,0.8
+qa_fbbc00e2e186aaa72c7a,False,"sekitar 661,52 km² (luasan daratan) dan lautannya 6.977,5 km²",,dibuang,0.0,0.0
+qa_fc90a77658cb11c388f4,True,"Konsep Raya (Melayu Raya dan Indonesia Raya) dibentuk pada tahun 1920-an (oleh pelajar Sultan Idris Training College, Malaya Britania) dan 1950-an (oleh tokoh politik Indonesia).","oleh para pelajar dan alumni Universitas Pendidikan Sultan Idris, Malaya Britania, pada tahun 1920-an, dan kemudian gagasan yang sama yang disebut Indonesia Raya diajukan oleh para tokoh politik Indonesia",mirip,0.0,0.0
+qa_fd18a84e2336315a40d7,True,Indische Partij (Partai India),Indische Partij,mirip,0.0,0.0
+qa_fd4a4aebeaae0a40a8e0,False,16 April 1940,16 April 1940,persis,1.0,1.0
+qa_fdaf43533a3853f44851,False,Ir. J.Gerber (arsitek muda kenamaan lulusan Fakultas Teknik Delft Nederland),"Ir.J.Gerber, arsitek muda kenamaan lulusan Fakultas Teknik Delft Nederland",mirip,0.0,0.42857142857142855
+qa_fdca3e91490506b7d7b5,False,Berlin (setelah kesepakatan berdasarkan Akta Berlin/Bonn pada tahun 1994),Berlin lagi pada tahun 1994 (berdasarkan Akta Berlin/Bonn,mirip,0.0,0.19999999999999998
+qa_fe77a8d42a1895d8e88e,True,TIDAK ADA (Informasi tentang pembubaran Konami tidak disebutkan dalam konteks),,dibuang,1.0,1.0
+qa_001382c51c44cfa04a29,False,Bisnis ayahnya terpengaruh oleh depresi pertengahan dekade 1920-an.,bisnis ayahnya terkena dampak depresi pertengahan dekade 1920-an,mirip,0.0,0.6428571428571429
+qa_008f5dd6c04d94d1fe22,False,28 September 2018,28 September 2018,persis,0.0,0.6
+qa_01ff6509c07302aa0045,True,Agama Jawa (dengan fokus pada spiritualitas dan nilai-nilai budaya masyarakat Jawa masa lalu) sebagai alternatif terhadap agama-agama besar yang terkontaminasi.,"dan nilai-nilai spiritualitas masyarakat Jawa masa lalu, terutama pada masa prapatrimonial[2]. Mereka berpikir bahwa agama-agama besar yang ada saat ini, termasuk agama",mirip,0.0,0.0
+qa_029d29dfed4e8673dca1,True,Tidak berlaku (makanan khas Palembang yang terkenal) - Pempek/Empek-empek,Pempek atau empek-empek adalah makanan khas Palembang [1] yang,mirip,0.0,0.0
+qa_04847f59047949d695b7,False,Mazhab Frankfurt (Frankfurter Schule),Mazhab Frankfurt (bahasa Jerman: Frankfurter Schule,mirip,0.0,0.4444444444444444
+qa_04b1de08ebb2bba011dc,True,"TIDAK ADA informasi tentang individu tertentu yang secara eksplisit ""tidak mengizinkan"" pesawat untuk terbang pertama kali; konteksnya memberikan garis waktu perkembangan penerbangan oleh Wright Brothers, Samuel F Cody, Montgolfier bers",,dibuang,1.0,1.0
+qa_07bbd63eaa3de9a62336,False,asteroid (planet minor atau planetoid),planet minor atau planetoid,mirip,0.0,0.0
+qa_07ef59815a2d49fb4d8a,False,enam,enam,persis,0.0,0.6666666666666666
+qa_0806cf8f59d0f084b537,False,El Niño–Osilasi Selatan (ENSO),El Niño–Osilasi Selatan,mirip,0.0,0.6666666666666666
+qa_0af4ddfa7ec21287afa7,True,"Tidak relevan (konteks tentang biologi seluler, bukan nutrisi)",,dibuang,1.0,1.0
+qa_0d5827210ff9ffe71fe4,False,الآخرة (Al-Akhirah),الآخرة; transliterasi: Akhirah,mirip,0.0,0.0
+qa_15e141ac38fd4c75f1f8,False,Mei 1940 (setelah pengunduran diri Chamberlain),Chamberlain mengundurkan diri pada bulan Mei 1940,mirip,0.0,0.4444444444444445
+qa_1745cce5aae0d01a6221,True,"Konsep politeisme (lawan monoteisme) mempercayai banyak dewa/keilahian, sehingga Tuhan adalah jamak.",,dibuang,1.0,1.0
+qa_17562ab2bbda55a5125c,False,konsumen,konsumen,persis,0.0,0.0
+qa_17764adb366ee567d6b6,True,Tidak ada (semua empat diakui),,dibuang,1.0,1.0
+qa_17f877735c5a7a2be391,True,Nabi Muhammad (saw) dan para sahabat Muslim (pasukan kecil 313 orang),Hijriah. Pasukan kecil kaum Muslim yang berjumlah 313 orang,mirip,0.0,0.0
+qa_19c23fa12096a69b542e,False,tanggal 25 Desember (kebaktian malam pada 24 Desember),kebaktian malam pada tanggal 24 Desember,mirip,0.0,0.25
+qa_1ae0bf917b86e414cda6,False,"Arya Wiraraja (berdasarkan analisa Mansur Hidayat, penulis sejarah Lumajang)","menurut Mansur Hidayat, seoarang penulis sejarah Lumajang",mirip,0.0,0.0
+qa_1b39cc4e8c22e8664873,False,"Spiritualitas dengan fokus pada penggalian kembali kepercayaan dan nilai-nilai spiritualitas masyarakat Jawa masa lalu, terutama pada era pra-patrimonial, serta membangun ulang nilai-nilai komunal. Mereka juga merujuk pada kepercaya","pada spiritualitas sebagai dasar pembentukan ajarannya. Tidak jarang pula mereka menyebut kepercayaannya sebagai agama Jawa. Melalui kepercayaan ini, mereka melakukan penggalian kembali kepercayaan dan nilai-nilai spiritualitas masyarakat Jawa masa lalu, terutama pada",mirip,0.0,0.1142857142857143
+qa_1c014e8149cac7514db0,True,sejak tahun 1959 (di Sekolah Musik Yayasan Pendidikan Musik),di Sekolah Musik Yayasan Pendidikan Musik sejak tahun 1959,mirip,0.0,0.0
+qa_1e387c8b6500abcaadcc,False,Mayor PNB Djalaludin Tantu bergabung dengan TNI Angkatan Udara secara resmi pada tahun 1954. (referensi ke status pra-penugasan setelah menjadi prajurit),"Setelah resmi menjadi prajurit TNI Angkatan Udara pada tahun 1954, Djalaludin dgn pangkat Opsir Udara Tingkat 2 (setara Letnan Dua",mirip,0.0,0.09523809523809523
+qa_1f6c89c0346f233d1303,True,"Jumlah pastinya tidak disebutkan secara langsung; pembagian utamanya adalah surah Makkiyah dan Madaniyah berdasarkan lokasi turunannya. Untuk spesifikasi ayat-ayat pernikahan, merujuk kepada surah tertentu (mis.,",,dibuang,1.0,1.0
+qa_231f616fef94e9c1bf47,False,"Peran penting: Membantu dalam terjemahan dan pemahaman bahasa Bugis kuno dari epik La Galigo, memfasilitasi pekerjaan BF Matthes dalam menerbitkan terjemahan. Hasil kerjanya berfungsi sebagai rujukan utama bagi pen",,dibuang,0.0,0.0
+qa_2348db8f111a90cca410,False,Drs. R.P. Marto Herlan Koeswandi,Drs. R.P. Marto Herlan Koeswandi,persis,1.0,1.0
+qa_241420436ff4ce41ff90,True,"- Emas perhiasan: Sulit dijual kembali
+- Emas batangan: Mudah dijual kembali (menurut penjual emas)","perhiasan, emas batangan lebih mudah dijual kembali",mirip,0.0,0.0
+qa_24e7ace106a4be095dd6,True,Tracii Guns (mantan gitaris LA Guns),Tracii Guns yang juga eks gitaris L.A Guns,mirip,0.0,0.0
+qa_25362ab2d04e754d6e0f,False,frasa (nonpredikatif),Frasa,mirip,1.0,1.0
+qa_26afde741817f05275d5,True,Heidelberg (terutama Kastil Heidelberg dan Kota Tua),"Heidelberg terkenal dengan kastil, kota tua, dan",mirip,0.0,0.0
+qa_27e843967ad5dc3839a0,False,1951 (di jaringan televisi NBC dan ABC),di jaringan televisi NBC dan ABC,mirip,0.0,0.0
+qa_29610a81f37f3ed3fdf9,False,Thomas dan Sarah (ayah dan ibu Richard Arkwright),"Office. Orangtua Richard, Sarah dan Thomas",mirip,0.0,0.6666666666666666
+qa_2a9801a7a870705ae151,False,"Sabtu, 10 Agustus 1867","Sabtu, 10 Agustus 1867",persis,0.0,0.8571428571428571
+qa_2eb5b2abdd110ba49acb,True,"Mereka pergi ke Sri Lanka dan memasukkan Raja, Ratu, dan rakyatnya ke agama Buddha, sehingga tidak dapat menjalankan kewajiban pemerintahan bagi Asoka.","dan Sanghamitta pergi ke Sri Lanka dan memasukkan Raja, Ratu dan rakyatnya agama Buddha. Mereka lalu berkeliling dunia sampai ke",mirip,0.0,0.0
+qa_35e7319847394e89628a,False,Hanzi tradisional (传统汉字/繁體字) atau Aksara Han tradisional (正體字/繁體字),Aksara Han tradisional atau Hanzi tradisional (traditional Chinese:正體字/繁體字,mirip,0.0,0.33333333333333337
+qa_35f5bfe408da483f6c87,False,ateisme,Ateisme,beda_huruf,1.0,1.0
+qa_3671ccd4571bccc37495,False,Dua kali (di Piala Dunia U-17 2005 di Peru dan Piala Dunia Antarklub 2007 di Jepang),dua kali yaitu pada ajang Piala Dunia U-17 2005 di Peru dan Piala Dunia Antarklub 2007 di Jepang,mirip,1.0,1.0
+qa_3731894211d77e664fb4,False,Presiden Soekarno,Presiden Soekarno,persis,0.0,0.6666666666666666
+qa_3ad892fd35e739580f17,False,Umat Katolik di Promasan (melibatkan orang dewasa dan anak-anak) bersama-sama dengan Prawiro Semito dan saudaranya (memberikan tanah) serta pengurus gereja (menanggung biaya),,dibuang,0.0,0.0
+qa_3b45ceeb8c45bd935a59,False,Disinfektan (tidak memiliki daya penetrasi),Disinfektan tidak memiliki daya penetrasi,mirip,0.0,0.33333333333333337
+qa_3b76ae33977ee852bc8a,False,Jigokudani Monkey Park (Taman Monyet Jigokudani),Taman Monyet Jigokudani (地獄谷野猿公苑 Jigokudani,mirip,0.0,0.7499999999999999
+qa_3c274ff64699396989d9,False,"Bank of Scotland, Royal Bank of Scotland, dan Clydesdale Bank.","Bank of Scotland, Royal Bank of Scotland, dan Clydesdale Bank",persis,1.0,1.0
+qa_3c7c5b40b68275d999e1,True,"Elihu Katz, Jay G. Blumler, dan Michael Gurevitch (bersama-sama)","Elihu Katz, Jay G. Blumlerm dan Michael Gurevitch",mirip,0.0,0.0
+qa_3f2fd9894c1add38bc39,True,"Jepang (terutama selama tahap awal Perang Pasifik, sebelum kerugian signifikan di Pertempuran Midway)",,dibuang,1.0,1.0
+qa_418a2242d1dc6fd9ead8,False,Sumatera Utara (terutama melalui contoh Kesultanan Samudera Pasai),,dibuang,0.0,0.0
+qa_4570fa00993aa1413707,False,inti masalah ekonomi (kelangkaan),Inti masalah ekonomi,mirip,0.0,0.5
+qa_457b5518586339db69a9,False,1981 (peluncuran Nordic Mobile Telephony/NMT),Nordic Mobile Telephony (NMT,mirip,0.0,0.0
+qa_48cd5ede5bf6a28a7113,True,"Satu (Amon) - pemimpin Equalists, pengguna chi-blocker, antagonis utama dalam seri.",,dibuang,1.0,1.0
+qa_48d3986f3163f2b37549,False,Amerika Serikat (AS),Amerika Serikat,mirip,1.0,1.0
+qa_495e927ed54d9f26ac24,False,"pendet, gabor, baris, sanghyang, dan legong","pendet, gabor, baris, sanghyang dan legong",mirip,1.0,1.0
+qa_4b467a58373a921f640b,True,berkembang biak (pada makhluk hidup),makhluk hidup berkembang biak,mirip,0.0,0.0
+qa_4db6b758bdbc748f6f1b,False,Nate (Nathan Drake),Nate,mirip,0.0,0.19999999999999998
+qa_4fb9bed7b74bd90b5171,False,3.062 delegasi dengan hak suara (dan tambahan 158 tanpa hak suara),3.062 delegasi dengan hak suara dan 158 tanpa hak suara,mirip,0.0,0.3076923076923077
+qa_5341c64edcf8da7d0cc4,False,Karl Marx,Karl Marx,persis,1.0,1.0
+qa_5502518fc68a89eb09cb,True,Tidak disebutkan awal karir Irma di Hong Kong; dia fokus pada kontribusi untuk industri mode Indonesia melalui LPM (Lomba Perancang Mode) sejak 1978. Hubungannya dengan Hong Kong berkaitan dengan inspirasi dari HK RTW Festival,"Mirta Kartohadiprodjo, sejak 1978, Irma membuat terobosan fundamental bagi industri mode Indonesia, dengan rutin menyelenggarakan Lomba Perancang Mode atau LPM, yang diinspirasikan oleh Hong Kong RTW Festival, yang kemudian menjadi Hong Kong",mirip,0.0,0.0
+qa_5aeb1228e19212912521,True,Amsterdam,Amsterdam,persis,0.0,0.0
+qa_5c65209b9280ee00cd1a,False,Ilmu Sastra (ilmu yang menyelidiki karya sastra secara ilmiah dengan berbagai gejala dan masalah sastra),Ilmu Sastra adalah ilmu yang menyelidiki tentang karya sastra secara ilmiah dengan berbagai gejala dan masalah sastra,mirip,0.0,0.21052631578947367
+qa_5c8f34967d51de9ddc26,True,Pasukan Muslim vs. pasukan Quraisy dari Mekkah (kedua belah pihak),,dibuang,1.0,1.0
+qa_5d99f96a7ca04c39d557,True,"tidak berlaku (berdasarkan definisi yang diberikan) - istilah ""asteroid"" digunakan untuk objek non-komet aktif yang mengorbit Matahari",,dibuang,1.0,1.0
+qa_5de1eb57b4fa3a4d4523,False,Reptil (binatang melata),Reptil (binatang melata,mirip,0.0,0.5
+qa_5e2dfd7f1129ec4b49e9,True,"""Keluyuran di Pusat Mode New York"" (untuk Fashion Forecast 1973)","Keluyuran di Pusat Mode New York”, yang merupakan suatu fashion forecast untuk",mirip,0.0,0.0
+qa_6171f970fd4161b08133,True,"Bahasa yang tidak disebutkan secara eksplisit (tidak tersedia informasi): Tidak ditentukan (misalnya, non-Mandar, non-Banjar, non-Bugis) tetapi dapat diasumsikan termasuk variasi lokal atau minoritas lainnya yang",,dibuang,1.0,1.0
+qa_642c9a9648bb73c8a682,True,"Ho Chi Minh (tidak secara langsung memimpin selama Perang Vietnam; kepemimpinannya berlangsung setelah PDII, sebelum konflik Vietnam)",,dibuang,1.0,1.0
+qa_6eb1dbe3f4a960dbf527,False,"Musik DJ pertama kali secara signifikan dikaitkan dengan perkembangan Hip Hop pada akhir 1970-an, awalnya di Bronx, New York City, meskipun istilah ""disc jockey"" (DJ) berasal dari era abad ke-17",,dibuang,0.0,0.0
+qa_717e5d95e90ee075f993,True,"Resort Sarasah Aie Angek (belum banyak dikunjungi wisatawan, airnya agak panas)","Sarasah Aie Angek belum banyak dikunjungi wisatawan, airnya agak panas",mirip,0.0,0.0
+qa_7579ed76d10fe0a11178,False,"Labuhan Deli, Sumatera","Labuhan Deli, Sumatera",persis,1.0,1.0
+qa_77e070a8c2e7b9cb4764,True,Animisme pendaftar meningkat; memerlukan pembangunan SMEA tambahan (kelas filial/kelas jauh) karena ketidakmampuan SMEA Semarang asli untuk menampung semua pendaftar pada saat itu.,,dibuang,1.0,1.0
+qa_784c2ae17716c2a5c664,False,berkembang biak (pada makhluk hidup),makhluk hidup berkembang biak,mirip,0.0,0.888888888888889
+qa_81bd098df290f90543cb,True,"tidak berlaku (terhadap deskripsi ""berkarier secara independen"") - istilah kontras: **indie** (musik)",istilah indie digunakan untuk menggambarkan grup musik yang berkarier secara independen,mirip,0.0,0.0
+qa_81d611b48b5db7441c64,False,"Uruguay, Argentina, dan Chili","Uruguay, Argentina, dan Chili",persis,1.0,1.0
+qa_84af4f971a47e866070d,True,1931 (disarankan tetapi tertunda hingga 1 Desember 1933),,dibuang,1.0,1.0
+qa_869fad90c62791616761,False,Januari 1929,Januari 1929,persis,1.0,1.0
+qa_87b22027deeef784cd7a,True,"Tidak relevan (konteks tentang reptil, bukan hewan berdarah panas)",,dibuang,1.0,1.0
+qa_886cb238cdeda61ea6f7,True,Fening (dibagi menjadi 100 bagian) - meskipun kurang umum disimbolkan secara langsung tetapi relevan dalam pembagian mata uang (KM),,dibuang,1.0,1.0
+qa_89d11b8bebb9c8152125,True,Filipina (dalam konteks bersama dengan negara-negara kepulauan Melayu) bukanlah yang terbesar kedua secara global dalam hal populasi Muslim.,"negara-negara kepulauan Melayu (yang mencakup Brunei, Singapura, Malaysia, Indonesia, Filipina dan Timor Lorosa'e) merupakan populasi Muslim terbesar kedua",mirip,0.0,0.0
+qa_8bc6f2df03a9744eaa4b,True,Membandingkan dengan manusia (kehamilan 9 bulan vs kucing 9 minggu),"membandingkan dengan manusia.[6] Manusia hamil selama 9 bulan, sedangkan kucing 9 minggu",mirip,0.0,0.0
+qa_8c47c4c85fa3c050d2a1,True,El Niño–Osilasi Selatan (ENSO),El Niño–Osilasi Selatan,mirip,0.0,0.0
+qa_8cc3d19f853b54a9a588,True,Informasi tentang rektor Universitas Sintuwu Maroso pada tahun 2021 tidak tersedia dalam konteks yang diberikan; posisi terakhir diketahui adalah Drs. R.P. Marto Herlan Koeswandi pada tahun 1986.,,dibuang,1.0,1.0
+qa_8ef4655fdba14d0a2ab4,True,**Tidak benar** (berdasarkan definisi ilmiah vs irasional) - **Ilmu Sastra** menyelidiki karya sastra secara ilmiah dan menjelaskannya secara rasional.,,dibuang,1.0,1.0
+qa_90525ada2c544faadb7c,False,"gitar listrik (jika dimainkan tanpa penguatan elektrik, akan menghasilkan suara yang relatif lemah)",elektrik dan jika dimainkan tanpa penguatan tersebut akan menghasilkan suara yang relatif lemah,mirip,0.0,0.0
+qa_906d1cc4853db4d34121,True,+86 (kode negara Cina),,dibuang,1.0,1.0
+qa_925f871b148a415ebe05,False,Angkatan Laut Kekaisaran Jepang (Kaigun),Angkatan Laut Kekaisaran Jepang (Kaigun),persis,1.0,1.0
+qa_9263dde742b3753afb7f,False,hutan sekunder,hutan sekunder,persis,1.0,1.0
+qa_9423cc2f04d3ba27c105,False,Antosianin (zat aktif dalam rosela) telah terdegradasi; khasiatnya hilang.,"antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya",mirip,0.0,0.5714285714285715
+qa_94bb4d5c772f13b91e0b,True,"Perluasan penggunaan mesin yang berbasis manufaktur, mekanisasi industri tekstil, perkembangan teknik pembuatan besi, peningkatan penggunaan batubara, serta pembangunan infrastruktur seperti terusan, jalan raya, dan rel","oleh penggunaan mesin yang berbasis menufaktur. Periode awal dimulai dengan dilakukannya mekanisasi terhadap industri tekstil, pengembangan teknik pembuatan besi dan peningkatan penggunaan batubara",mirip,0.0,0.0
+qa_95d068abc84bbe8c927f,True,"London, Inggris (dalam Borough of Kensington and Chelsea)","borough kerajaan Kensington dan Chelsea, London, Inggris",mirip,0.0,0.0
+qa_95d1a8d4794cc8f3c2ef,True,26 September 1997,26 September 1997,persis,0.0,0.0
+qa_969485522927c1666948,True,1954 (ketika Djalaludin secara resmi menjadi prajurit TNI AU),"resmi menjadi prajurit TNI Angkatan Udara pada tahun 1954, Djalaludin",mirip,0.0,0.0
+qa_97bd87b1151841cc8773,False,"Tidak relevan; Copernicus (bukan ilmuwan Yunani) disebut sebagai ""Bapak Astronomi Modern""",Copernicus disanjung oleh banyak orang sebagai Bapak Astronomi Modern,mirip,0.0,0.19999999999999998
+qa_9875c079af28ff838dea,True,"Hanzi tradisional (sebelum 1946) sama dengan aksara Han non-modifikasi tambahan atau tanpa substitusi karakter, berlaku sejak zaman Dinasti Han hingga abad ke-5 (masa Dinasti Selatan dan Utara) dan tetap stabil dig","dengan munculnya aksara klerikal pada masa Dinasti Han dan stabil digunakan lebih kurang sejak abad ke-5 (zaman Dinasti Selatan dan Utara). Istilah """"Han tradisional"" digunakan untuk membedakan aksara ini dengan Hanzi",mirip,0.0,0.0
+qa_9cffad5ed3a71620fb06,False,Januari 2004 hingga 1 November 2006 (sebagai Menteri Luar Negeri Republik Korea),sebagai menteri luar negeri Republik Korea pada periode Januari 2004 hingga 1 November 2006,mirip,0.0,0.13333333333333333
+qa_9d35b3f99e1247a75f13,False,UNICEF (United Nations Children's Fund),UNICEF (United Nations Children Fund,mirip,0.0,0.33333333333333337
+qa_9e9ee76feaedac1920fb,True,hutan sekunder,hutan sekunder,persis,0.0,0.0
+qa_9f77f8cdccbd81392ea2,False,Kopi Gayo (Gayo coffee),Kopi gayo (English: Gayo coffee,mirip,0.0,0.5714285714285715
+qa_a28353b01c5abbfad015,False,serangan jantung fatal (meninggal akibat serangan jantung),,dibuang,0.0,0.0
+qa_a38d450138178b4abf42,True,"Dr. Ernest François Eugène Douwes Dekker (Danudirdja Setiadarma) meninggal di Amsterdam, Belanda.",,dibuang,1.0,1.0
+qa_a7874f4e45d9b2609e60,True,Tidak ada informasi tentang orang tua Richard Arkwright yang bisa membiayai pendidikannya; mereka tidak dapat melakukannya karena alasan keuangan.,,dibuang,1.0,1.0
+qa_aa98ddc3e4b1eff76188,True,"Rumah Gadang (nama alternatif: Rumah Bagonjong atau Rumah Baanjuang) - secara spesifik tidak disebutkan sebagai ""tidak dikenal"" tetapi umum diketahui di wilayah tersebut. Konteks memberikan identifikasi yang benar.",,dibuang,1.0,1.0
+qa_accc4d64bcf3ccf59ff2,True,Diciptakan tahun 1931 (oleh George Beauchamp) dengan awalnya menggunakan badan gitar yang berlubang (hollow-body),"oleh George Beauchamp pada 1931, diamana saat itu ia masih menggunakan badan gitar yang berlubang (hollow-body",mirip,0.0,0.0
+qa_ad16682fed1efd5f0607,False,Royo Kosei Tomita (untuk versi 1973 pertama),"1973, pertama): Kosei Tomita Royo",mirip,0.0,0.5714285714285715
+qa_afbdc0073016167e8fa1,False,Ion,Ion,persis,1.0,1.0
+qa_b15132b67f503d7147a4,False,pemimpin dan ninja terkuat di desa (dalam konteks Naruto),"gelar Hokage, pemimpin dan ninja terkuat di",mirip,0.0,0.7272727272727273
+qa_b38d53c699421f768d6b,True,endapan di muara sungai (delta),endapan di muara sungai,mirip,0.0,0.0
+qa_b6b65befd4fbbddf4ba7,True,"Daerah-daerah yang pernah menjadi bagian dari pemerintahan Utsmaniyah mencakup sebagian besar wilayah yang kini termasuk dalam perbatasan negara Yunani modern, serta Makedonia Yunani, Thrakia, Konstantinopel, dan Anat",adalah periode dalam sejarah Yunani ketika sebagian besar wilayah yang kini termasuk dalam perbatasan negara Yunani modern setidaknya pernah menjadi bagian dari Kesultanan Utsmaniyah sejak pertengahan,mirip,0.0,0.0
+qa_bab0d7506b7704e8c914,False,tidak ditahbiskan secara penuh sebagai Uskup,tidak ditahbiskan secara penuh sebagai Uskup,persis,0.0,0.923076923076923
+qa_bcbd36b3ce971a662761,False,Janamejaya (permintaannya menyebabkan penceritaan Mahabharata),,dibuang,0.0,0.0
+qa_bdbb99cd5ae5d6062a56,True,"Informasi tentang alasan spesifik untuk tidak ada perubahan tata letak tidak disediakan dalam konteks; Oleh karena itu:
+
+TIDAK ADA",,dibuang,1.0,1.0
+qa_bfa297b2592aac99bf66,True,inti masalah ekonomi (kelangkaan),Inti masalah ekonomi,mirip,0.0,0.0
+qa_c087af289e062a55279f,True,Umat Katolik di Promasan (melibatkan orang dewasa dan anak-anak) bersama-sama dengan Prawiro Semito dan saudaranya (memberikan tanah) serta pengurus gereja (menanggung biaya),,dibuang,1.0,1.0
+qa_c23da2f6e6e1c9403454,True,Maldive Islands (versi lidah Inggris dari Maldivische Eilanden),Maldive Islands adalah versi lidah orang-orang Inggris,mirip,0.0,0.0
+qa_c481a7fd363b41ce3748,True,pengecer atau distributor (dalam konteks non-konsumsi langsung),,dibuang,1.0,1.0
+qa_c552539f2dee710042f0,True,Mazhab Frankfurt (Frankfurter Schule),Mazhab Frankfurt (bahasa Jerman: Frankfurter Schule,mirip,0.0,0.0
+qa_c640a7d847889fcdf71e,False,Partai Golkar (sebelumnya),Partai Golkar,mirip,0.0,0.6666666666666666
+qa_c68d4d454e6813fa082b,True,enam,enam,persis,0.0,0.0
+qa_c9e49af6ce89ffcf18b4,True,"Tidak relevan; IAIN Sumatera Utara didirikan pada tahun 1973 di Medan, bukan di Jakarta.","IAIN Sumatera Utara yang didirikan pada tahun 1973 di Medan, dilatar belakangi",mirip,0.0,0.0
+qa_cad9f202928ee9d43635,False,"Bandar Udara Internasional OR Tambo (JNB, FAJS)","Bandar Udara Internasional OR Tambo (IATA: JNB, ICAO: FAJS",mirip,0.0,0.7142857142857143
+qa_ccddf1adaa2d1fadff93,True,Mata uang yang digunakan di Norwegia (penduduk Kristen) adalah Krona Norwegia (NOK).,Krona Norwegia [ˈkɾuːnə] (sign: kr; code: NOK) adalah nama mata uang negara Norwegia,mirip,0.0,0.0
+qa_ce4002ff085594420353,False,Agama mayoritas yang dianut oleh masyarakat Bali adalah Hindu (sekitar 95%),,dibuang,0.0,0.0
+qa_ce4e89625f2ca18bfc46,True,"TIDAK ADA (Informasi tentang band ""Blue"" tidak relevan; konteksnya mengenai Metallica)",,dibuang,1.0,1.0
+qa_cf5a45f91512692f6709,True,Uskup (dengan tahbisan penuh) berhak mengikuti Sinode dan Konsili. (konteks implikasi untuk pembandingan dengan Prefek Apostolik),,dibuang,1.0,1.0
+qa_d07bf872ce0fa54ac634,True,Tidak digunakan dua kali (disebutkan dalam konteks dua ajang resmi FIFA),"Dalam ajang resmi FIFA, penggunaan Microchip Smartball telah diselenggarkan dua kali",mirip,0.0,0.0
+qa_d0a8b078fb6b17920f9a,True,"Keberadaan warna merah anggur khas rosela menunjukkan kehadiran antosianin (zat aktif) yang belum terdegradasi, sehingga mempertahankan khasiatnya.","warna merah anggur khas rosela dalam seduhannya menunjukkan antosianin (zat aktif dalam rosela, red.) telah terdegradasi dan khasiatnya",mirip,0.0,0.0
+qa_d39f5593e44d8376562e,False,Luke Evans (sebagai The Beast),sebagai The Beast Luke Evans,mirip,0.0,0.0
+qa_d414b8cf56b848ef80b4,False,pemimpin dan ninja terkuat di desa (dalam konteks Naruto),"gelar Hokage, pemimpin dan ninja terkuat di",mirip,0.0,0.7272727272727273
+qa_d59b084363249fb89b17,False,"mekanisasi industri tekstil, pengembangan teknik pembuatan besi, dan peningkatan penggunaan batubara","mekanisasi terhadap industri tekstil, pengembangan teknik pembuatan besi dan peningkatan penggunaan batubara",mirip,0.0,0.9600000000000001
+qa_d7e40a959f33ffbc3a59,False,pencak silat atau silat,Pencak silat atau silat,beda_huruf,0.0,0.6666666666666666
+qa_d9d73370407a6dad277b,False,Prefek Apostolik (tidak memiliki hak untuk menghadiri Sinode dan Konsili),,dibuang,0.0,0.0
+qa_df22f4081f777f774cef,True,"Kevin Systrom dan Mike Krieger memusatkan perhatian pada fitur inti: foto, komentar, dan suka (like). Dengan menghilangkan fitur yang kurang penting, mereka merampingkan aplikasi menjadi apa yang akhirnya menjadi Instagram.","dengan fitur-fitur. Sulit bagi Kevin Systrom dan Mike Krieger untuk mengurangi fitur-fitur yang ada, dan memulai lagi dari awal, namun akhirnya mereka hanya memfokuskan pada bagian foto, komentar",mirip,0.0,0.0
+qa_e8a19ba22a39fbc0f780,False,Darius yang Agung (522 SM - 486 SM),kuasa. Akhirnya Darius yang Agung,mirip,0.0,0.0
+qa_e8f3af116ceba8faade9,True,"Tidak ada bank kliring Skotlandia yang disebutkan dilarang; mereka memiliki hak untuk menerbitkan uang kertas pound sterling sendiri (Bank of Scotland, Royal Bank of Scotland, dan Clydesdale Bank)","tiga bank kliring Skotlandia masih diperkenankan untuk menerbitkan uang kertas pound sterling sendiri, ketiga bank tersebut yaitu Bank of Scotland, Royal Bank of Scotland, dan Clydesdale",mirip,0.0,0.0
+qa_ea412d9e52c6e942b1c2,True,"Amanita phalloides (jamur death cap) - meskipun beracun bagi manusia, kadang-kadang dikonsumsi oleh babi (dalam jumlah kecil, non-toxic metabolit)",,dibuang,1.0,1.0
+qa_eaa2156b79f0b871a8bf,False,Beberapa tempat seperti Kepulauan Ionia atau Mani di Peloponnesos tidak pernah menjadi bagian dari pemerintahan Utsmaniyah.,beberapa tempat seperti Kepulauan Ionia atau Mani di Peloponnesos tidak pernah menjadi bagian dari pemerintahan Utsmaniyah,beda_huruf,0.0,0.5454545454545454
+qa_ecff1d330cbf67a0649f,True,Dua,dua,beda_huruf,0.0,0.0
+qa_f01455e18635dbd740e6,False,Bahasa Ibrani,bahasa Ibrani,beda_huruf,1.0,1.0
+qa_f0eabf7cc3554a46525b,True,Presiden Soekarno,Presiden Soekarno,persis,0.0,0.0
+qa_f0f644e48586dd0a45da,True,"pelindung kelahiran dan kehidupan, serta mengatur kehidupan, kekayaan, dan kemakmuran, terutama berkaitan dengan panen padi yang berlimpah.","Indonesia; maka ia mengatur kehidupan, kekayaan, dan kemakmuran. Berkahnya terutama panen padi yang berlimpah dan",mirip,0.0,0.0
+qa_f148d74417d5b2448b4a,True,"Informasi tentang rektor/kepala terakhir Universitas Sintuwu Maroso tidak tersedia dalam konteks yang diberikan; hanya menyebutkan pelantikan awal pada tahun 1986. Oleh karena itu:
+
+TIDAK ADA",,dibuang,1.0,1.0
+qa_f438999324cfab249e35,False,1978 hingga 1984,1978 hingga 1984,persis,1.0,1.0
+qa_f53f4702f85d7347361d,True,tanggal 25 Desember (hari raya Natal),tanggal 25 Desember untuk memperingati hari,mirip,0.0,0.0
+qa_fa372c000bf02fdc7d52,True,Tidak disebutkan informasi tentang putrinya menjabat sebagai perdana menteri; fokusnya adalah pada Pieter Willem Botha sendiri.,,dibuang,1.0,1.0
+qa_fd11c980a3a816e8d346,False,"Dewi Sri atau Dewi Shri bertugas sebagai pelindung kelahiran, kehidupan, dan mengatur kehidupan, kekayaan, serta kemakmuran, terutama berkaitan dengan panen padi yang melimpah.",,dibuang,0.0,0.0
+qa_ffdef06d594f55c8326c,True,netral (atom atau molekul),atom atau molekul,mirip,0.0,0.0
