@@ -4298,3 +4298,27 @@ Reproduksi 16 soal seed 0: jawaban sama 16/16, penalaran sama persis 12/16 (sama
 **Notebook 81 (Qwen3-32B-AWQ thinking, 228 soal sasaran, seed 0):** 16 soal pertama: terpotong 0%, kosong 12,5%, kecepatan 19 token/detik (352 detik). Seluruh 228 soal: kosong 15,4% (35 soal), terpotong 0,0%, token median 264, maks 1.832; 51 token/detik, 1.480 detik untuk 212 soal sisa (total sekitar 31 menit, jauh lebih cepat dari kekhawatiran jam-jaman di catatan sebelumnya). Jenis: persis 181, kosong 35, mirip 8, beda_huruf 4. Hasil di `outputs/m3_qwen3_32b_arbiter/`.
 
 **Pengaturan yang SEBENARNYA dijalankan (penyimpangan dari protokol, berdasarkan salinan yang dieksekusi, `notebooks/81_m3_arbiter32b_kaggle_executed.ipynb`):** sel lama (`gpu_memory_utilization=0.90`, gagal) tetap ada dan sel pengganti ditambahkan oleh pengguna dengan `gpu_memory_utilization=0.95`, `enforce_eager=True`, `max_num_seqs=16`, tetapi `MAX_MODEL_LEN` tetap **4096** (bukan 3200 seperti di versi yang saya ubah di repo). Sampling, seed, prompt, dan 2.048 token baru tidak berubah. Notebook 81 di repo (3200) tidak dijalankan seperti itu; hasil yang dilaporkan adalah dari pengaturan di atas.
+
+### Hasil notebook 77 (S, voting 5 seed) dan notebook 82 (T, penengah 32B) dan perbandingan dengan file yang sudah diunggah (2026-12-24)
+
+Belum ada yang diunggah ke Codabench; skor S dan T tidak diketahui. Semua angka di bawah dihitung dari CSV, normalisasi panitia (`data/raw/scoring_script.py`, jadi jumlah beda sedikit dari tabel 24 Des yang memakai `src/evaluate.py`), pembanding file thinking (81,28).
+
+**S (`m3_think_s5_test`):** voting token-F1 rata-rata antar 5 seed (seed 0 = file thinking) pada 1.253 soal >= 7 kata. Seed terpilih: 0: 887, 1: 92, 2: 15, 3: 1, 4: 1; kosong oleh voting 257. Jumlah jawaban berbeda per soal (1 = kelima seed sama): 1: 921, 2: 267, 3: 57, 4: 7, 5: 1. Seed kosong per soal: 0 seed 945, 1: 36, 2: 15, 3: 19, 4: 20, 5: 218. Kosong dalam cakupan 20,7% -> 20,5%. File: kosong 22,95%.
+
+**T (`m3_arbiter32b_test`):** dari 228 soal sasaran, 32B menjawab sama persis dengan thinking pada 109 soal, sama dengan voting pada 71, dan berbeda dari keduanya pada 48. Pilihan: thinking 138 (seri atau lebih tinggi), voting 90. Pada soal yang dipilih voting: 32B kosong 0, thinking kosong 9. Kosong dalam cakupan 22,4% -> 18,4%. File: kosong 22,58%.
+
+| File | Beda dari thinking | kosong->terjawab | terjawab->kosong | lain | Kosong file % |
+|---|---|---|---|---|---|
+| M2 | 622 | 65 | 271 | 286 | 33,7 |
+| q7 | 283 | 74 | 8 | 201 | 19,6 |
+| thinkgate | 209 | 0 | 8 | 201 | 23,5 |
+| P1 | 169 | 19 | 51 | 99 | 24,7 |
+| D | 104 | 25 | 35 | 44 | 23,6 |
+| **S** | **119** | 12 | 10 | 97 | 22,9 |
+| **T** | **90** | 9 | 0 | 81 | 22,6 |
+
+Irisan perubahan: D dan S 17 soal (jawaban sama 7); D dan T 0; S dan T 42 soal (jawaban sama pada 35). Semua 90 perubahan T sama dengan jawaban voting q7; 77 soal >= 9 kata, 13 soal 7-8 kata; 9 di antaranya ada di soal yang digerbang kosong oleh thinkgate. Perubahan S: 93 soal >= 9 kata, 26 soal 7-8 kata; 59 sama dengan q7, 28 sama dengan M2.
+
+**Bukti dari submission lama untuk membaca T (dugaan):** thinkgate (q7 dengan 74 jawaban dikosongkan) 81,23 dibanding thinking 81,28 dan q7 79,65: hampir seluruh kenaikan thinking atas q7 (+1,63) sudah ada di keputusan kosong (+1,58); sisanya, soal yang dijawab dua-duanya tetapi beda (sekitar 200 soal), hanya sekitar +0,05 (sekitar +1 soal bersih). Jadi laju dasar untuk 81 perubahan "lain" di T mendekati nol, dan 9 perubahan kosong->terjawab mengembalikan jenis keputusan yang dulu menguntungkan (+0,41 per soal rata-rata di 74 soal itu). Efek T bergantung pada seberapa baik 32B memilih; kenaikan >= 0,5 membutuhkan sekitar 10 soal bersih dari 90 perubahan. Bukti dari V vs 14B (+0,88 dari 74 perubahan, voting empat kandidat berbeda) mendukung voting umum, tetapi S memakai satu model dengan lima seed, kandidatnya kurang beragam.
+
+**Dua sinyal sepakat:** 35 soal di mana voting 5 seed (S) dan penengah 32B (T) memilih jawaban baru yang sama dengan thinking. Belum dibuat file untuk itu; tidak dihitung skornya.
