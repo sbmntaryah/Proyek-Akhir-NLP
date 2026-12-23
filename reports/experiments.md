@@ -3977,3 +3977,16 @@ Submission `m3_vote4_q7_test.zip`, ID **1158612**, diunggah 2026-12-23 18:05: **
 | q7 (79,65) | 380 | 1.555 | 19,6% | 79 | 108 | 65 | 128 |
 | q5 (tidak disubmit) | 373 | 1.562 | 19,3% | 79 | 101 | 65 | 128 |
 
+## 2026-12-23 — Diagnosis kesalahan semua model (analisis CPU dari CSV prediksi; tanpa model baru, tanpa file submit)
+
+Laporan lengkap: `reports/diagnosis_error.md` (kode dan tabel mentah di `outputs/diagnosis_error/`). Label hanya dari train/validation; test tidak dilabeli. Pembanding: 440 baris validation yang sama. Prediksi per soal **tidak ada** untuk M2 xl5ep + verifier (hanya logits) dan untuk self-training C3 pada validation (ada murid fold 0 dan fold 1).
+
+Temuan utama (validation; interval bootstrap berpasangan 1000x ada di laporan):
+- **Jenis kesalahan voting 4 LLM (Score 71,42):** soal kosong yang dijawab (49 soal, 11,14 poin hilang) > batas span salah (63 soal, 9,94 poin; 39 terlalu panjang, 18 terlalu pendek) > salah bagian (18 soal, 4,09 poin) > dikosongkan (3,41 poin). M2 (80,88): batas salah 7,53, dikosongkan 6,14, salah bagian 4,09, dijawab 1,36.
+- **QLoRA tidak pernah kosong bukan bug:** data latihnya hanya soal berjawaban (`pool = [x for x in train if not x["is_impossible"]]`; 0 dari 4.491 target "TIDAK ADA"). Keputusan voting + span QLoRA: 71,22 vs voting 71,42 (-0,20 [-2,21; +1,78]), tidak terbukti berbeda.
+- **Oracle:** terbaik dari 4 LLM 80,29 (masih di bawah M2 80,88); 4 LLM + M2 89,32; + QLoRA 90,55; keputusan kosong sempurna 83,87; span sempurna 85,45.
+- **Validation vs test:** AUC TF-IDF 0,957 (test mudah dibedakan: soal 9,7 vs 5,9 kata, context median 104 vs 68 kata, rujukan [1] 18% vs 37%, entitas &..; 10% vs 0%). Pada 25% baris validation paling mirip test, M2 (71,53) tetap di atas semua LLM (voting 65,53, 14B 65,89); urutan tidak berbalik.
+- **Voting:** pemilih F1 saja vs 0,5 EM + 0,5 F1 hampir sama (71,42 vs 71,45; 1 jawaban berbeda di validation, 8 dari 1.683 di test). Kesepakatan 4/4 pada 58,3% soal test >= 9 kata dan 52,9% soal 7-8 kata.
+- **Pasca-proses** ("mirip", "beda_huruf", "dibuang") menyelamatkan +0,20 sampai +0,69 poin per model (positif). Sailor2 84% keluaran bukan potongan persis (model tidak patuh format, bukan bug kode).
+Tidak ditemukan bug kode yang menjelaskan selisih validation-test. HIPOTESIS (tidak diuji): LLM menyertakan kata jenis (Presiden, Partai, Kabupaten, bulan) sehingga span terlalu panjang; pergeseran distribusi test mengubah urutan model.
+
