@@ -4366,3 +4366,17 @@ Catatan keberatan saya (dugaan): bukti P1 berasal dari soal 5-6 kata (177 jawaba
 Yang TIDAK bisa disimpulkan: seberapa besar kenaikan itu berasal dari D (100 soal berbeda antara ST_D dan ST_think, 104 soal D terhadap thinking) dan seberapa dari S+T (167 soal), karena ST_think dan D belum diunggah sendiri-sendiri. Tidak ada label test, jadi bootstrap berpasangan tidak dapat dihitung; ini satu hasil leaderboard tunggal. Hipotesis (tidak terbukti): D dan S+T sama-sama berkontribusi; perkiraan saya sebelumnya bahwa bukti D lemah ternyata tidak sejalan dengan hasil ini (keberatan saya di catatan keputusan tidak terbukti pada soal >= 7 kata tipe lama, tetapi karena D tidak diunggah sendiri, tidak dapat dipisah dari S+T).
 
 **File terbaik sekarang: `m3_st_d_test` (83,68, ID 1161795), upload terakhir bddaax juga file ini**, jadi aturan "skor terakhir yang dinilai" untuk bddaax terpenuhi. Madeline (mdlnecg) upload terakhirnya masih file 81,23.
+
+### Cek kepatuhan aturan atas rencana Fase O dan A3 (dicatat 2026-12-24)
+
+Dibaca ulang: `Proyek_Akhir_NLP_Gasal_2026__MRC.pdf` (bagian 2.2, 4.3, 5) dan `Addendum_1`. Yang diperiksa: **Fase O** (ganti jawaban M2 di soal jenis lama hanya bila L dan M2 xl5ep+verifier sepakat, diuji di 440 baris validation; L = QLoRA Qwen3-8B, dilatih dari `train.jsonl` saja) dan **Fase A3** (dua seed tambahan 32B thinking di 228 soal sasaran; pilih S atau voting q7 dengan rata-rata skor terhadap tiga jawaban 32B).
+
+| Aturan di PDF | Penilaian |
+|---|---|
+| 5: model, dataset eksternal, library, checkpoint yang tersedia boleh bila didokumentasikan | Sesuai: Qwen3-8B/14B/32B dan checkpoint M2 dipakai, tercatat di `experiments.md`. |
+| 5: gold answer test dilarang; anotasi manual test dilarang; hasil submit harus output prediksi model | Sesuai: O dan A3 hanya memilih di antara jawaban model; tidak ada label atau tangan manusia di jawaban test. |
+| 2.2: validation untuk mengevaluasi, membandingkan eksperimen, menentukan konfigurasi | Sesuai: validation hanya dipakai untuk menguji aturan penggantian; L dan M2 dilatih dari train saja (catatan `no-training-on-validation`). |
+| 5: hasil harus benar-benar diperoleh; alat bantu dan sumber harus dilaporkan | Dicantumkan di laporan akhir. |
+| 5: kolaborasi antar kelompok tidak boleh menukar prediksi | Tidak melanggar: file Madeline berasal dari satu kelompok; skor kelompok lain hanya dilihat dari leaderboard publik. |
+
+Tidak ada pelanggaran yang ditemukan di dua fase itu. Hal yang HARUS dilaporkan (bukan pelanggaran, tetapi mempengaruhi keabsahan klaim): (1) pemisahan soal "lama" dan "baru" memakai teks soal test sebagai data tanpa label (classifier D dilatih dari train melawan teks pertanyaan test), penggunaan transduktif; (2) rute D, S, dan T dipilih dengan melihat umpan balik skor leaderboard, jadi skor leaderboard lebih optimistis daripada skor pada data baru; (3) pengaturan 32B yang menyimpang dari protokol (catatan Fase 43); (4) deklarasi alat bantu di laporan akhir. **Risiko yang belum terverifikasi:** PDF bagian 3 menulis "Leaderboard submission deadline" **23 Des 26**, sedangkan halaman Codabench masih membuka submission sampai 24 Des 12.00 WIB (pernyataan pengguna). Perubahan seharusnya diumumkan lewat SCeLE (PDF bagian 5); belum ada konfirmasi tertulis dari asdos bahwa submission setelah 23 Des dinilai.
