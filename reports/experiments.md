@@ -4016,3 +4016,17 @@ Hanya soal test >= 9 kata (996). Kandidat baru: Qwen3-14B fs6 dan fs4long (noteb
 
 **Tambahan protokol Fase 36 (2026-12-23 sekitar 19.00 WIB, sebelum ada hasil):** setelah dihitung dengan tokenizer Qwen3-8B (hanya tokenisasi, tanpa model), data latih = 5.893 contoh (4.421 berjawaban + 1.472 kosong; 95 contoh > 640 token dibuang: 70 berjawaban, 25 kosong) = **369 langkah**, sekitar 136 menit pada kecepatan lama (22,1 detik/langkah). Angka 4.491 + 1.497 di atas adalah jumlah sebelum pembuangan. Aturan lain tidak berubah. Notebook: `70_m3_qlora_empty_kaggle.ipynb` (Kaggle atau Colab; checkpoint tiap 25 langkah, ke Hugging Face tiap 50; berhenti melatih paling lambat 06.30 WIB; inferensi test tidak dimulai setelah 07.20 WIB). Voting kelima: notebook lokal 71 (basis = file terbaik saat itu; jawaban hanya diganti pada soal >= 7 kata bila voting lima kandidat memilih jawaban yang berbeda dari voting empat kandidat).
 
+### Hasil Fase 34 (R) (2026-12-23 sekitar 19.00 WIB; notebook 68 dijalankan pengguna, hasil sama dengan uji coba di folder sementara)
+Aturan dari train (4.341 soal berjawaban terpakai, 150 dilewati karena gold tidak tepat di batas kata): 16 kata awal dan 17 kata akhir memenuhi n >= 30 dan P <= 0,25 (daftar lengkap: `outputs/m3_trim/trim_rules.csv`; awal: adalah, di, tahun, pada, tanggal, oleh, dari, sekitar, luas, merupakan, seluas, sebagai, wilayah, menjadi, dengan, memiliki; akhir: dan, adalah, yang, di, pada, dengan, sebagai, dalam, atau, ia, dari, negara, "-", merupakan, bahasa, oleh, ini).
+
+| Ukuran | Hasil |
+|---|---|
+| Score voting 4 LLM, 440 baris validation | 71,42 -> 71,97 (+0,55; CI95 bootstrap berpasangan 1000x [+0,03; +1,11]) |
+| Soal berubah / membaik / memburuk / sama | 9 / 6 / 1 / 2 |
+| Subset >= 7 kata (keterangan) | 70,48 -> 70,72 (228 baris) |
+| **Gerbang** (Score naik DAN membaik > memburuk) | **LOLOS** |
+| Perubahan di test (hanya jawaban voting di q7) | 26 dari 1.253 soal >= 7 kata (18 di >= 9 kata, 8 di 7-8 kata); tidak ada jawaban yang menjadi kosong; tidak ada perubahan di luar target |
+| File | `m3_vote4_q7_trim_test.zip`: 1.935 baris, id lengkap dan unik, semua jawaban potongan persis context, format sama dengan q7, kosong 19,6% (sama dengan q7) |
+
+Catatan: kenaikan validation berasal dari 9 soal saja (CI hampir menyentuh 0); pada test hanya 26 jawaban (1,3% dari 1.935) yang berubah, sehingga kenaikan skor test hampir pasti < 0,5 (HIPOTESIS; belum diuji). Beberapa pemotongan di test berisiko, mis. "36 negara" -> "36", "Belang Negara" -> "Belang" (kata "negara" di akhir jawaban jarang masuk gold di train, tetapi di soal "berapa negara" bisa masuk). Aturan tidak diubah setelah hasil dilihat. Status: file siap, belum di-submit; keputusan submit mengikuti aturan (naik < 0,5 dipakai tanpa klaim; turun kembali ke q7).
+
