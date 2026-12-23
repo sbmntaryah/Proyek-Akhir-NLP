@@ -1,4 +1,4 @@
-"""M3 Fase 37: Qwen3 dengan mode thinking (penalaran sebelum menjawab), dipakai notebook 72 dan 73.
+"""M3 Fase 37: Qwen3 dengan mode thinking (penalaran sebelum menjawab), dipakai notebook 150 dan 151.
 
 Prompt, contoh few-shot (fs2), dan pemetaan ke potongan context SAMA dengan `src/m3_qwen35.py`
 (Qwen3-14B fs2, Fase 12); satu-satunya perubahan adalah `enable_thinking=True` di chat template, sehingga model
@@ -7,7 +7,7 @@ menulis `<think> ... </think>` lalu jawaban.
 Keluaran mentah dipecah oleh `split_thinking`:
 - ada `</think>`  -> penalaran = teks sebelum penanda, jawaban = teks sesudahnya (lalu `to_context_span`);
 - tidak ada `</think>` (penalaran terpotong oleh batas token) -> jenis "terpotong", jawaban kosong.
-  Di file submission (notebook 73), soal "terpotong" atau "dibuang" memakai jawaban file dasar, bukan kosong.
+  Di file submission (notebook 151), soal "terpotong" atau "dibuang" memakai jawaban file dasar, bukan kosong.
 """
 from src import m3_qwen35 as L
 

@@ -4575,8 +4575,8 @@ Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan s
 
 **Perubahan (satu saja):** Qwen3-14B fs2 seperti Fase 12, dengan `enable_thinking=True`. Prompt sistem, 2 contoh few-shot
 (`few_shot_examples(train, 1, 1, seed=0)`, id sama dengan Fase 12) dan `to_context_span` (MIN_SIM 0,5) tidak berubah. Kode:
-`src/m3_think.py`; notebook `notebooks/72_m3_qwen3_think_kaggle.ipynb` (Kaggle T4 x2 atau Colab) dan
-`notebooks/73_m3_think_build_local.ipynb` (lokal).
+`src/m3_think.py`; notebook `notebooks/150_m3_qwen3_think_kaggle.ipynb` (Kaggle T4 x2 atau Colab) dan
+`notebooks/151_m3_think_build_local.ipynb` (lokal).
 - Model `Qwen/Qwen3-14B-AWQ` (bobot 4-bit AWQ resmi Qwen) lewat vLLM, fp16, tensor parallel = jumlah GPU. Berbeda dari Fase 12
   (NF4 bitsandbytes lewat transformers): kuantisasi ikut berubah karena mode thinking menghasilkan ratusan token per soal dan
   terlalu lambat dengan `generate` transformers. Dicatat sebagai keterbatasan perbandingan.
