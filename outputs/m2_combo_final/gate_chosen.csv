@@ -1,0 +1,11 @@
+seed,arah,aturan,tau
+0,A->B,both,2
+0,B->A,both,2
+1,A->B,veto,1
+1,B->A,both,2
+2,A->B,both,1
+2,B->A,both,2
+3,A->B,both,2
+3,B->A,both,0
+4,A->B,both,2
+4,B->A,both,1
