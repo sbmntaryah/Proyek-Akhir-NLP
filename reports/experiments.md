@@ -3841,3 +3841,32 @@ Penjaga laporan: penilaian dari leaderboard, bukan validation; tidak ada gold te
 
 Di validation, 14B kalah dari M2 di semua kelompok panjang soal (selisih terkecil di 7-8 kata, tetapi n = 55 saja, tanpa interval). Di test, soal >= 9 kata sudah terbukti terbalik (rute 14B 78,49 vs M2 68,03), sehingga validation tidak dipakai untuk memilih rute; arah untuk 5-8 kata tidak diketahui sampai leaderboard.
 
+### Fase 23: hasil Kaggle notebook 49 (output dipaste pengguna, 2026-12-23; bagian lokal notebook 51 belum dijalankan)
+
+Dijalankan di Kaggle T4 x2 (Qwen3-14B 4-bit fp16, muat 257 detik). Konteks pendek = 3 kalimat teratas menurut e5-large (k = 3, ditetapkan sebelum hasil). Kata yang dipertahankan: validation 71%, test 54%; median kalimat per passage 3 (validation) dan 6 (test).
+
+**Recall kalimat gold di validation (soal berjawaban, n = 1.282):**
+
+| Kelompok | n | recall@1 | recall@2 | recall@3 (k yang dipakai) |
+|---|---|---|---|---|
+| semua | 1.282 | 72,7 | 89,4 | **95,9** |
+| overlap soal-passage >= 0,5 | 831 | 69,6 | 87,1 | 95,7 |
+| overlap < 0,5 | 451 | 78,5 | 93,6 | 96,5 |
+| soal < 9 kata | 1.196 | 73,4 | 89,6 | 96,0 |
+| soal >= 9 kata | 86 | 62,8 | 86,0 | 95,3 |
+
+Sebanyak 4,1% soal berjawaban kehilangan kalimat jawaban pada k = 3 di validation; di test tidak dapat diukur (passage test lebih panjang: 54% kata dipertahankan vs 71%), jadi kehilangan di test kemungkinan lebih besar (HIPOTESIS, tidak diuji).
+
+**M2 3 model pada konteks pendek:** kosong validation 39,3%, test 35,5% (konteks penuh: M2 test kosong 33,7%). Skor validation dan bootstrap menunggu notebook 51 (butuh `b2_e5_all.zip`).
+
+**Qwen3-14B fs2 pada konteks pendek:**
+
+| Himpunan | Skor / hasil | Pembanding konteks penuh | Selisih |
+|---|---|---|---|
+| 440 baris validation | 67,27 (EM 62,50; F1 72,04) | 69,61 | **-2,34** |
+| 996 soal test >= 9 kata | jenis keluaran: persis 771, kosong 194 (19,5%), mirip 15, dibuang 9, beda_huruf 7 | (14B penuh kosong di test 125 = 12,6%) | - |
+
+Jawaban yang bukan potongan konteks asli: 1 dari 440 (validation), 0 dari 996 (test). Kecepatan: 1,27 detik/soal (validation), 1,12 detik/soal (test), lebih cepat dari konteks penuh (sekitar 1,5 detik/soal).
+
+**Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang file test jalur LLM mensyaratkan selisih > +0,5 pada 440 baris; selisih -2,34 sehingga **tidak lolos dan tidak ada file test dibuat**. (Selisih -2,34 belum disertai interval bootstrap; interval dari notebook 51 dilaporkan setelah dijalankan; aturan gerbang sudah gagal pada nilai titik.) Kosong test 19,5% memenuhi rentang 8-20%, tetapi itu hanya salah satu syarat. Jalur M2 tidak dipakai untuk file test (alasan Fase 15, 18, 20). **Hasil: negatif.** HIPOTESIS (tidak diuji): konteks pendek membuang kalimat jawaban sehingga 14B lebih sering menjawab kosong/salah; di test kosong naik dari 12,6% ke 19,5%.
+
