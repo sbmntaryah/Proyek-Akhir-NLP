@@ -3884,3 +3884,16 @@ Jenis keluaran validation: persis 285, kosong 134 (30,5%), mirip 11, beda_huruf 
 
 **Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang test 68,61 pada 440 baris; hasil 68,42 < 68,61, **tidak lolos; 996 soal test tidak dijalankan dan tidak ada file test**. **Hasil: negatif.** Selisih tanpa interval bootstrap (notebook 55 menyusunnya bila pengguna mengunduh `m3_dynfs_all.zip`, 97 KB); kenaikan +0,51 di 173 soal >= 9 kata berada di bawah ambang derau 0,5 yang dipakai sebelum hasil dan berasal dari subset kecil, jadi tidak dibaca sebagai peningkatan. HIPOTESIS (tidak diuji): contoh tetangga dari train tidak membantu karena kelemahan LLM pada keputusan jawab/kosong dan batas span tidak dipengaruhi gaya contoh; dugaan awal (batas span lebih baik) tidak terlihat pada nilai titik.
 
+### Fase 32: hasil sesi A (notebook 64, dijalankan di Google Colab T4 satu GPU; output dipaste pengguna, 2026-12-23)
+
+Qwen3-14B 4-bit fp16 (unduh 29,5 GB 14 menit, muat 978 detik total; VRAM 9,9 GiB). **Cek kesamaan konfigurasi dengan V (16 soal test >= 9 kata pertama): fs2 0 dari 16 jawaban berbeda dari prediksi lama; "tipe" 0 dari 16.** Dua kandidat ini sama dengan kandidat V pada soal yang diuji.
+
+| Kandidat | Batch | Soal | Waktu (detik) | Detik/soal | Kosong | Jenis keluaran |
+|---|---|---|---|---|---|---|
+| Qwen3-14B fs2 | b1 (7-8 kata) | 257 | 408 | 1,59 | 24,1% | persis 185, kosong 62, mirip 6, beda_huruf 4 |
+| Qwen3-14B "tipe" | b1 (7-8 kata) | 257 | 583 | 2,27 | 27,2% | persis 180, kosong 69, mirip 5, beda_huruf 2, dibuang 1 |
+| Qwen3-14B fs2 | b2 (5-6 kata) | 430 | 751 | 1,75 | 22,3% | persis 322, kosong 95, mirip 8, beda_huruf 4, dibuang 1 |
+| Qwen3-14B "tipe" | b2 (5-6 kata) | 430 | 1.023 | 2,38 | 25,8% | persis 308, kosong 110, mirip 7, beda_huruf 4, dibuang 1 |
+
+Total generasi 2.765 detik (sekitar 46 menit); estimasi saya 45 menit termasuk muat (kenyataannya muat 16 menit karena Colab mengunduh model, lebih lama dari estimasi 5 menit). Satu detail: kosong 14B fs2 pada soal pendek (22-24%) lebih tinggi daripada pada soal >= 9 kata (12,6%). Zip `m3_vote_short_A.zip` (47 KB) menunggu diunduh dari Colab; kandidat 8B dan Qwen2.5-14B (notebook 65) belum ada, jadi file q7 belum dapat dibuat.
+
