@@ -4651,3 +4651,8 @@ Kesimpulan: thinking tunggal tidak lebih baik dari 14B tanpa thinking, dan mengg
 ### Fase 37 — skor Codabench
 
 `m3_think14b_q7_test.zip` (ID 1160312, 23 Des 2026 22:39): **Score 0,8128** (EM 0,7654, F1 0,8602), naik +1,63 dari q7 (0,7965) dan menjadi skor tertinggi tim. Prediksi sebelum submit (turun dari q7) **salah**. Dugaan: test punya proporsi soal tak terjawab lebih tinggi daripada validasi, dan keputusan kosong thinking lebih terkalibrasi (di validasi: gold kosong 81,25 vs 68,75). Bukti: 74 terjawab→kosong vs 8 kosong→terjawab menaikkan skor.
+
+### Fase 38 — q7 + gerbang kosong dari thinking (notebook 152, CPU)
+
+Alasan: Fase 37 naik ke 0,8128 dan bukti di validasi (440 baris, 4 LLM + thinking) menunjukkan keputusan "kosong" dari thinking yang menolong. Analisis validasi (sebelum file dibuat): 14B 69,60; thinking 69,52; voting 4 LLM 71,40; voting 5 suara (thinking sebagai suara ke-5) 71,37 (tidak menambah); **voting 4 LLM + kosong bila thinking kosong 72,06** (+0,66); pada soal gold kosong (176): 72,16 → 84,09.
+Aturan: file = `m3_vote4_q7_test` (q7), tetapi pada soal ≥7 kata yang jenis thinking-nya "kosong", jawaban dikosongkan. Soal lain dan span jawaban tidak berubah. Tidak ada label test dipakai. Skor test akan dicatat setelah submit; klaim hanya bila naik ≥0,5 dari 0,8128.
