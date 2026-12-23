@@ -4693,3 +4693,50 @@ Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan s
 5. Dilaporkan: jumlah jawaban berubah dari q7, kosong -> terjawab, terjawab -> kosong, dan seberapa sering L terpilih (seluruh soal >= 7 kata dan di antara soal yang berubah); keterangan validation (voting 4 vs 5, bootstrap berpasangan 1000x; bukan gerbang).
 6. Aturan submit tidak berubah: naik >= 0,5 diklaim, naik < 0,5 dipakai tanpa klaim, turun/sama kembali ke file terbaik sebelumnya. Bila notebook 70 gagal atau tidak selesai, tidak diulang; file terbaik saat itu menjadi penutup.
 7. Notebook 70 menyimpan checkpoint ke Drive (Colab) tiap 25 langkah dan ke Hugging Face tiap 50 langkah, sehingga sesi yang putus tidak menghilangkan kemajuan.
+
+## 2026-12-23 — Fase 39: self-consistency Qwen3-14B thinking, 5 sampel per soal (protokol, ditulis sebelum ada hasil)
+
+**Dasar.** Fase 37 (branch `madeline`): Qwen3-14B thinking, satu sampel (temperature 0,6), untuk soal >= 7 kata memberi 81,28 di
+Codabench (ID 1160312), skor terbaik tim. Kesalahannya di 440 baris validation: 59 batas span (39 terlalu panjang, 20 terlalu pendek),
+40 dikosongkan padahal ada jawaban, 33 dijawab padahal kosong, 21 lain. HIPOTESIS: sebagian berasal dari derau sampling, sehingga
+suara terbanyak dari beberapa sampel memperbaiki keputusan kosong dan batas span.
+
+**Setelan.** `notebooks/160_m3_think_selfcons_kaggle.ipynb` (Kaggle T4 x2, vLLM 0.35.0), `src/m3_selfcons.py`. Sama dengan Fase 37 kecuali
+seed: seed 0 = keluaran Fase 37, seed 1-4 baru. Data: 1.253 soal test >= 7 kata dan 440 baris validation. Seed baru tidak dimulai setelah
+5 jam; bila kurang dari 5 sampel, aturan yang sama dipakai pada sampel yang selesai.
+
+**Aturan gabung (`aggregate`).** Sampel "terpotong"/"dibuang" tidak bersuara. Kosong bila > separuh suara sah kosong (seri: ikut seed
+terkecil). Selain itu jawaban dengan rata-rata token F1 tertinggi terhadap jawaban lain. Tanpa suara sah: jawaban file dasar.
+- **A:** span dipilih dari sampel thinking saja.
+- **B:** keputusan kosong sama dengan A; span dipilih dari sampel thinking + empat kandidat voting V.
+
+**File test.** Hanya satu: varian dengan Score validation (440 baris) lebih tinggi (seri: A), dan hanya bila lebih tinggi dari satu sampel
+(69,52). Dasar = `m3_think14b_q7_test` (81,28); hanya soal >= 7 kata yang berubah. Dilaporkan: Score tiap seed, A, B, bootstrap berpasangan
+1000x vs seed 0, dan jumlah jawaban yang berubah di test. Keterbatasan: urutan skor validation tidak selalu sama dengan test (Fase 28).
+
+**Aturan submit.** Bila skor test naik, file ini menjadi file penutup (klaim peningkatan hanya bila >= 0,5); bila tidak, kembali ke
+file terbaik sebelumnya. Label test tidak dipakai.
+
+**Kernel M3-ft14c.** Pengguna memutuskan run lanjutan 14B dihentikan karena peluangnya melampaui sistem thinking kecil.
+
+### Hasil Fase 39 (2026-12-24; kernel `shofie/160-m3-think-selfcons-kaggle` v1, 2,37 jam, seed 1-4 selesai)
+
+Digabung dan dinilai dengan `src/m3_selfcons_build.py`. Validation 440 baris:
+
+| konfigurasi | Score | berjawaban (264) | tak terjawab (176) | kosong % |
+|---|---|---|---|---|
+| seed 0 (Fase 37) | 69,52 | 61,70 | 81,25 | 41,6 |
+| seed 1 / 2 / 3 / 4 | 67,72 / 69,02 / 69,59 / 70,96 | 60,60 / 61,24 / 62,20 / 64,48 | 78,41 / 80,68 / 80,68 / 80,68 | 41,6 / 40,9 / 40,0 / 40,0 |
+| A (sampel thinking) | 70,08 | 63,38 | 80,11 | 40,0 |
+| **B (thinking + 4 LLM untuk span)** | **70,54** | 64,16 | 80,11 | 40,0 |
+
+Bootstrap berpasangan 1000x: A vs seed 0 +0,56 [-1,54; +2,74]; B vs seed 0 +1,02 [-1,21; +3,25]; B vs A +0,46 [-0,48; +1,47].
+**Ketiganya tidak terbukti berbeda.** B dipilih menurut aturan (Score lebih tinggi dan di atas 69,52). Angka seed 0 dan pilihan B sama
+dengan evaluator di branch `madeline`.
+
+Test: `m3_selfconsB_test.zip`, 129 jawaban berubah dari `m3_think14b_q7_test` (13 kosong -> terjawab, 9 terjawab -> kosong, 107
+terjawab -> terjawab lain); kosong 442 (22,84%); soal < 7 kata tidak berubah; semua jawaban potongan persis context. Kelima sampel
+sepakat soal jawab/kosong pada 1.159 dari 1.253 soal (92,5%).
+
+Pengamatan: keputusan kosong hampir tidak dipengaruhi derau sampling, sehingga HIPOTESIS awal hanya terdukung sebagian; kenaikan kecil di
+validation datang dari soal berjawaban. Skor Codabench: menunggu.
