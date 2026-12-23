@@ -4410,3 +4410,7 @@ Gerbang validation (440 baris; penilaian panitia; M2 = ensemble 3 model xl42, xl
 ### Hasil RESMI Fase 45 / O langkah 1-4, notebook 84 dijalankan pengguna (2026-12-24)
 
 Identik dengan uji coba di folder sementara (berkas hasil sama byte per byte). L dan xl5ep+verifier sepakat pada 358 dari 440 soal; sepakat dan beda dari M2 pada 10 soal; Score 80,86 -> 82,19, +1,33 [+0,09; +2,70]; 8 membaik, 2 memburuk. **GERBANG LOLOS.** Pemisahan (tidak menentukan lolos): jenis lama +1,53 [+0,06; +3,10]; < 7 kata +1,35 [-0,18; +3,06]; >= 7 kata +1,32 [-0,44; +3,51]. Pratinjau test: 6 dari 251 soal jenis lama >= 7 kata berubah. Notebook 85 (inferensi L soal test < 7 kata) dijalankan pengguna di Kaggle (hasil menyusul), notebook 86 (A3) menyusul.
+
+### Hasil notebook 85 (L, soal test < 7 kata, Kaggle T4 x2), dijalankan pengguna (2026-12-24)
+
+Adapter dimuat dari Hugging Face dalam 120 detik (VRAM GPU 0 6,1 GiB). 682 dari 682 soal selesai dalam 729 detik (sekitar 1,07 detik per soal); id lengkap dan sama dengan 682 soal test < 7 kata. Jenis keluaran: persis 493, kosong 186, mirip 3; **kosong 27,3%**. Hasil di `outputs/m3_qwen3_8b_lora_empty_lt7/` (zip `m3_lora_empty_lt7_all.zip`, diekstrak ke folder sementara lalu disalin tanpa menimpa). Langkah berikut: notebook 87 (lokal) membangun `m3_o_test` dengan aturan protokol Fase 45.
