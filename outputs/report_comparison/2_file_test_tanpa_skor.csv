@@ -1,0 +1,10 @@
+percobaan,skor Codabench,terjawab,kosong,kosong_pct,beda_dari_78_49,beda_dari_68_03
+M2 + xl5ep ensemble (ganti xl42),belum/tidak ada,1317,618,31.9,526,107
+M2 3 model + verifier,belum/tidak ada,1347,588,30.4,521,72
+M2 3 model + xlaug + xlpool,belum/tidak ada,1281,654,33.8,545,93
+Self-training C1,belum/tidak ada,1494,441,22.8,394,358
+Self-training C2,belum/tidak ada,1475,460,23.8,194,314
+"A: LLM memutuskan, span M2",belum/tidak ada,1525,410,21.2,385,280
+B: cadangan substring,belum/tidak ada,1525,410,21.2,17,501
+S: kosongkan selektif,belum/tidak ada,1519,416,21.5,5,503
+q5: V + voting empat LLM untuk soal 5-8 kata (tidak disubmit),belum/tidak ada,1562,373,19.3,340,762

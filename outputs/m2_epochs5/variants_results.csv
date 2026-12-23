@@ -1,0 +1,4 @@
+varian,pembanding,Score,selisih,interval,verdict,>=100 kata Score,>=100 kata selisih
+xl5ep sendiri,"xl42 (81,25)",81.4269884185805,0.1794990311612048,[-0.85; +1.19],tidak terbukti berbeda,76.3510616095574,-0.6566232571557868
+3 model + xl5ep,"3 model (81,85)",81.50998102414913,-0.33939551795073697,[-0.94; +0.17],tidak terbukti berbeda,76.33893169178074,-1.2279540584722195
+"3 model, xl42 diganti xl5ep","3 model (81,85)",82.31286293781208,0.46348639571221767,[-0.20; +1.11],tidak terbukti berbeda,77.33394611770704,-0.23293963254593178

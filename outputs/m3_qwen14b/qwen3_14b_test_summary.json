@@ -1,0 +1,6 @@
+{
+ "model": "Qwen/Qwen3-14B",
+ "dtype": "float16",
+ "n_test": 996,
+ "detik_test": 1515.6568019390106
+}
