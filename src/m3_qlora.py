@@ -125,10 +125,12 @@ def collate(data, idx, pad_id):
 
 # ---------------------------------------------------------------- model
 
-def load_for_training(model_id=MODEL_ID, four_bit=True, dtype=None):
-    """Tokenizer + model dasar (4-bit NF4 di GPU) + adapter LoRA yang bisa dilatih."""
+def load_for_training(model_id=MODEL_ID, four_bit=True, dtype=None, init_adapter=None):
+    """Tokenizer + model dasar (4-bit NF4 di GPU) + adapter LoRA yang bisa dilatih.
+
+    `init_adapter`: folder adapter hasil run sebelumnya, untuk melanjutkan training (bukan adapter baru)."""
     import torch
-    from peft import LoraConfig, get_peft_model
+    from peft import LoraConfig, PeftModel, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
     tok = AutoTokenizer.from_pretrained(model_id)
@@ -146,9 +148,13 @@ def load_for_training(model_id=MODEL_ID, four_bit=True, dtype=None):
     model.config.use_cache = False
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.enable_input_require_grads()
-    cfg = LoraConfig(r=LORA_R, lora_alpha=LORA_ALPHA, lora_dropout=LORA_DROPOUT,
-                     target_modules=LORA_TARGETS, bias="none", task_type="CAUSAL_LM")
-    model = get_peft_model(model, cfg)
+    if init_adapter:
+        model = PeftModel.from_pretrained(model, init_adapter, is_trainable=True)
+        print("adapter awal:", init_adapter, flush=True)
+    else:
+        cfg = LoraConfig(r=LORA_R, lora_alpha=LORA_ALPHA, lora_dropout=LORA_DROPOUT,
+                         target_modules=LORA_TARGETS, bias="none", task_type="CAUSAL_LM")
+        model = get_peft_model(model, cfg)
     for p in model.parameters():                     # adapter dilatih di fp32 (stabil dengan fp16 AMP)
         if p.requires_grad:
             p.data = p.data.float()
@@ -181,11 +187,15 @@ def _forward_answer_logits(model, ids, att, pos, K):
 # ---------------------------------------------------------------- training
 
 def train(model, tok, data, out_dir, lr=LR, warmup_frac=WARMUP_FRAC, max_hours=None,
-          measure_steps=10, log_every=10, save_every=100, seed=SEED, max_steps=None):
+          measure_steps=10, log_every=10, save_every=100, seed=SEED, max_steps=None,
+          micro_tokens=MICRO_TOKENS, start_step=0):
     """Satu epoch SFT. Return dict ringkasan (step, porsi data, loss, waktu).
 
     `max_hours`: batas waktu training; diperiksa setelah `measure_steps` step (lihat docstring modul).
-    `max_steps`: potong jumlah step (untuk uji coba)."""
+    `max_steps`: potong jumlah step (untuk uji coba).
+    `micro_tokens`: batas token per micro-batch (kecilkan untuk model besar; batch efektif tetap).
+    `start_step`: lewati step awal rencana (yang sudah dipakai run sebelumnya, dengan seed dan
+    `micro_tokens` sama), untuk melanjutkan training di soal yang belum pernah dilihat."""
     import torch
     import torch.nn.functional as F
 
@@ -194,7 +204,9 @@ def train(model, tok, data, out_dir, lr=LR, warmup_frac=WARMUP_FRAC, max_hours=N
     out_dir.mkdir(parents=True, exist_ok=True)
     device = next(p for p in model.parameters() if p.requires_grad).device
     use_amp = device.type == "cuda"
-    steps = plan_steps(data, seed=seed)
+    steps = plan_steps(data, seed=seed, micro_tokens=micro_tokens)
+    skipped = sum(len(mb) for st in steps[:start_step] for mb in st)
+    steps = steps[start_step:]
     if max_steps:
         steps = steps[:max_steps]
     n_planned = len(steps)
@@ -273,7 +285,7 @@ def train(model, tok, data, out_dir, lr=LR, warmup_frac=WARMUP_FRAC, max_hours=N
     summary = {"step_direncanakan": n_planned, "step_dipakai": state["total"],
                "soal_dipakai": used_examples, "soal_tersedia": len(data),
                "porsi_data": used_examples / max(1, len(data)), "menit": (time.time() - t0) / 60,
-               "step_loss_tidak_hingga": n_bad}
+               "step_loss_tidak_hingga": n_bad, "start_step": start_step, "soal_dilewati": skipped}
     json.dump(summary, open(out_dir / "train_summary.json", "w"), indent=2)
     print("training selesai:", summary, flush=True)
     return summary

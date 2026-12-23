@@ -3481,3 +3481,92 @@ pada 772 dari 1.935 soal. Sesuai protokol, M3-ft terbukti lebih baik dari M3-b, 
   (test +2,48 dari M3-b) tetapi mengurangi ketahanan terhadap pergeseran distribusi. HIPOTESIS, belum diuji tanpa label.
 - M3-ft 68,29 vs M2 ensemble 68,03: +0,26 di test. Satu submission per model dan tanpa label test, jadi selisih ini
   tidak bisa diuji dan kemungkinan di bawah noise; di validation M2 lebih tinggi (81,85 vs 79,75).
+
+## 2026-12-23 — M2: cek pemotongan window dan saling-melengkapi M2 x M3-ft (lokal, tanpa training)
+
+**1. Apakah input test lebih sering terpotong window M2 (max_length 384, stride 128)?** Token (soal + context):
+
+| tokenizer | split | median | p90 | > 384 token | > 512 token |
+|---|---|---|---|---|---|
+| XLM-R (`deepset/xlm-roberta-large-squad2`) | train / validation / test | 120 / 122 / 178 | 225 / 236 / 287 | 1,2% / 1,3% / 1,4% | 0,4% / 0,5% / 0,1% |
+| mDeBERTa-v3-base | train / validation / test | 142 / 145 / 218 | 268 / 278 / 357 | 2,6% / 2,9% / 7,4% | 0,8% / 0,8% / 0,9% |
+
+Kesimpulan: input test memang lebih panjang (median +46% token untuk XLM-R), tetapi hanya 1,4% yang melebihi window
+XLM-R. Pemotongan window **tidak** menjelaskan penurunan M2 di test (-13,8); menaikkan max_length tidak dicoba.
+
+**2. M2 `xl42` (81,25) x M3-ft (79,75) di validation.** Hanya `xl42` yang prediksinya ada di repo (ensemble 3 model tidak).
+Setuju (setelah normalisasi) 80,7% soal, skor saat setuju 89,41. Batas atas oracle (memakai label) 86,57.
+Saat berbeda (n=386): `xl42` 47,05 vs M3-ft 39,29. M2 kosong & M3 menjawab n=58 (43,10 vs 40,04); M2 menjawab & M3
+kosong n=109 (50,00 vs 22,02); keduanya menjawab beda n=219 (46,64 vs 47,68).
+
+| aturan gabung (tanpa parameter) | Score | selisih vs `xl42` | interval 95% | putusan |
+|---|---|---|---|---|
+| (a) M2 kosong & M3 menjawab -> M3 | 81,16 | -0,09 | [-0,71; +0,57] | tidak terbukti berbeda |
+| (b) M2 menjawab & M3 kosong -> kosong | 79,72 | -1,52 | [-2,28; -0,69] | terbukti lebih buruk |
+| (c) keduanya menjawab beda -> M3 | 81,36 | +0,11 | [-0,72; +1,11] | tidak terbukti berbeda |
+
+Kesimpulan: sama dengan Fase 8, ruang oracle besar (+5,3) tetapi aturan berbasis teks jawaban saja tidak memanfaatkannya.
+Pemilih yang memakai skor keyakinan (prob span M2, `p_noans` M3-ft) belum dicoba karena skor M2 tidak ada di repo dan
+butuh meta-model yang dilatih di validation.
+
+## 2026-12-23 — M3-ft14: QLoRA Qwen2.5-14B-Instruct (protokol, ditulis sebelum run)
+
+**Motivasi.** Pada run 7B, loss turun 0,40 -> 0,14 dalam 40 step pertama (~640 soal) lalu datar 0,08-0,14 sampai step 326:
+konvensi span dan keputusan `NULL` terserap dari sedikit contoh. HIPOTESIS: sisa galat lebih banyak soal pemahaman bacaan,
+sehingga model lebih besar dengan data lebih sedikit bisa lebih baik dari 7B dengan 78% train.
+
+**Setelan.** Sama dengan M3-ft 7B (kode `src/m3_qlora.py`, notebook `notebooks/23_m3_qlora14b_kaggle.ipynb`), kecuali:
+model `Qwen/Qwen2.5-14B-Instruct` (4-bit NF4); batas waktu training **2,5 jam** (perkiraan 1 epoch ~7,5 jam di T4, jadi
+diperkirakan hanya ~30% train, subset acak sesuai aturan potong step); micro-batch training <= 2048 token (batch efektif
+tetap >= 16 soal, ~454 step direncanakan); batch generasi 8. Threshold, `trim_span` (mati), dan evaluasi sama.
+
+**Perbandingan.** Paired bootstrap 1000x, noise 0,5: M3-ft14 dituning vs M3-ft 7B dituning (79,75).
+
+**Aturan submission test (dikunci sekarang).** ZIP M3-ft14 *tuned* disubmit hanya jika terbukti lebih baik dari M3-ft 7B
+di validation. Keputusan submission terakhir tidak dibuat dari skor test M3-ft14.
+
+## 2026-12-23 — M3-ft14: hasil (Kaggle T4, kernel `shofie/23-m3-qlora14b-kaggle` v1)
+
+**Training.** 156 dari 454 step direncanakan (2756 dari 8034 soal train, 34%), 159,3 menit, memori GPU puncak 8,7 GB,
+0 step loss tak hingga. Loss sekitar 0,09-0,21 dari step 50 sampai akhir (7B: 0,08-0,14). Inference ~65 menit per split.
+
+**Validation (n = 2003).**
+
+| Konfigurasi | Threshold | EM | F1 | Score | Score answerable | Score unanswerable |
+|---|---|---|---|---|---|---|
+| M3-ft14 thr0 | 0 | 74,09 | 81,45 | 77,77 | 68,08 | 95,01 |
+| M3-ft14 dituning | 0,244 | 74,24 | 81,60 | 77,92 | 67,92 | 95,70 |
+| M3-ft 7B dituning (pembanding) | 0,454 | 76,39 | 83,12 | 79,75 | 71,40 | 94,59 |
+
+Threshold per fold CV: [0,346; 0,244; 0,228; 0,244; 0,286]. Passage >= 100 kata (n = 508): 76,14 (dituning).
+
+**Bootstrap (1000x, noise 0,5).** M3-ft14 dituning vs M3-ft 7B dituning: −1,83 [−3,11; −0,57], **terbukti lebih buruk**.
+M3-ft14 thr0 vs 7B: −1,98 [−3,26; −0,76], terbukti lebih buruk.
+
+**Kesimpulan.** HIPOTESIS ditolak: 14B dengan 34% data tidak mengalahkan 7B dengan 78% data. Penurunan seluruhnya di soal
+answerable (−3,5 poin), sedangkan unanswerable sedikit naik. Dugaan (belum diuji): ketepatan batas span masih bertambah
+dengan data, jadi penghematan data tidak terbayar oleh model yang lebih besar dalam batas waktu T4. Sesuai aturan yang dikunci,
+ZIP test M3-ft14 **tidak disubmit**. M3 final tetap M3-ft 7B (validation 79,75, test 68,29). Test M3-ft14 dituning:
+734 kosong dari 1935 (37,93%), disimpan di scratch saja, tidak dipakai.
+
+**Penyimpangan dari aturan submission (dicatat 2026-12-23).** Atas keputusan Shofie, ZIP test M3-ft14 dituning tetap
+disubmit ke Codabench walaupun di validation terbukti lebih buruk dari 7B. Karena Codabench memakai submission terakhir
+tiap anggota, jika skor test M3-ft14 di bawah 68,29 ZIP M3-ft 7B disubmit ulang. Skor test ini bukan dasar pemilihan
+model.
+
+## 2026-12-23 — M3-ft14c: lanjutan training M3-ft14 di soal yang belum dilihat (protokol, ditulis sebelum run)
+
+**Motivasi.** M3-ft14 hanya melihat 34% train, dan seluruh penurunan vs 7B ada di soal answerable. HIPOTESIS: dengan
+tambahan data, 14B menyusul atau melewati 7B.
+
+**Setelan.** Kode `src/m3_qlora.py` (parameter baru `init_adapter` di `load_for_training` dan `start_step` di `train`),
+notebook `notebooks/24_m3_qlora14b_cont_kaggle.ipynb`. Adapter M3-ft14 dimuat dan dilatih lagi. Rencana step dibuat ulang
+dengan seed dan micro-batch yang sama; 156 step pertama (2756 soal yang sudah dilihat, dicek dengan assert) dilewati,
+jadi lanjutan hanya memakai soal baru. Jadwal LR baru: LR 1e-4 (setengah dari run awal, karena adapter sudah terlatih),
+warmup 3% + cosine, batas waktu 2,5 jam (perkiraan ~150 step lagi, total ~68% train). Lainnya sama dengan M3-ft14.
+
+**Perbandingan.** Paired bootstrap 1000x, noise 0,5: M3-ft14c dituning vs M3-ft 7B dituning (79,75), dan vs M3-ft14
+dituning (77,92).
+
+**Aturan submission test (dikunci sekarang).** ZIP M3-ft14c dituning disarankan disubmit hanya jika terbukti lebih baik
+dari M3-ft 7B di validation.
