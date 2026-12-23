@@ -4167,3 +4167,36 @@ Tambahan: pengguna menyatakan file 22:55 "seharusnya" `m3_q7_thinkgate_test`. Br
 | `m3_think_p2_test` (P2: soal 1-6 kata) | 682 | 255 | 30 | 67 | 158 | 27,4% -> 32,8% | 25,0% |
 | (hanya soal 1-4 kata, informasi) | 252 | 78 | 11 | 16 | 51 | 31,3% -> 33,3% | - |
 Terpotong atau dibuang: 0,0% (soal 1-4 dan 5-6 kata). Pemeriksaan zip: id lengkap 1.935, tidak ada perubahan di luar cakupan, jawaban berubah adalah potongan persis context, format zip sama dengan q7. Angka sama dengan pratinjau deskriptif saya (konsisten). Belum ada skor Codabench. Sesuai protokol: submit P1 dulu; P2 hanya bila P1 naik >= 0,5 dari 81,28; naik < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
+
+## 2026-12-24 — Fase 41 (G): thinking 14B dengan panduan dari train dan 6 contoh few-shot (protokol dicatat, SEBELUM dijalankan; menunggu persetujuan pengguna atas panduan dan contoh)
+**Sumber:** perintah analisis yang ditempel pengguna. **Panduan hanya disusun dari train; tidak ada contoh atau pola dari test.** Tidak ada label test dan tidak ada validation untuk menyusun panduan. Berkas hasil hitungan: `outputs/m3_guide/train_stats.txt` (skrip hitung sementara).
+**Pengukuran dari train (8.042 baris: 4.491 berjawaban, 3.551 kosong = 44,2%):**
+| Pertanyaan | Hasil di train |
+|---|---|
+| Soal definisi (489 berjawaban): "suatu/sebuah" ikut dalam gold? | Gold diawali "suatu/sebuah" 27; kata tepat sebelum gold = "suatu/sebuah" (tidak ikut) 50, jadi tidak ikut 65% dari 77 kasus. Kata tepat sebelum gold adalah "adalah" pada 310 soal (63%) dan "merupakan" 35; gold diawali kopula hanya 1 |
+| Kata depan di awal: ikut atau tidak? | Tidak ikut: di 98%, pada 98%, dari 98%, oleh 100%, tahun 97%, tanggal 100%, sekitar 95%; "sebagai" ikut 20% (jarang) |
+| Gelar | Ikut 42, tidak ikut 4 (91% ikut) |
+| Satuan setelah jawaban angka (1.377 gold berawalan angka) | Satuan ikut 77, tidak ikut 36 (68% ikut); yang tidak ikut terutama kata benda hitung (negara 17, jiwa 4, orang 4) |
+| Ejaan berbeda (kata soal tidak ada di konteks tetapi ada kata mirip >= 0,85; proksi kasar, 515 soal) | Kosong 48,3% vs 44,2% di seluruh train, praktis sama: ejaan berbeda **bukan** alasan kosong |
+| Jenis jebakan soal kosong (heuristik berurutan, kasar) | Nama atau angka di soal tidak ada di konteks: 1.441 dari 3.551 kosong (41%), dan 65% soal berkategori ini kosong; jenis jawaban waktu/angka tidak ada: 85 soal (2%), kosong 43-51%; topik dan nama ada tetapi rincian tidak disebut (tidak dapat diukur andal; heuristik "semua kata ada" hanya 21% kosong, jadi hanya contoh, bukan aturan) |
+**Panduan (ditambahkan ke prompt sistem, 6 baris; prompt sistem lama tetap):**
+1. Jangan ikutkan kata depan atau penanda di awal jawaban ("di", "pada", "dari", "oleh", "sekitar", "tahun", "tanggal"); jawab "1969", bukan "pada tahun 1969".
+2. Soal definisi: jawab isi definisinya, tanpa "adalah" atau "merupakan" dan biasanya tanpa "suatu" atau "sebuah".
+3. Gelar yang melekat pada nama ikut dijawab (misalnya "Presiden ...", "Raja ...").
+4. Jawaban angka memuat satuan ukuran yang jadi bagian jawaban ("254 mil persegi", "50 hektare"), tetapi bukan kata benda hitung seperti "negara", "orang", "jiwa".
+5. Ejaan nama atau kata di pertanyaan boleh sedikit berbeda dari konteks ("Etiopia" dan "Ethiopia"); tetap cari jawabannya, jangan jadikan alasan menjawab TIDAK ADA.
+6. Jawab TIDAK ADA bila: nama atau istilah khusus di pertanyaan tidak ada di konteks; konteks membahas topiknya tetapi tidak menyebut hal yang ditanyakan; atau yang ditanya waktu tetapi konteks tidak memuat tanggal atau tahun yang relevan.
+**Contoh few-shot (6, semua dari train, konteks <= 450 karakter; urutan tetap seperti di bawah; 2 contoh pertama fs2 lama tetap termasuk):**
+| # | id | Soal | Jawaban | Jenis |
+|---|---|---|---|---|
+| 1 | qa_23067d2f40da49498c67 | Di mana Rembrandt Harmenszoon wafat? | TIDAK ADA | kosong: konteks hanya tempat lahir, bukan yang ditanya |
+| 2 | qa_6e9c8bd6921f0c42bc05 | Apakah yang dimaksud dengan cuaca? | seluruh fenomena yang terjadi di atmosfer Bumi atau sebuah planet lainnya | definisi |
+| 3 | qa_864df933c2a1ec4ef6e8 | Kapan Irlandia merdeka? | TIDAK ADA | kosong: nama di soal tidak ada di konteks |
+| 4 | qa_df241e3c85929fa2efec | Kapan grup Koes Bersaudara dibentuk? | 1969 | fakta, tanpa "pada tahun" |
+| 5 | qa_82314954102f30075cf9 | Kapan CIA dibubarkan? | TIDAK ADA | kosong: yang ditanya waktu, konteks tidak memuat tanggal |
+| 6 | qa_061cfb0e9b2830ea11dd | apakah mata uang Etiopia ? | Birr | ejaan beda (konteks "Ethiopia") |
+Dipilih dengan acak seed 0 dari kandidat yang diperiksa di train; urutan berselang berjawaban/kosong dan contoh terakhir berjawaban supaya penanda kosong tidak menjadi satu-satunya hal yang diingat model.
+**Pengaturan:** Qwen3-14B-AWQ thinking, vLLM, temperature 0,6, top_p 0,95, top_k 20, maks 2.048 token, seed 0, kode dan pemecah keluaran dari branch `madeline` (commit 7d533bf); hanya prompt sistem dan contoh yang berbeda. Jalankan 440 baris validation dan **semua 1.935 soal test**. Perkiraan waktu sekitar 1 jam (2.375 soal x 1,14-1,33 detik per soal dari ukuran Fase 37/40, belum diukur untuk prompt ini; prompt lebih panjang).
+**Gerbang (LOLOS):** Score validation (440 baris) tidak lebih rendah dari thinking lama (69,52; berkas baris Madeline). Dilaporkan juga selisih dan CI95 bootstrap berpasangan 1000x. Validation tidak meramalkan test (dicatat), tetapi gerbang ditetapkan seperti ini.
+**File:** satu file, semua soal (1.935) dijawab oleh G; soal terpotong atau dibuang memakai jawaban file thinking (`m3_think14b_q7_test`). Dilaporkan jumlah jawaban yang berubah dan arah kosong/terjawab. **Tidak disubmit sebelum ada keputusan.** Perhatian: perubahan ini menggabungkan prompt baru dan cakupan semua soal (termasuk soal pendek yang sekarang dijawab M2), jadi sebab perubahan skor tidak dapat dipisahkan.
+**Aturan keputusan Codabench:** naik >= 0,5 dari 81,28 -> klaim; < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
