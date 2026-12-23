@@ -4159,3 +4159,11 @@ Tambahan: pengguna menyatakan file 22:55 "seharusnya" `m3_q7_thinkgate_test`. Br
 | Kosong thinking | 32,8% keseluruhan; 33,3% (1-4 kata); 32,6% (5-6 kata) |
 | Reproduksi 16 soal (seed 0) vs hasil Madeline | jawaban sama 15 dari 16; penalaran sama persis 12 dari 16 (sampling tidak identik antar-run, dilaporkan, tidak menghentikan) |
 **Pratinjau deskriptif (hitungan cepat saya dengan CSV, tanpa label test; angka resmi akan keluar dari notebook 76):** dibanding jawaban dasar (M2) di file thinking, kosong 1-4 kata 31,3% -> 33,3% (kosong -> terjawab 11, terjawab -> kosong 16, jawaban berbeda 78 dari 252); kosong 5-6 kata 25,1% -> 32,6% (kosong -> terjawab 19, terjawab -> kosong 51, jawaban berbeda 177 dari 430). Pada soal 5-6 kata arahnya sama dengan yang terjadi pada soal >= 7 kata di file thinking (lebih banyak terjawab -> kosong), tetapi apakah itu menaikkan skor di test belum diketahui. Langkah berikut: notebook 76 (P1, P2), lalu submit P1 bila dibangun tanpa kegagalan; P2 hanya bila P1 naik >= 0,5.
+
+### Hasil Fase 40: notebook 76 (P1 dan P2; dijalankan pengguna lokal; kode notebook tidak berubah dari versi di-commit; output dan berkas di `outputs/m3_think_short_build/`; zip di `submissions/`, tidak masuk git)
+| File | Soal yang boleh berubah | Berubah dari file thinking | Kosong -> terjawab | Terjawab -> kosong | Lain (span berbeda) | Kosong di cakupan | Kosong seluruh file |
+|---|---|---|---|---|---|---|---|
+| `m3_think_p1_test` (P1: soal 5-6 kata) | 430 | 177 | 19 | 51 | 107 | 25,1% -> 32,6% | 24,7% |
+| `m3_think_p2_test` (P2: soal 1-6 kata) | 682 | 255 | 30 | 67 | 158 | 27,4% -> 32,8% | 25,0% |
+| (hanya soal 1-4 kata, informasi) | 252 | 78 | 11 | 16 | 51 | 31,3% -> 33,3% | - |
+Terpotong atau dibuang: 0,0% (soal 1-4 dan 5-6 kata). Pemeriksaan zip: id lengkap 1.935, tidak ada perubahan di luar cakupan, jawaban berubah adalah potongan persis context, format zip sama dengan q7. Angka sama dengan pratinjau deskriptif saya (konsisten). Belum ada skor Codabench. Sesuai protokol: submit P1 dulu; P2 hanya bila P1 naik >= 0,5 dari 81,28; naik < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
