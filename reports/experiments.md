@@ -4406,3 +4406,7 @@ Gerbang validation (440 baris; penilaian panitia; M2 = ensemble 3 model xl42, xl
 **Peringatan sebelum hasil (dugaan):** T (satu jawaban 32B) sudah di dalam file dasar dan menaikkan skor bersama S dan D; A3 hanya memperkuat pemilih itu, jadi kenaikan tambahan diperkirakan kecil. Tidak ada cara menguji di validation (32B tidak dijalankan di validation). Naik >= 0,5 diklaim; < 0,5 boleh dipakai tanpa klaim; sama atau turun kembali ke `m3_st_d_test`. Tidak diunggah oleh saya.
 
 **Urutan malam ini (diputuskan pengguna: Kaggle, ditinggal tidur):** notebook 85 (inferensi L untuk 682 soal test < 7 kata, Fase O langkah 5; gerbang validation sudah lolos di uji coba) dan notebook 86 (A3) di dua sesi Kaggle terpisah; pagi harinya notebook 84 (hasil resmi gerbang O), 87 (file O) dan 88 (file A3) di lokal.
+
+### Hasil RESMI Fase 45 / O langkah 1-4, notebook 84 dijalankan pengguna (2026-12-24)
+
+Identik dengan uji coba di folder sementara (berkas hasil sama byte per byte). L dan xl5ep+verifier sepakat pada 358 dari 440 soal; sepakat dan beda dari M2 pada 10 soal; Score 80,86 -> 82,19, +1,33 [+0,09; +2,70]; 8 membaik, 2 memburuk. **GERBANG LOLOS.** Pemisahan (tidak menentukan lolos): jenis lama +1,53 [+0,06; +3,10]; < 7 kata +1,35 [-0,18; +3,06]; >= 7 kata +1,32 [-0,44; +3,51]. Pratinjau test: 6 dari 251 soal jenis lama >= 7 kata berubah. Notebook 85 (inferensi L soal test < 7 kata) dijalankan pengguna di Kaggle (hasil menyusul), notebook 86 (A3) menyusul.
