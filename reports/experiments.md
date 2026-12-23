@@ -3897,3 +3897,16 @@ Qwen3-14B 4-bit fp16 (unduh 29,5 GB 14 menit, muat 978 detik total; VRAM 9,9 GiB
 
 Total generasi 2.765 detik (sekitar 46 menit); estimasi saya 45 menit termasuk muat (kenyataannya muat 16 menit karena Colab mengunduh model, lebih lama dari estimasi 5 menit). Satu detail: kosong 14B fs2 pada soal pendek (22-24%) lebih tinggi daripada pada soal >= 9 kata (12,6%). Zip `m3_vote_short_A.zip` (47 KB) menunggu diunduh dari Colab; kandidat 8B dan Qwen2.5-14B (notebook 65) belum ada, jadi file q7 belum dapat dibuat.
 
+### Fase 32: hasil sesi B (notebook 65, Kaggle T4 x2; output dipaste pengguna dan zip `m3_vote_short_B.zip` diekstrak ke `outputs/m3_vote_short/`, 2026-12-23)
+
+**Cek kesamaan konfigurasi dengan V (16 soal test >= 9 kata pertama): Qwen3-8B 0 dari 16 berbeda; Qwen2.5-14B 0 dari 16 berbeda.** Qwen3-8B fp16 dimuat 125 detik (VRAM 7,6 + 7,6 GiB); Qwen2.5-14B 4-bit dimuat 249 detik.
+
+| Kandidat | Batch | Soal | Waktu (detik) | Detik/soal | Kosong | Jenis keluaran |
+|---|---|---|---|---|---|---|
+| Qwen3-8B fs2 | b1 (7-8 kata) | 257 | 181 | 0,71 | 22,2% | persis 184, kosong 55, mirip 10, beda_huruf 6, dibuang 2 |
+| Qwen3-8B fs2 | b2 (5-6 kata) | 430 | 318 | 0,74 | 22,6% | persis 318, kosong 93, mirip 11, beda_huruf 4, dibuang 4 |
+| Qwen2.5-14B fs2 | b1 (7-8 kata) | 257 | 393 | 1,53 | 26,5% | persis 176, kosong 67, mirip 9, beda_huruf 4, dibuang 1 |
+| Qwen2.5-14B fs2 | b2 (5-6 kata) | 430 | 662 | 1,54 | 24,4% | persis 317, kosong 101, mirip 7, dibuang 4, beda_huruf 1 |
+
+Total generasi 1.555 detik (sekitar 26 menit); estimasi 35 menit termasuk muat, sesuai. Dengan ini ada tiga dari empat kandidat batch 1 dan 2 (Qwen3-14B fs2 dan "tipe" dari sesi A di Colab; zip A belum diunduh dari Colab). File q7 dan q5 dibuat di notebook 66 setelah `m3_vote_short_A.zip` diekstrak. Catatan penamaan: `timing.csv` sesi B disimpan sebagai `timing_B.csv` agar tidak bentrok dengan sesi A (`timing_A.csv`).
+
