@@ -4600,3 +4600,28 @@ baris thinking vs 14B fs2 (bootstrap berpasangan 1000x), lalu skor Codabench.
 baris pertama dan `to_context_span` memetakannya ke potongan context, tetapi batas span bisa melebar. (2) Sampling
 (temperature 0,6) membuat hasil tidak deterministik antar-versi vLLM. (3) Waktu belum diukur; bila perkiraan test > 3 jam,
 cakupan diturunkan ke soal >= 9 kata (dicatat bila terjadi).
+
+## 2026-12-23 — Hasil M2: XLM-R large LR 1e-5, 4 epoch + sweep batas panjang jawaban (notebook 03 dan 04, Colab)
+
+Hasil dari dua entri "disiapkan" tanggal 22-23 Des (LR lebih kecil dan sweep `max_answer_tokens`). Run
+`m2_xlmr_large_squad2_lr1e-5_ep4_seed42`; ZIP dari notebook 04 dinilai ulang lokal dengan `src.evaluate` (normalisasi resmi).
+
+| cap (token) | threshold | EM | F1 | Score validation (n = 2003) |
+|---|---|---|---|---|
+| 30 | 0 | 76,78 | 84,33 | 80,56 |
+| 30 | dituning | 77,08 | 84,41 | 80,75 |
+| 40 | 0 | 77,63 | 84,79 | 81,21 |
+| 40 | dituning | 77,93 | 84,88 | 81,41 |
+| 50 (bawaan) | 0 | 77,58 | 84,71 | 81,15 |
+| 50 (bawaan) | dituning | 77,83 | 84,75 | 81,29 |
+
+- Pembanding setara (cap 50, threshold 0): XLM-R large LR 1,5e-5, 3 epoch = 81,25. LR 1e-5 / 4 epoch = 81,15 (-0,10):
+  **tidak ada perbaikan**. Cap 40 vs 50 hanya +0,06 (threshold 0), di bawah ambang noise 0,5; cap 30 lebih buruk (-0,59)
+  karena memotong jawaban panjang. Threshold dituning memakai validation sehingga angka "dituning" optimistis.
+- File test cap 30/40/50/64 (threshold 0) hampir identik: kosong 27,5-27,6%, saling berbeda < 20 jawaban, dan berbeda dari
+  M2 3 model (Codabench 68,03) pada 268-288 jawaban. Semuanya berbeda dari q7 (79,65) pada sekitar 650 jawaban, karena
+  soal panjang di q7 dijawab voting LLM.
+- **Keputusan:** file M2 tunggal ini tidak di-submit sebagai kandidat utama. Model sejenis (M2 3 model) mendapat 68,03 di
+  test dan M2 kalah sekitar 20 poin per soal dari LLM di soal panjang (Fase 37), sedangkan validation tidak menunjukkan
+  kenaikan. Kuota submit dipakai untuk file berbasis LLM. Bila tetap di-submit untuk laporan, pilihan = cap 40 threshold 0
+  (terbaik di validation tanpa tuning), dan file terbaik harus di-upload ulang sesudahnya sebagai upload terakhir.
