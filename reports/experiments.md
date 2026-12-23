@@ -4636,3 +4636,14 @@ Submission `m2_xlmr_large_squad2_lr1e-5_ep4_seed42_cap40_thr0_test.zip`, ID **11
   jarang kosong (27,6% vs 33,7%), dan soal test tampaknya lebih jarang tak terjawab dibanding validation.
 - Masih jauh di bawah file terbaik q7 (79,65; selisih -10,64), jadi **tidak dipakai sebagai file penutup**. Upload terakhir
   sebelum penutupan harus file dengan skor tertinggi.
+
+### Fase 37 — hasil (23 Des 2026, malam)
+
+Notebook 150 (Kaggle T4 x2) selesai; notebook 151 dijalankan lokal.
+
+- Test ≥7 kata: 1253/1253 selesai dalam 1667 s. Jenis: persis 961, kosong 259, mirip 23, beda_huruf 9, terpotong 1. Kosong 20,8%.
+- Validasi 440 baris: Score thinking **69,52** vs 14B fs2 69,61 (selisih −0,08; CI95 bootstrap [−3,72; +3,58], jadi tidak berbeda nyata). Voting 4 LLM 71,42.
+- Pada soal yang gold-nya terjawab (264): thinking 61,70 vs 14B 70,16 (lebih buruk). Pada soal gold kosong (176): 81,25 vs 68,75 (lebih baik). Thinking mengosongkan 41,6% (gold 40,0%, 14B 30,7%): keputusan kosong lebih terkalibrasi, tetapi span jawaban lebih lemah.
+- File `m3_think14b_q7_test` (q7 dengan jawaban ≥7 kata diganti thinking): 288 baris berubah, **kosong→terjawab 8, terjawab→kosong 74**. Kosong naik 19,6% → 23,0%.
+
+Kesimpulan: thinking tunggal tidak lebih baik dari 14B tanpa thinking, dan menggantikan voting 4 LLM dengan satu model berisiko turun dari q7 (79,65). Aturan Fase 37 berlaku: kalau skor Codabench tidak naik ≥0,5, file q7 dipakai kembali sebagai upload terakhir. Skor Codabench belum ada.
