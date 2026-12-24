@@ -1,0 +1,16 @@
+{
+ "model": "Qwen/Qwen3-32B-AWQ",
+ "seed": 0,
+ "sampling": {
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20
+ },
+ "max_new_tokens": 2048,
+ "vllm": "0.35.0",
+ "n": {
+  "test": 638,
+  "validation": 245
+ },
+ "jam_total": 0.96
+}

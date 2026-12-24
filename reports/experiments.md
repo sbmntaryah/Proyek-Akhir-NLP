@@ -5290,7 +5290,7 @@ Identik dengan uji coba di folder sementara. `submissions/m3_oa3_test.zip` (1.93
 `submissions/m3_oa3_test.zip`, akun bddaax, ID **1163873**, diunggah 2026-12-24 07:12: **EM 80,26, F1 88,46, Score 84,36**. Pembanding `m3_st_d_test` 83,68 (EM 79,48, F1 87,87): **+0,78 EM, +0,59 F1, +0,68 Score**. Aturan keputusan Fase 47: naik >= 0,5, jadi **diklaim** sebagai file terbaik baru dan menjadi file penutup. Kenaikan bersih sekitar 13 soal (0,68 x 19,35) dari 34 jawaban yang berubah (17 dari O, 17 dari A3); sesuai perkiraan 0,2-0,6, sedikit di atasnya. Tidak ada label test, jadi tidak bisa dihitung seberapa besar bagian dari O dan seberapa dari A3, dan tidak ada interval bootstrap; ini satu hasil leaderboard.
 Unggahan terakhir bddaax sekarang adalah file ini (84,36), jadi aturan skor terakhir terpenuhi tanpa unggah ulang. Menurut urutan Score di leaderboard yang ditempel, kelompok ini berada di bawah narwhll (85,34), rafsandeylora (84,71), dan nail-nail (84,66), dan di atas aldofahrezy (84,23); menurut EM (urutan resmi Addendum 1 bagian 2) EM 80,26 masih di bawah aldofahrezy (80,47). Setelah Fase 47 tidak ada eksperimen baru.
 
-## 2026-12-23 — Fase 39: self-consistency Qwen3-14B thinking, 5 sampel per soal (protokol, ditulis sebelum ada hasil)
+## 2026-12-23 — Fase 39 (Shofie): self-consistency Qwen3-14B thinking, 5 sampel per soal (protokol, ditulis sebelum ada hasil)
 
 **Dasar.** Fase 37 (branch `madeline`): Qwen3-14B thinking, satu sampel (temperature 0,6), untuk soal >= 7 kata memberi 81,28 di
 Codabench (ID 1160312), skor terbaik tim. Kesalahannya di 440 baris validation: 59 batas span (39 terlalu panjang, 20 terlalu pendek),
@@ -5335,11 +5335,74 @@ terjawab -> terjawab lain); kosong 442 (22,84%); soal < 7 kata tidak berubah; se
 sepakat soal jawab/kosong pada 1.159 dari 1.253 soal (92,5%).
 
 Pengamatan: keputusan kosong hampir tidak dipengaruhi derau sampling, sehingga HIPOTESIS awal hanya terdukung sebagian; kenaikan kecil di
-validation datang dari soal berjawaban. Skor Codabench: menunggu.
+validation datang dari soal berjawaban. Skor Codabench: lihat di bawah.
+
+### Hasil Codabench Fase 39 (2026-12-24, disampaikan Shofie)
+
+`m3_selfconsB_test.zip`: **Score 0,8240** (EM, F1, dan ID belum dicatat), +1,12 dari `m3_think14b_q7_test` (0,8128), skor tertinggi tim yang
+tercatat. Selisih >= 0,5, jadi menurut aturan Fase 39 diklaim sebagai peningkatan di test; di validation B vs seed 0 tidak terbukti
+berbeda. Berikutnya: `m3_selfconsB_trim_test.zip` (27 jawaban berbeda). File penutup = yang skornya lebih tinggi di antara keduanya.
 
 ### Tambahan Fase 39: B + aturan R (2026-12-24 06.16 WIB, eksploratif, di luar protokol Fase 39)
 
 Aturan batas jawaban R (Fase 34, dari train saja) dipasang tanpa perubahan pada B (`src/m3_trim_apply.py`). Validation 440 baris:
 70,54 -> **71,36**, +0,83 [+0,26; +1,56], terbukti lebih baik; 11 jawaban berubah (7 naik, 1 turun, 3 tetap). Keterbatasan: R sebelumnya
 sudah lolos gerbang di 440 baris yang sama (Fase 34), jadi ini bukan bukti independen, dan hanya 11 jawaban yang berubah.
-Test: 27 jawaban berubah dari `m3_selfconsB_test`; file `m3_selfconsB_trim_test.zip`. Skor Codabench: menunggu.
+Test: 27 jawaban berubah dari `m3_selfconsB_test`; file `m3_selfconsB_trim_test.zip`. Skor Codabench: **0,8253** (2026-12-24, disampaikan Shofie;
+EM, F1, dan ID belum dicatat), +0,13 dari B (0,8240). Di bawah 0,5, jadi dipakai tanpa klaim peningkatan.
+
+## 2026-12-24 — Fase 40 (Shofie): Qwen3-32B thinking sebagai pendapat ketiga (protokol, ditulis sekitar 06.35 WIB, sebelum ada hasil)
+
+**Dasar.** Kelima sampel 14B sepakat soal jawab/kosong pada 92,5% soal (Fase 39), jadi sampel 14B tambahan hampir tidak memberi informasi baru.
+HIPOTESIS: model lain dengan mode thinking memberi galat yang lebih independen. Risiko: tanpa thinking, 32B di bawah 14B (66,21 vs 69,61).
+
+**Setelan.** `notebooks/161_m3_think32_kaggle.ipynb`: `Qwen/Qwen3-32B-AWQ`, T4 x2, seed 0, lainnya sama dengan Fase 37/39. Hanya soal yang
+jawabannya berbeda di antara 5 sampel 14B dan 4 LLM: 638 dari 1.253 soal test >= 7 kata dan 245 dari 440 baris validation. Test dulu,
+lalu validation; potongan baru tidak dimulai setelah 10.20 WIB.
+
+**Aturan gabung (`src/m3_think32.py`, `decide`).** Jawab/kosong = mayoritas dari 14B thinking, voting 4 LLM (seri ikut 14B thinking), dan 32B.
+Span = rata-rata token F1 tertinggi di antara semua jawaban tidak kosong. Soal tanpa hasil 32B yang sah tetap seperti Fase 39.
+Aturan R dipasang hanya bila `m3_selfconsB_trim_test` mendapat skor test lebih tinggi dari 0,8240.
+
+**File test.** Satu file, dibuat hanya bila (a) kernel selesai sebelum 11.00 WIB dan (b) validation 440 baris tidak lebih rendah dari B (70,54);
+bila validation 32B tidak lengkap, dinilai pada baris yang selesai. Naik >= 0,5 diklaim; turun atau sama: kembali ke file terbaik.
+
+### Hasil Fase 40 (2026-12-24 07.32 WIB; kernel `shofie/161-m3-think32-kaggle` v1, 0,96 jam, semua soal selesai)
+
+Digabung dengan `src/m3_think32_build.py`. Validation 440 baris:
+
+| konfigurasi | Score | berjawaban (264) | tak terjawab (176) | kosong % |
+|---|---|---|---|---|
+| B (Fase 39; test 82,40) | 70,54 | 64,16 | 80,11 | 40,0 |
+| **C (B + 32B)** | **71,08** | 68,08 | 75,57 | 35,5 |
+| B + R | 71,36 | 65,53 | 80,11 | 40,0 |
+| C + R | 71,77 | 69,24 | 75,57 | 35,5 |
+
+C vs B: +0,54 [-1,46; +2,46], tidak terbukti berbeda (19 soal naik, 11 turun). C+R vs B+R: +0,41 [-1,62; +2,33], tidak terbukti berbeda.
+Pada 245 soal yang diperdebatkan: 32B sendiri 55,42, 14B seed 0 53,27, B 55,10. Gerbang (validation tidak di bawah 70,54): **LOLOS**.
+
+Test: C mengubah 54 jawaban dari `m3_selfconsB_test` (26 kosong -> terjawab, 2 terjawab -> kosong, 26 ganti span); kosong 442 -> 418.
+Risiko: C lebih sering menjawab (validation: soal tak terjawab turun 80,11 -> 75,57), berlawanan dengan arah kenaikan Fase 37 di test
+(74 terjawab -> kosong). File: `m3_think32_test.zip` (tanpa R) dan `m3_think32_trim_test.zip` (dengan R); hanya satu yang disubmit, menurut skor
+test `m3_selfconsB_trim_test` (protokol Fase 40). Skor Codabench: lihat di bawah.
+
+**Pilihan versi (2026-12-24).** `m3_selfconsB_trim_test` mendapat 0,8253 > 0,8240, jadi menurut protokol yang disubmit adalah
+`m3_think32_trim_test.zip`; `m3_think32_test.zip` tidak disubmit. Bila skornya tidak di atas 0,8253, file penutup = `m3_selfconsB_trim_test.zip`.
+
+### Hasil Codabench Fase 40 (2026-12-24, disampaikan Shofie)
+
+`m3_think32_trim_test.zip`: **Score 0,8289** (EM, F1, dan ID belum dicatat), skor tertinggi tim yang tercatat.
+
+| file | Score test | selisih dari baris sebelumnya |
+|---|---|---|
+| `m3_think14b_q7_test` (Fase 37, Madeline) | 0,8128 | |
+| `m3_selfconsB_test` (Fase 39) | 0,8240 | +1,12 |
+| `m3_selfconsB_trim_test` (Fase 39 + R) | 0,8253 | +0,13 |
+| **`m3_think32_trim_test` (Fase 40 + R)** | **0,8289** | +0,36 |
+
+Kenaikan dari 32B (+0,36) di bawah 0,5, jadi dipakai tanpa klaim peningkatan; total dari Fase 37 +1,61. Risiko "lebih sering menjawab" tidak
+menurunkan skor. **File penutup: `m3_think32_trim_test.zip`.** Urutan konfigurasi di validation (70,54 < 71,36 < 71,77) sama dengan di test.
+
+**Koreksi (setelah merge branch `brenda`, 2026-12-24).** Nomor fase 39 dan 40 juga dipakai Brenda untuk eksperimen lain, jadi di sini diberi nama
+pembuatnya. Sebutan "skor tertinggi tim" di atas hanya berlaku untuk catatan yang sudah di-merge saat itu: `m3_oa3_test` (Fase 47, Brenda)
+mendapat 84,36, lebih tinggi dari 0,8289, dan menjadi file terbaik tim.
