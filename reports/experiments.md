@@ -4664,4 +4664,13 @@ Aturan: file = `m3_vote4_q7_test` (q7), tetapi pada soal ≥7 kata yang jenis th
 | 1 (terbaik tim) | `m3_think14b_q7_test.zip` (Fase 37: q7 dengan jawaban soal ≥7 kata diganti Qwen3-14B thinking) | **0,8128** (EM 0,7654 / F1 0,8602) | 1160312 |
 | 2 | `m3_vote4_q7_test.zip` (voting 4 LLM + M2 di soal pendek) | 0,7965 | 1158612 |
 
-File ini harus menjadi upload terakhir sebelum penutupan (24 Des 2026 12:00 WIB) kecuali ada file yang mengalahkannya (kandidat: `m3_q7_thinkgate_test.zip`, Fase 38, belum disubmit).
+File ini harus menjadi upload terakhir sebelum penutupan (24 Des 2026 12:00 WIB) kecuali ada file yang mengalahkannya (kandidat Fase 38 `m3_q7_thinkgate_test.zip` sudah disubmit: 0,8123, tidak mengalahkan).
+
+### Fase 38 — skor Codabench
+
+`m3_q7_thinkgate_test.zip` (ID 1160462, 23 Des 2026 22:55): **Score 0,8123**, turun 0,0005 dari `m3_think14b_q7_test` (0,8128), jadi praktis sama dan tidak memenuhi syarat naik >=0,5. Kesimpulan: sebagian besar keuntungan Fase 37 berasal dari keputusan "kosong" thinking (74 soal dikosongkan), sedangkan span jawaban thinking pada soal lain (288 - 74 = 214 baris berubah) netral di test. Upload terbaik tetap `m3_think14b_q7_test.zip` (0,8128).
+
+### Fase 39 — Qwen3-14B thinking untuk soal test pendek (< 7 kata) (notebook 153 GPU, 154 lokal)
+
+Alasan: thinking menaikkan skor di soal >= 7 kata (Fase 37), sedangkan 682 soal pendek (35% test) masih dijawab M2 (XLM-R/mDeBERTa). Soal pendek di test mirip distribusi train, jadi hasilnya tidak pasti; M2 bisa lebih baik di sana.
+Protokol (sebelum hasil): notebook 153 menjalankan pengaturan identik dengan 150 (Qwen3-14B-AWQ, thinking, sampling 0,6/0,95/20, seed 0, 2.048 token) pada test < 7 kata (682 soal) dan 300 soal validation pendek acak (seed 0). Notebook 154 (lokal, CPU, dibuat setelah hasil) membandingkan di validation: M2 vs thinking pada 300 soal itu, dan membuat dua kandidat: (a) soal pendek seluruhnya thinking, (b) M2 dipertahankan, hanya dikosongkan bila thinking kosong. Aturan: kandidat dikirim hanya bila di validation tidak lebih buruk dari M2 (selisih >= -1 poin); skor test dicatat apa adanya, dan upload terakhir tetap file dengan skor Codabench tertinggi (saat ini 0,8128).
