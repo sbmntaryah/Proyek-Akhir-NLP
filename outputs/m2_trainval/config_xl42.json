@@ -1,0 +1,19 @@
+{
+ "member": "xl42",
+ "model": "deepset/xlm-roberta-large-squad2",
+ "lr": 1.5e-05,
+ "batch": 4,
+ "grad_acc": 8,
+ "grad_ckpt": true,
+ "seed": 42,
+ "epochs": 3,
+ "n_train": 10045,
+ "windows": 10259,
+ "train_loss": 0.5521130529643343,
+ "menit": 43.3,
+ "torch": "2.11.0+cu130",
+ "cek_validation_dilatih": {
+  "EM_semua": 90.41437843235147,
+  "F1_semua": 95.4066407343529
+ }
+}

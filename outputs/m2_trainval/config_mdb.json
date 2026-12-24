@@ -1,0 +1,19 @@
+{
+ "member": "mdb",
+ "model": "timpal0l/mdeberta-v3-base-squad2",
+ "lr": 3e-05,
+ "batch": 8,
+ "grad_acc": 4,
+ "grad_ckpt": false,
+ "seed": 42,
+ "epochs": 3,
+ "n_train": 10045,
+ "windows": 10451,
+ "train_loss": 0.5568026174220592,
+ "menit": 20.5,
+ "torch": "2.11.0+cu130",
+ "cek_validation_dilatih": {
+  "EM_semua": 88.76684972541187,
+  "F1_semua": 94.32375829953935
+ }
+}

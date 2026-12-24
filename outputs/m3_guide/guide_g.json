@@ -1,0 +1,8 @@
+{"guide_lines": [
+ "Jangan ikutkan kata depan atau penanda di awal jawaban (\"di\", \"pada\", \"dari\", \"oleh\", \"sekitar\", \"tahun\", \"tanggal\"); jawab \"1969\", bukan \"pada tahun 1969\".",
+ "Soal definisi: jawab isi definisinya, tanpa \"adalah\" atau \"merupakan\" dan biasanya tanpa \"suatu\" atau \"sebuah\".",
+ "Gelar kehormatan atau akademik yang melekat pada nama ikut dijawab (misalnya \"Sultan ...\", \"Raden ...\", \"Dr. ...\").",
+ "Jawaban angka memuat satuan ukuran yang jadi bagian jawaban (\"254 mil persegi\", \"50 hektare\"), tetapi bukan kata benda hitung seperti \"negara\", \"orang\", \"jiwa\".",
+ "Ejaan yang sedikit berbeda bukan alasan untuk mengosongkan. Kalau jelas merujuk ke hal yang sama di konteks, jawab. Kalau merujuk ke nama atau hal lain, jawab TIDAK ADA.",
+ "Jawab TIDAK ADA bila konteks membahas orang, tempat, atau peristiwa lain dari yang ditanya, atau tidak menyebut hal yang ditanya. Tetapi kalau konteks membahasnya dengan sebutan lain (ia, kota ini, negara tersebut), tetap jawab."],
+ "shot_ids_in_order": ["qa_23067d2f40da49498c67","qa_6e9c8bd6921f0c42bc05","qa_864df933c2a1ec4ef6e8","qa_df241e3c85929fa2efec","qa_82314954102f30075cf9","qa_061cfb0e9b2830ea11dd"]}

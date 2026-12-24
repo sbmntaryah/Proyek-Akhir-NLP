@@ -16,9 +16,9 @@ Alur per soal:
    penanda, tidak ada span alternatif.
 
 Bagian GPU (`load_llm`, `generate`) dijalankan di Colab/Kaggle lewat
-`notebooks/08_m3_llm_colab.ipynb`. Bagian lain murni Python dan bisa dicek lokal:
-    python -m src.m3_llm_colab check            # cek parse + snap dengan jawaban gold
-    python -m src.m3_llm_colab prompt [n]       # cetak prompt soal validation ke-n
+`notebooks/08_m3_llm_4bit.ipynb`. Bagian lain murni Python dan bisa dicek lokal:
+    python -m src.m3_llm_4bit check            # cek parse + snap dengan jawaban gold
+    python -m src.m3_llm_4bit prompt [n]       # cetak prompt soal validation ke-n
 """
 import math
 import random
