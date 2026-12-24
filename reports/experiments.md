@@ -4169,7 +4169,7 @@ Tambahan: pengguna menyatakan file 22:55 "seharusnya" `m3_q7_thinkgate_test`. Br
 Terpotong atau dibuang: 0,0% (soal 1-4 dan 5-6 kata). Pemeriksaan zip: id lengkap 1.935, tidak ada perubahan di luar cakupan, jawaban berubah adalah potongan persis context, format zip sama dengan q7. Angka sama dengan pratinjau deskriptif saya (konsisten). Belum ada skor Codabench. Sesuai protokol: submit P1 dulu; P2 hanya bila P1 naik >= 0,5 dari 81,28; naik < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
 
 ## 2026-12-23 — Fase 41 (G): thinking 14B dengan panduan dari train dan 6 contoh few-shot (protokol dicatat, SEBELUM dijalankan; menunggu persetujuan pengguna atas panduan dan contoh)
-**Sumber:** perintah analisis yang ditempel pengguna. **Panduan hanya disusun dari train; tidak ada contoh atau pola dari test.** Tidak ada label test dan tidak ada validation untuk menyusun panduan. Berkas hasil hitungan: `outputs/m3_guide/train_stats.txt` (skrip hitung sementara).
+**Panduan hanya disusun dari train; tidak ada contoh atau pola dari test.** Tidak ada label test dan tidak ada validation untuk menyusun panduan. Berkas hasil hitungan: `outputs/m3_guide/train_stats.txt` (skrip hitung sementara).
 **Pengukuran dari train (8.042 baris: 4.491 berjawaban, 3.551 kosong = 44,2%):**
 | Pertanyaan | Hasil di train |
 |---|---|
@@ -4201,7 +4201,7 @@ Dipilih dengan acak seed 0 dari kandidat yang diperiksa di train; urutan bersela
 **File:** satu file, semua soal (1.935) dijawab oleh G; soal terpotong atau dibuang memakai jawaban file thinking (`m3_think14b_q7_test`). Dilaporkan jumlah jawaban yang berubah dan arah kosong/terjawab. **Tidak disubmit sebelum ada keputusan.** Perhatian: perubahan ini menggabungkan prompt baru dan cakupan semua soal (termasuk soal pendek yang sekarang dijawab M2), jadi sebab perubahan skor tidak dapat dipisahkan.
 **Aturan keputusan Codabench:** naik >= 0,5 dari 81,28 -> klaim; < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
 
-### Perubahan protokol Fase 41 (G), SEBELUM dijalankan ( yang ditempel pengguna; diterapkan apa adanya kecuali angka gelar yang saya hitung sendiri)
+### Perubahan protokol Fase 41 (G), SEBELUM dijalankan (diterapkan sesuai rencana kecuali angka gelar yang dihitung sendiri)
 - **Baris 3 (gelar), dihitung dari train terpisah:** gelar kehormatan/akademik (sultan, kaisar, raja, ratu, pangeran, sri, raden, paus, dr, ir, drs, ...): ikut 55, tidak ikut 3, **95% ikut, n = 58** (memenuhi syarat >= 80% dan n >= 20 sebagai kategori; per kata semua n < 20). Jabatan (presiden, gubernur, menteri, ketua, ...): ikut 12, tidak ikut 4, **75% ikut, n = 16** (tidak memenuhi syarat) -> **tidak ditulis di panduan**. Baris 3 menjadi: "Gelar kehormatan atau akademik yang melekat pada nama ikut dijawab (misalnya "Sultan ...", "Raden ...", "Dr. ...")."
 - **Baris 5 dan 6 diganti** dengan teks baru (alasan: 48% soal dengan ejaan beda ternyata kosong; 35% soal dengan nama tidak ada di konteks tetap berjawaban, jadi aturan lama bisa terlalu sering mengosongkan). Teks akhir ada di `outputs/m3_guide/guide_g.json`, bersama urutan keenam contoh few-shot (tidak berubah).
 - **Cakupan file (satu file), ditentukan skor Codabench P1:** P1 > 81,28 -> G dipakai untuk semua 1.935 soal; P1 <= 81,28 -> G hanya untuk soal >= 7 kata, soal lain dari file thinking. Inferensi tetap dijalankan untuk semua soal. **Skor P1 belum ada** saat ini.
@@ -4436,3 +4436,7 @@ Perkiraan sebelum skor (dugaan): 17 jawaban berubah dan semuanya dari satu jawab
 **Aturan keputusan:** skor > 83,68 -> jadi file penutup (naik < 0,5 dipakai tanpa klaim; >= 0,5 diklaim). Skor <= 83,68 -> unggah ulang `m3_st_d_test` sebagai upload terakhir. Setelah ini tidak ada eksperimen baru. Unggahan hanya bila tersisa minimal 2 jatah (satu untuk file ini, satu untuk mengunggah ulang ST_D bila turun); bila hanya 1 jatah, tidak diunggah karena 83,68 sudah upload terakhir.
 
 **Koreksi catatan:** batas teori kenaikan A3 bukan +0,44 seperti di catatan sebelumnya, tetapi **+0,88** (17 soal x 1 poin penuh / 1.935), karena skor per soal ((EM+F1)/2) bisa berubah sampai 1 poin bila dua jawaban berbeda jauh (contoh: "Dewi Anggraini" -> "Hendra Kusuma"); perkiraan saya sebelumnya (+/-0,5 per soal) hanya berlaku untuk perubahan parsial (misalnya pemangkasan kata). Untuk gabungan, batas teori +1,76. Perkiraan: kenaikan 0,2-0,6 dengan peluang naik sekitar 70% (penilaian, bukan hasil hitungan). Risiko terbesar: 13 jawaban kosong yang diisi O; bila gold kosong, tiap perubahan rugi penuh (sampai -0,05 poin per soal, -0,67 untuk 13 soal bila semuanya salah).
+
+### Hasil notebook 89 (file OA3), dijalankan pengguna (2026-12-24)
+
+Identik dengan uji coba di folder sementara. `submissions/m3_oa3_test.zip` (1.935 baris, format zip sama dengan q7, semua perubahan potongan persis context): beda dari `m3_st_d_test` (83,68) pada **34** jawaban (17 dari O, 17 dari A3; irisan 0): kosong->terjawab 13, terjawab->kosong 0, lain 21; kosong file 22,3% (dasar 23,0%). Belum diunggah; skor tidak diketahui. Aturan keputusan sesuai protokol Fase 47.
