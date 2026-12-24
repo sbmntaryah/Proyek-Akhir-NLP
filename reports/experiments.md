@@ -5406,3 +5406,50 @@ menurunkan skor. **File penutup: `m3_think32_trim_test.zip`.** Urutan konfiguras
 **Koreksi (setelah merge branch `brenda`, 2026-12-24).** Nomor fase 39 dan 40 juga dipakai Brenda untuk eksperimen lain, jadi di sini diberi nama
 pembuatnya. Sebutan "skor tertinggi tim" di atas hanya berlaku untuk catatan yang sudah di-merge saat itu: `m3_oa3_test` (Fase 47, Brenda)
 mendapat 84,36, lebih tinggi dari 0,8289, dan menjadi file terbaik tim.
+
+## 2026-12-24 — Fase 48 (Shofie): Qwen3.6-27B thinking sebagai suara tambahan di atas OA3 (protokol, ditulis sekitar 08.05 WIB, sebelum ada hasil)
+
+**Dasar:** file terbaik tim `m3_oa3_test` (84,36, Fase 47 Brenda). **Alasan:** semua LLM sejauh ini dari keluarga Qwen2.5/Qwen3. Dugaan: model
+generasi baru membuat kesalahan yang berbeda, jadi suaranya berguna pada soal yang belum bulat.
+- **Model:** `cyankiwi/Qwen3.6-27B-AWQ-INT4` (kuantisasi 4-bit dari `Qwen/Qwen3.6-27B`, Apache-2.0), vLLM 0.35.0, Kaggle T4 x2 (notebook 162).
+  Tidak ada pelatihan. Prompt dan contoh few-shot sama dengan Fase 37/39/40. Sampling 1,0 / 0,95 / 20, seed 0, maks 3.072 token;
+  penalaran yang melewati batas ditutup paksa lalu model menulis jawaban. Uji 16 soal validation dulu; bila model gagal dimuat atau > 4 dari 16
+  keluaran tidak dapat dipetakan, cadangannya Qwen3-32B-AWQ thinking seed 1.
+- **Cakupan test:** soal >= 7 kata jenis baru (classifier Fase 42) yang sampel 14B thinking dan 32B thinking-nya tidak semuanya sama. Soal jenis lama
+  tidak disentuh. Cakupan validation: kriteria kesepakatan yang sama di 440 baris, tanpa filter jenis.
+- **Aturan `src/m3_qwen36.py`:** pendapat 14B thinking, voting 4 LLM, dan 32B thinking berbobot 1, Qwen3.6 berbobot 2 (ditetapkan di awal, tidak
+  disetel); pilih jawaban dengan rata-rata 0,5*EM + 0,5*F1 tertinggi; seri tetap memakai OA3.
+- **Gerbang:** aturan yang sama di validation (dasar = C, Fase 40) harus tidak lebih buruk dari dasarnya. Bila gagal, file test tidak disubmit.
+- **Codabench:** naik >= 0,5 diklaim; naik < 0,5 dipakai tanpa klaim; sama atau turun -> kembali ke `m3_oa3_test`.
+- **Peringatan:** validation bergaya lama sehingga gerbang hanya menyaring kegagalan besar; perubahan di test diperkirakan hanya puluhan jawaban.
+
+### Hasil Fase 48 (2026-12-24 10.05 WIB; kernel `shofie/162-m3-qwen36-kaggle` v1, 121 menit, semua soal selesai)
+
+Qwen3.6-27B dimuat pada percobaan pertama (cadangan tidak dipakai). Uji 16 soal: 0 gagal dipetakan. Penalaran ditutup paksa: 2 dari 337 soal test
+dan 3 dari 177 soal validation. Gerbang di validation (440 baris; 177 soal belum bulat):
+
+| Sistem | 440 baris | 177 soal belum bulat |
+|---|---|---|
+| Dasar C (Fase 40) | 71,08 | 51,41 |
+| **Aturan Fase 48** | **73,08** | **56,40** |
+| Qwen3.6 sendiri | - | 57,19 |
+| 32B thinking | 70,71 | 50,51 |
+| 14B thinking seed 0 | 69,52 | 47,54 |
+
+Fase 48 vs dasar: **+2,01 [+0,08; +4,08]**, naik 24 soal, turun 16 soal. **GERBANG LOLOS.** Aturan dan bobot tidak diubah setelah hasil.
+**File test:** `submissions/m3_oa3q36_test.zip`, berbeda dari OA3 pada **96** jawaban (4 kosong -> terjawab, 4 terjawab -> kosong, 88 span lain,
+15 di antaranya tanpa irisan kata); kosong 22,3%, sama dengan OA3. Daftar perubahan: `outputs/m3_qwen36/files/perubahan.csv`.
+**Batasan:** batas bawah CI hampir nol dan hanya 40 soal yang skornya berubah; dasar di validation (C) bukan OA3; validation bergaya lama. Skor
+Codabench: lihat di bawah.
+
+### Hasil Codabench Fase 48 (2026-12-24, dilaporkan pengguna)
+
+`m3_oa3q36_test`: **Score 0,8495** (EM, F1, dan ID submission belum dicatat). Pembanding `m3_oa3_test` 84,36: **+0,59**. Menurut aturan
+keputusan protokol (naik >= 0,5) kenaikan ini **diklaim**, dan file ini menjadi file terbaik tim yang tercatat. Kenaikan bersih setara sekitar
+11 soal dari 96 jawaban yang berubah. Ini satu hasil leaderboard tanpa label test, jadi tidak ada interval kepercayaan.
+
+## 2026-12-24 — Fase 50 (Shofie): aturan Fase 48 di atas K5 (protokol, ditulis sekitar 10.30 WIB, sebelum file dibuat)
+
+**Dasar baru:** `m3_k5_test` (84,52; Fase 48-49 Madeline, commit e7eaf21), yang memperbaiki OA3 pada sebagian kecil soal. Aturan, bobot, pendapat, dan
+soal sasaran Qwen3.6 sama persis dengan Fase 48 (Shofie); hanya jawaban dasarnya diganti dari OA3 ke K5. Tidak ada model baru dan tidak ada
+label test. Pembanding: `m3_oa3q36_test` (84,95). Naik < 0,5 dipakai tanpa klaim; sama atau turun -> unggahan terakhir = `m3_oa3q36_test`.
