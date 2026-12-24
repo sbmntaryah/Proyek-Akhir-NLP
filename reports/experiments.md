@@ -5418,3 +5418,18 @@ mendapat 84,36, lebih tinggi dari 0,8289, dan menjadi file terbaik tim.
 
 Alasan: thinking menaikkan skor di soal >= 7 kata (Fase 37), sedangkan 682 soal pendek (35% test) masih dijawab M2 (XLM-R/mDeBERTa). Soal pendek di test mirip distribusi train, jadi hasilnya tidak pasti; M2 bisa lebih baik di sana.
 Protokol (sebelum hasil): notebook 153 menjalankan pengaturan identik dengan 150 (Qwen3-14B-AWQ, thinking, sampling 0,6/0,95/20, seed 0, 2.048 token) pada test < 7 kata (682 soal) dan 300 soal validation pendek acak (seed 0). Notebook 154 (lokal, CPU, dibuat setelah hasil) membandingkan di validation: M2 vs thinking pada 300 soal itu, dan membuat dua kandidat: (a) soal pendek seluruhnya thinking, (b) M2 dipertahankan, hanya dikosongkan bila thinking kosong. Aturan: kandidat dikirim hanya bila di validation tidak lebih buruk dari M2 (selisih >= -1 poin); skor test dicatat apa adanya, dan upload terakhir tetap file dengan skor Codabench tertinggi (saat ini 0,8128).
+
+### Fase 39 (Madeline) — DIBATALKAN (24 Des 2026, 08.20 WIB)
+
+Notebook 153 tidak dijalankan: Brenda sudah menjalankan thinking untuk 682 soal test < 7 kata (notebook 74, Fase 40 Brenda) dan hasilnya negatif di test (P1 −3,04). Selain itu folder output 153 (`m3_qwen3_think_short`) sama dengan folder Brenda. Notebook 153 dibiarkan di repo hanya sebagai catatan; jangan dijalankan.
+
+### Penelusuran file terbaik `m3_oa3_test` (84,36) dan peluang menaikkannya (24 Des 2026, 08.20 WIB; analisis CSV, tanpa model, tanpa label test)
+
+**Susunan OA3** (dari catatan Brenda): soal < 7 kata dan soal jenis lama >= 7 kata = M2 (D, +O di 17 soal); soal jenis baru >= 7 kata = voting 5 seed 14B thinking (S) + penengah Qwen3-32B thinking 3 seed di 228 soal sasaran (T, A3). Kelompok soal test (pengklasifikasi domain notebook 80): >=7/baru 1.002, <7/lama 595, >=7/lama 251, <7/baru 87.
+
+**OA3 vs file Shofie `m3_think32_trim_test` (82,89):** beda 177 jawaban: 84 soal >=7/lama (OA3 memakai M2 lewat D; bukti leaderboard mendukung D), 11 soal <7/lama (O), **82 soal >=7/baru**. Dari 82 itu sebagian besar hanya beda batas span (nested 56, lain 17), 9 beda kosong/isi. Bukti thinkgate (81,23 vs 81,28): sekitar 200 perubahan span saja bernilai sekitar +0,05, jadi perubahan batas span diperkirakan hampir nol di test.
+**Kenaikan Shofie dari 32B (+0,36)** berasal terutama dari 26 soal kosong -> terisi. Dari 26 itu, 12 sudah terisi sama di OA3 (6 lewat D, 6 lewat T); 8 soal jenis baru masih kosong di OA3. Pada 8 soal itu jawaban 32B Shofie dan 3 seed 32B Brenda tidak konsisten (misalnya "Sir John Harington" vs "Parit-parit di Mohenjodaro" vs kosong), jadi tidak ada sinyal yang bisa dipakai.
+**Soal pendek jenis baru (87):** thinking (notebook 74) beda dari OA3 di 38 soal; hanya 8 di antaranya sama dengan L (QLoRA). Skor domain soal ini 0,06-0,49 (di bawah ambang 0,4927, jadi gaya soalnya dekat dengan soal lama) dan P1 menunjukkan thinking kalah jauh dari M2 di soal pendek: tidak dipakai.
+**Aturan R pada OA3:** bukti test bercampur (q7 −0,01; selfconsB +0,13), di bawah ambang derau.
+
+**Kesimpulan:** OA3 sudah memuat hampir semua sinyal yang terbukti naik (keputusan kosong thinking, D, S, T/A3, O). Sisa perbedaan antar-file kecil dan bersifat derau; perkiraan efek kandidat CPU yang tersisa sekitar ±0,3, di bawah ambang 0,5. Tidak ada file baru yang dibuat. File penutup tetap `m3_oa3_test.zip` (84,36).
