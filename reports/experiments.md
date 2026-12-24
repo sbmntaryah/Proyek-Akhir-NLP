@@ -5475,3 +5475,8 @@ Notebook 155 dijalankan pengguna di Kaggle T4 x2; kedua seed selesai (seed 1 dan
 - **G0:** K5 terisi, semua jawaban 32B terisi dan sama, dan F1 token K5 vs 32B = 0 (jawaban berbeda, bukan beda batas span) -> pakai jawaban 32B. 5 soal. Varian dengan rata-rata skor < 0,3 (12 soal, termasuk beda batas span) tidak dipakai karena bukti thinkgate menunjukkan perubahan span bernilai sekitar 0.
 **File:** `m3_k6_test` (7 beda dari K5: kosong->terjawab 2, lain 5; kosong file 22,6% -> 22,5%). Angka dari uji coba di folder sementara; hasil resmi setelah pengguna menjalankan notebook 157. Validation tidak bisa dipakai (32B val hanya 1 seed), jadi dasarnya hanya bukti test sebelumnya: 32B mengalahkan 14B di soal jenis baru (file 32B Shofie +0,36; T/A3 naik).
 **Perkiraan (dugaan):** batas teori ±0,36; realistis −0,1 sampai +0,2; di bawah ambang klaim 0,5. **Urutan unggah:** K6; bila > 84,52 jadi file penutup; bila tidak, upload terakhir sebelum 12.00 WIB = `m3_k5_test.zip` (84,52).
+
+### Hasil Codabench Fase 50 (Madeline): K6 (dicatat 2026-12-24, setelah skor keluar)
+
+Notebook 157 dijalankan pengguna lewat terminal; hasil sama dengan uji coba (7 beda dari K5: F 2, G0 5).
+`submissions/m3_k6_test.zip`, akun mdlnecg, ID **1164824**, 2026-12-24 10:31: **EM 80,67, F1 88,75, Score 84,71**. Pembanding K5 84,52 (EM 80,47, F1 88,58): **+0,20 EM, +0,17 F1, +0,19 Score** (sekitar +4 soal bersih dari 7 perubahan). Di bawah ambang 0,5, jadi **dipakai tanpa klaim peningkatan**; sesuai perkiraan (−0,1 sampai +0,2). Bukti tambahan bahwa jawaban 32B yang sepakat bulat lebih bisa dipercaya daripada 14B di soal jenis baru. Skor tertinggi akun mdlnecg; skor tertinggi tim saat dicatat adalah `m3_oa3q36_test` Shofie (84,95, ID 1164816, 10:24).
