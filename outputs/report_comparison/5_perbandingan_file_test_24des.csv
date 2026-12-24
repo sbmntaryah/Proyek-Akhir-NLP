@@ -1,0 +1,8 @@
+file,score_codabench,status,kosong_%,beda_vs_thinking,kosong_ke_terjawab,terjawab_ke_kosong,lain,beda_1-4_kata,beda_5-6_kata,beda_7-8_kata,beda_>=9_kata
+M2 3 model,68.03,Codabench,33.7,638,65,271,302,0,0,125,513
+q7,79.65,Codabench,19.6,288,74,8,206,0,0,65,223
+thinking (Madeline),81.28,Codabench,23.0,0,0,0,0,0,0,0,0
+thinkgate (Madeline),81.23,Codabench; nama file diduga,23.5,214,0,8,206,0,0,46,168
+P1,78.24,Codabench,24.7,177,19,51,107,0,177,0,0
+P2,,belum disubmit,25.0,255,30,67,158,78,177,0,0
+D (domain route),,belum disubmit,23.6,108,25,35,48,0,0,66,42

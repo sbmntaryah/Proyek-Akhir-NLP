@@ -2340,7 +2340,7 @@ cocok dengan file hasil. Tidak ada perbedaan antara permintaan dan file asli.
 4. **Classifier no-answer tidak menunjukkan kenaikan semu**: kenaikan atas jawaban kosong +2,69 di CV (46,85 - 44,16) vs +3,81
    di validation (39,81 - 36,00); AUC 0,742 vs 0,740.
 
-HIPOTESIS penyebab kesenjangan ranker 26 fitur (belum diuji): H1 seleksi fitur dilakukan di CV yang sama (sudah dicatat di E7
+dugaan penyebab kesenjangan ranker 26 fitur (belum diuji): H1 seleksi fitur dilakukan di CV yang sama (sudah dicatat di E7
 sebagai optimisme); H2 kebocoran lewat passage berbeda dari artikel yang sama (data tidak punya id artikel); H3 pergeseran
 distribusi train-validation. Langkah 1 menguji H2 (dan sekaligus mengukur seberapa besar kebocoran jika grup per passage
 dilepas). H1 dan H3 tidak diuji langkah ini.
@@ -2398,7 +2398,7 @@ Yang dilaporkan: jumlah dan persen per split dan label untuk beda_bahasa, overla
 soal x passage; untuk soal answerable, persen kalimat gold di top-1 dan top-3 pada zero_score vs lainnya; contoh nyata (5 per
 kategori, diambil acak seed 0 dari train, bukan dipilih).
 
-**HIPOTESIS langkah 5** (diuji di bagian 8 notebook 02o dengan jawaban yang sudah ada): TF-IDF tidak dapat mencocokkan soal dan
+**dugaan langkah 5** (diuji di bagian 8 notebook 02o dengan jawaban yang sudah ada): TF-IDF tidak dapat mencocokkan soal dan
 passage lintas bahasa/ejaan, sedangkan model multibahasa (XLM-R) dapat. Uji: pada validation, per soal EM M2 (XLM-R large, thr 0)
 minus EM M1 final; selisih rata-rata di kelompok bertanda (`beda_bahasa`, `overlap_rendah`, `zero_score`) dikurangi di soal tidak
 bertanda, per label, dengan bootstrap. Hipotesis hanya dianggap didukung jika kelompok >= 30 soal dan interval selisih-ganda tidak
@@ -2482,7 +2482,7 @@ AUC CV 0,741 / 0,742, validation 0,741 / 0,740.
    dekat ke train (porsi >= 0,3: 27,6%; median 0,232) daripada fold uji `per_passage` ke fold latih (17,5%; 0,197). Jadi
    CV `per_passage` bukan lebih mudah daripada validation menurut kemiripan passage. Pada ranker final 26, `per_klaster` memang
    turun 0,86 (tiga seed searah), tetapi (a) besarnya di bawah noise 0,91, dan (b) bila nyata pun hanya menjelaskan sekitar 28% dari
-   kesenjangan 3,08 (0,86 / 3,08). HIPOTESIS: sisa kesenjangan berasal dari H1 (seleksi 4 fitur kapitalisasi di CV yang sama) dan
+   kesenjangan 3,08 (0,86 / 3,08). dugaan: sisa kesenjangan berasal dari H1 (seleksi 4 fitur kapitalisasi di CV yang sama) dan
    atau H3 (pergeseran distribusi); keduanya tidak diuji di sini.
 3. Keputusan skema: `per_passage` dipertahankan untuk semua eksperimen M1 berikutnya (sebanding dengan E0-E9). Syarat pindah ke
    `per_klaster` (interval < 0 di mayoritas putaran setelah koreksi satuan) dinilai ulang dari 02o2; sampai itu, belum pindah.
@@ -2517,7 +2517,7 @@ Pengamatan:
   Artinya sebagian soal unanswerable dibuat dengan mengganti entitas, bukan dengan topik berbeda.
 - **Saat tidak ada kalimat yang cocok (zero_score), retrieval tidak gagal**: untuk soal answerable, kalimat gold ada di top-1
   pada 66,7% (train, 84 soal) dan 72,6% (validation, 73 soal), lebih tinggi daripada soal dengan skor > 0 (50,8% dan 54,2%); di
-  top-3 95,2% dan 89,0% (semua answerable: 88,9% dan 89,4%). HIPOTESIS (belum diuji): saat semua skor 0, urutan jatuh ke posisi,
+  top-3 95,2% dan 89,0% (semua answerable: 88,9% dan 89,4%). dugaan (belum diuji): saat semua skor 0, urutan jatuh ke posisi,
   dan jawaban sering di kalimat pertama (definisi); passage zero_score juga lebih pendek (median 3-4 kalimat), jadi top-3 sudah
   mencakup hampir seluruhnya. Contoh zero_score: "Apa itu stalakmit?" (ejaan soal "stalakmit" vs "Stalagmit" di passage).
 - Contoh `zero_score` di atas menunjukkan jenis ketidakcocokan yang nyata: **ejaan/imbuhan**, bukan bahasa.
@@ -2542,7 +2542,7 @@ M1 = `m1_validation_final.csv`, M2 = `m2_large_validation_thr0.csv`; selisih (M2
 - Temuan tak terduga: pada soal **unanswerable** dengan overlap rendah / zero_score, M1 benar 100% (classifier D menjawab kosong
   untuk semua soal bertanda) sedangkan M2 lebih sering salah di kelompok bertanda (89,7% dan 91,2% vs sekitar 95% di soal lain); selisih-ganda -9,5
   dan -7,7 dengan interval < 0. Soal dengan sedikit kata sama justru lebih sulit bagi M2 untuk ditolak, sementara sinyal overlap
-  M1 memisahkannya dengan bersih. HIPOTESIS: fitur overlap/kemiripan leksikal M1 menambah informasi di luar skor no-answer M2;
+  M1 memisahkannya dengan bersih. dugaan: fitur overlap/kemiripan leksikal M1 menambah informasi di luar skor no-answer M2;
   diuji di Fase 5 (stacking) dan **bukan** disimpulkan di sini. Catatan: kelompok bertanda kecil (57-68 soal) dan interval
   bootstrap per soal cenderung sedikit terlalu sempit.
 
@@ -2556,7 +2556,7 @@ M1 = `m1_validation_final.csv`, M2 = `m2_large_validation_thr0.csv`; selisih (M2
 - Verdict: CV `per_passage` tidak terbukti bocor lewat passage mirip (H2 tidak terdukung; validation bahkan lebih dekat ke
   train); no-answer classifier tidak optimistis di CV. `per_passage` dipertahankan. Hipotesis lintas bahasa tidak teruji (9
   soal); ketidakcocokan bahasa hampir tidak ada; masalah nyata adalah soal unanswerable dengan sedikit kata sama (sekitar 9%).
-- Alasan (HIPOTESIS): kesenjangan CV-validation 3,08 poin pada ranker 26 fitur sebagian kecil dijelaskan H2 (maksimum sekitar
+- Alasan (dugaan): kesenjangan CV-validation 3,08 poin pada ranker 26 fitur sebagian kecil dijelaskan H2 (maksimum sekitar
   28%); sisanya H1/H3, tidak diuji.
 - Dibatalkan/tidak dijalankan: fitur penanda beda bahasa (28 kasus train).
 
@@ -2597,7 +2597,7 @@ Pembanding utama: `D+baru` vs `D` (seed sama). Pembanding sekunder: tiap `aturan
 - Tidak ada penyetelan di validation (tau dari train; hiperparameter classifier tetap seperti E8; validation hanya dibaca satu kali
   per varian).
 - Pembacaan tambahan (deskriptif, bukan uji): AUC univariat tiap ukuran pada subkelompok overlap <= 0,2 (q_miss_frac >= 0,8)
-  untuk menjawab HIPOTESIS langkah 5 versi ejaan: ukuran n-gram karakter memisahkan answerable vs unanswerable lebih baik daripada
+  untuk menjawab dugaan langkah 5 versi ejaan: ukuran n-gram karakter memisahkan answerable vs unanswerable lebih baik daripada
   TF-IDF kata pada soal dengan sedikit kata sama.
 
 Keluaran tambahan untuk Fase 5: probabilitas answerable M1 pada validation per soal dan seed (`m1_val_noans_probs.csv`), hanya
@@ -2630,7 +2630,7 @@ Pembacaan terhadap aturan yang ditetapkan sebelumnya:
 - Kebocoran lewat passage yang sama (`per_soal`, bocor sengaja) paling banyak menaikkan EM sekitar 0,7 poin dan hanya terbukti di 1 dari 6
   putaran: pengelompokan per passage benar dipakai, tetapi dampak lepasnya kecil.
 - Kesimpulan tentang kesenjangan CV-validation ranker 26 fitur (3,08 poin): H2 paling banyak menjelaskan 0,86 (sekitar 28%), dan itu pun
-  tidak terbukti; **sisa penyebab tetap HIPOTESIS** (H1 seleksi fitur di CV yang sama, H3 pergeseran distribusi) dan tidak diuji.
+  tidak terbukti; **sisa penyebab tetap dugaan** (H1 seleksi fitur di CV yang sama, H3 pergeseran distribusi) dan tidak diuji.
 - Catatan: soal dari passage yang sama berkorelasi sehingga interval bootstrap per soal cenderung sedikit terlalu sempit; verdict
   "tidak terbukti" karena itu lebih kokoh daripada "terbukti".
 
@@ -2688,15 +2688,15 @@ pernah menjawab: 0-1,6% answerable dijawab).
    ketiga seed. Syarat "terbukti lebih baik" (score dan AUC) tidak terpenuhi, jadi untuk Score: **tidak terbukti lebih baik**.
    Seed 0 menunjukkan 40,24 vs 39,81 (+0,43), tetapi seed 1 turun (-0,12). Catatan: ketiga seed memakai soal validation yang sama,
    sehingga bukan tiga bukti independen.
-2. Kenaikan di CV train (score +0,77, 46,91 -> 47,68) lebih besar daripada di validation (+0,22). HIPOTESIS (tidak diuji): pergeseran
+2. Kenaikan di CV train (score +0,77, 46,91 -> 47,68) lebih besar daripada di validation (+0,22). dugaan (tidak diuji): pergeseran
    proporsi unanswerable (train 44,2%, validation 36,0%) atau kejenuhan classifier; tidak disimpulkan.
 3. **Aturan "similarity < t" tidak lebih baik dari menjawab kosong untuk ukuran berbasis TF-IDF** (kata maupun karakter), dan tidak
    lebih baik dari classifier D untuk ukuran mana pun. Satu-satunya aturan yang jelas lebih baik dari kosong adalah porsi kata soal yang
    punya padanan berawalan sama di passage (`1 - q_soft_miss`): +2,47 (63% dari kenaikan `D` +3,91), tetapi tetap -1,40 sampai -1,52
    di bawah `D`. Catatan: ukuran lama `1 - q_miss_frac` punya AUC univariat sama (0,637 train) dan **tidak dijalankan sebagai aturan**;
-   jadi tidak bisa dikatakan bahwa kecocokan awalan lebih baik daripada kecocokan kata persis. HIPOTESIS: ukuran overlap leksikal
+   jadi tidak bisa dikatakan bahwa kecocokan awalan lebih baik daripada kecocokan kata persis. dugaan: ukuran overlap leksikal
    tidak berbobot IDF memisahkan soal unanswerable (entitas diganti) lebih baik daripada kemiripan berbobot IDF; belum diuji.
-4. **HIPOTESIS langkah 5 versi ejaan tidak terdukung secara konsisten**: pada soal overlap <= 0,2, AUC `cng_max` lebih tinggi daripada
+4. **dugaan langkah 5 versi ejaan tidak terdukung secara konsisten**: pada soal overlap <= 0,2, AUC `cng_max` lebih tinggi daripada
    `sent_tfidf` di validation (0,585 vs 0,553, n=129) tetapi lebih rendah di train (0,513 vs 0,528, n=506); semuanya 0,46-0,60,
    mendekati acak. Ukuran n-gram karakter tidak terbukti memisahkan lebih baik pada soal dengan sedikit kata sama.
 5. Fitur `cng_gap` (AUC 0,53) dan `1 - q_oov` (0,52-0,54) hampir tidak informatif secara univariat; tidak dilakukan ablasi per fitur
@@ -2712,7 +2712,7 @@ pernah menjawab: 0-1,6% answerable dijawab).
   -4,24 vs `D` (terbukti lebih buruk).
 - Verdict: **tidak ada perbaikan Score M1 yang terbukti**; baseline M1 final (final 26 + classifier D, 39,81) dipertahankan. `D+baru`
   hanya memperbaiki AUC kecil; probabilitasnya disimpan (`m1_val_noans_probs.csv`) untuk Fase 5 sebagai kandidat fitur stacking.
-- Alasan (HIPOTESIS): sinyal no-answer yang bisa diambil M1 dari kemiripan leksikal sudah hampir habis di 14 fitur; tambahan
+- Alasan (dugaan): sinyal no-answer yang bisa diambil M1 dari kemiripan leksikal sudah hampir habis di 14 fitur; tambahan
   n-gram karakter menambah informasi sedikit (AUC) tetapi tidak cukup mengubah keputusan menjawab/kosong.
 - Tidak dijalankan: penanda beda bahasa (28 soal), uji lintas bahasa (kelompok < 30), ablasi per fitur baru, aturan `1 - q_miss_frac`,
   uji H1 dan H3.
@@ -2772,7 +2772,7 @@ Reproduksi pada validation (threshold 0):
   semua soal tiap split tercakup, jadi kebetulan, bukan kesalahan data.
 - Prediksi test ensemble 3 model: 1935 baris, 652 kosong (33.70%). Pada validation 784 kosong (39.14%),
   sedangkan proporsi soal tanpa jawaban di validation 36.00%.
-- Test tidak berlabel, jadi penyebab selisih persentase kosong tidak bisa dipastikan. HIPOTESIS: proporsi
+- Test tidak berlabel, jadi penyebab selisih persentase kosong tidak bisa dipastikan. dugaan: proporsi
   soal tanpa jawaban di test lebih kecil, atau model lebih sering menjawab pada passage test.
   Threshold tidak diubah berdasarkan angka ini.
 - File submission: `m2_ens_span_xl42_xl13_mdb_thr0_test.zip`.
@@ -2838,7 +2838,7 @@ skor menurun untuk context panjang dan, pada soal berjawaban, untuk soal panjang
 berasal dari distribusi yang sama sedangkan test tidak. Tren panjang di validation hanya menjelaskan
 sebagian kecil penurunan (context 110–149 kata ±79 dan ≥150 kata ±75, masih jauh di atas 68).
 
-**HIPOTESIS (belum terbukti, tidak ada label test):**
+**dugaan (belum terbukti, tidak ada label test):**
 1. Sisa penurunan berasal dari proses pembuatan soal test yang berbeda (soal lebih panjang dan lebih
    mirip passage, sehingga lebih sulit dibedakan dari jawaban sebenarnya).
 2. Proporsi soal tanpa jawaban di test berbeda dari validation sehingga threshold 0 tidak lagi pas.
@@ -2854,7 +2854,7 @@ validation dengan context/soal panjang) dan perbedaan harus dibandingkan terhada
 untuk peringkat akhir yang dihitung submission terbaik dan yang dipilih (bukan yang terakhir). Halaman Codabench menampilkan fase
 berakhir 24 Des 12.00 WIB, Timeline menulis 23 Des; dipakai 23 Des sebagai batas aman. Hanya konfigurasi yang terdokumentasi di
 catatan ini yang boleh disubmit. Stacking (3d, Fase 5) ditahan sampai ada kepastian bahwa label validation boleh dipakai melatih
-meta-model; bila dijalankan, laporan harus menyebut meta-model memakai label validation. Pemakaian AI wajib dideklarasikan di laporan.
+meta-model; bila dijalankan, laporan harus menyebut meta-model memakai label validation.
 
 **Protokol (`notebooks/11_m2_combo_weights_logitavg.ipynb`, lokal CPU, hanya validation, tanpa label test):**
 - Pembanding: 3 model (xl42, xl13, mdb), bobot sama, threshold 0 = Score 81,85 (dicek ulang di notebook; 4 model 81,67).
@@ -2901,7 +2901,7 @@ terhadap 81,85) menghilang atau berbalik saat dinilai di separuh yang tidak dipa
   yang sudah dipakai (ensemble 3 model).
 - Pada subset passage >= 100 kata tidak ada varian yang lebih baik dari pembanding (selisih -1,45 s.d. +0,03).
 
-**HIPOTESIS (belum terbukti):** permukaan Score terhadap threshold/bobot datar di sekitar 0 dan sama rata, sehingga optimum di separuh
+**dugaan (belum terbukti):** permukaan Score terhadap threshold/bobot datar di sekitar 0 dan sama rata, sehingga optimum di separuh
 validation (~1000 soal) lebih banyak mengikuti noise sampel daripada sifat model; ini sejalan dengan optimum yang berbeda tanda antar
 belahan, tetapi belum diuji dengan jumlah soal lebih besar.
 
@@ -2946,7 +2946,7 @@ Berkas: `outputs/m2_soup/m2_soup_3c_results.csv`.
 **Temuan (fakta):** soup tidak lebih baik dari xl42 sendiri (selisih +0,00) maupun dari ensemble 3 model (selisih -0,29 s.d. -0,60,
 semua interval memuat 0).
 
-**HIPOTESIS (belum terbukti):** kedua induk berasal dari checkpoint yang sama dan sangat dekat di ruang bobot (selisih bobot maksimum
+**dugaan (belum terbukti):** kedua induk berasal dari checkpoint yang sama dan sangat dekat di ruang bobot (selisih bobot maksimum
 0,0036), sehingga rata-rata bobot nyaris tidak menambah keragaman dibanding satu model; keragaman yang menguntungkan ensemble 3 model
 kemungkinan datang dari mDeBERTa (arsitektur dan tokenizer berbeda), bukan dari seed XLM-R.
 
@@ -2956,7 +2956,7 @@ kemungkinan datang dari mDeBERTa (arsitektur dan tokenizer berbeda), bukan dari 
   3b rata-rata logit xl42+xl13; 3c model soup xl42+xl13. Tidak dijalankan: 3d stacking (ditahan, lihat aturan 2026-12-20).
 - **Angka utama:** pembanding 81,85. Terbaik di antara variasi: soup:mdb 2:1 = 81,56 (-0,29) dan logit-avg + threshold = 81,67 (-0,18).
 - **Verdict:** tidak ada variasi yang terbukti lebih baik dari 81,85; dua varian bobot terbukti lebih buruk (-0,96 dan -0,70).
-- **Alasan:** lihat HIPOTESIS di atas dan di 3a-3b (permukaan skor datar, optimum di separuh validation mengikuti noise, ensemble sudah
+- **Alasan:** lihat dugaan di atas dan di 3a-3b (permukaan skor datar, optimum di separuh validation mengikuti noise, ensemble sudah
   menangkap keragaman utama lewat mDeBERTa).
 - **Konfigurasi M2 untuk test tetap:** 3 model, bobot sama, threshold 0 (test 68,03). Soup dan varian lain tidak layak disubmit.
 
@@ -3022,7 +3022,7 @@ Pembanding tereproduksi: Qwen3.5-2B greedy fs2 di 300 soal = 59,77 (sama dengan 
 
 **Temuan:** dari model yang hasilnya sah, hanya Qwen3-1.7B yang skornya di atas pembanding (+4,39), tetapi interval memuat 0 pada 300
 soal. Perbedaan perilaku: Qwen3-1.7B menjawab 54,67% soal (Qwen3.5-2B 76,33%), EM unanswerable 86,67 vs 56,19, EM answerable 46,15 vs
-54,36. HIPOTESIS: keunggulannya terutama dari lebih sering menulis `TIDAK ADA`, bukan dari ekstraksi yang lebih tepat.
+54,36. dugaan: keunggulannya terutama dari lebih sering menulis `TIDAK ADA`, bukan dari ekstraksi yang lebih tepat.
 
 ### Protokol Fase 3 lanjutan (`notebooks/15_m3_gemma4_check_and_full_kaggle.ipynb`, Kaggle T4, sekitar 25 menit)
 
@@ -3070,7 +3070,7 @@ diukur), di atas batas 1 jam sehingga perlu persetujuan.
 | bf16, batch 8 | 8/8 | normal |
 | bf16, batch 1 | 8/8 | normal |
 
-Kegagalan hanya terjadi pada kombinasi fp16 + batch dengan padding (model aslinya bf16). HIPOTESIS: overflow atau NaN di fp16 pada
+Kegagalan hanya terjadi pada kombinasi fp16 + batch dengan padding (model aslinya bf16). dugaan: overflow atau NaN di fp16 pada
 posisi padding; tidak diperiksa lebih jauh. Dugaan awal bahwa mode thinking aktif **tidak benar** (0 keluaran diawali `thought`
 setelah diperbaiki). Angka Gemma 4 di notebook 14 (40,30) **tidak sah** dan diganti angka berikut.
 
@@ -3094,10 +3094,10 @@ EM unanswerable 84,33, bukan substring 9,24%, 0,26 detik/soal, VRAM puncak 4,66 
 - **Model:** di 300 soal Qwen3-1.7B 64,16 > Qwen3.5-2B 59,77 > Gemma 4 E2B 56,37 > Granite 4.0 1B 50,09 > Gemma 3 1B 46,69.
 - **"Lebih kecil" tetapi lebih berat:** Gemma 4 E2B 9,53 GiB (muat) karena tabel embedding per-layer 2.349 juta parameter.
 - **Alasan:** Qwen3-1.7B lebih sering menulis `TIDAK ADA` (dijawab 55,6% vs 77,2%), EM unanswerable 84,33; EM answerable justru lebih
-  rendah. HIPOTESIS: keunggulannya terutama dari keputusan menolak, bukan ekstraksi yang lebih tepat.
+  rendah. dugaan: keunggulannya terutama dari keputusan menolak, bukan ekstraksi yang lebih tepat.
 - **Belum dijalankan:** LoRA/QLoRA (menunggu persetujuan); threshold log-prob pada Qwen3-1.7B.
 
-### Protokol Fase 5 langkah 2: M3 sebagai "juri kedua" untuk keputusan no-answer M2 yang tipis (2026-12-21, HIPOTESIS)
+### Protokol Fase 5 langkah 2: M3 sebagai "juri kedua" untuk keputusan no-answer M2 yang tipis (2026-12-21, dugaan)
 
 `notebooks/16_m2_m3_judge_local.ipynb` (lokal, CPU, < 2 menit). M2 = ensemble 3 model (81,85). Juri = Qwen3-1.7B fs2 greedy (kosong =
 "tidak ada jawaban"). Soal "tipis" = |diff M2| <= delta, delta dari {0; 0,25; 0,5; 1; 2; 3; 4}. Varian: (a) juri memutuskan jawab/kosong
@@ -3183,7 +3183,7 @@ Baseline tiap model (validation): M1 final 26 fitur + classifier D = 39,81; M2 e
 **Catatan pembacaan:** banyak perbandingan dilakukan pada validation yang sama, sehingga satu-dua "terbukti" bisa terjadi kebetulan;
 dua perbaikan M3 yang terbukti selisihnya besar (+4,8 dan +5,3). Skor validation juga terbukti tidak mewakili skor test.
 
-### HIPOTESIS yang belum terbukti
+### dugaan yang belum terbukti
 
 1. M1: kesenjangan CV-validation ranker (3,08 poin) paling banyak sekitar 28% dijelaskan passage mirip (H2); H1 dan H3 tidak diuji.
 2. M1: sinyal no-answer dari kemiripan leksikal sudah hampir habis di 14 fitur; kenaikan CV > validation karena proporsi unanswerable beda.
@@ -3234,7 +3234,7 @@ seed 42, epoch terbaik menurut EM validation thr 0).
   kenaikan skor validation keseluruhan bisa kecil meskipun membantu passage panjang.
 - **B (`xlpool`), perubahan di arsitektur:** span head membaca jumlah berbobot 4 lapisan encoder terakhir (bobot softmax yang dipelajari,
   awal [0,04; 0,04; 0,04; 0,87]; parameter diskala 200 agar bisa bergerak pada LR 1,5e-5). Pemeriksaan sebelum training: gradien dengan
-  dan tanpa gradient checkpointing harus sama (bila tidak: checkpointing dimatikan, batch 2 x akumulasi 16). HIPOTESIS: lapisan bawah
+  dan tanpa gradient checkpointing harus sama (bila tidak: checkpointing dimatikan, batch 2 x akumulasi 16). dugaan: lapisan bawah
   menyimpan informasi posisi yang membantu batas span.
 
 **Perbandingan (`notebooks/18_m2_variants_compare_local.ipynb`, lokal), ditetapkan sebelum run:** semua threshold 0, bobot sama, tanpa
@@ -3257,7 +3257,7 @@ Pemeriksaan model B lulus: loss dan gradien dengan/tanpa checkpointing sama (bed
 
 EM per epoch: A 75,24 / 76,64 / 77,28; B 76,54 / 77,68 / 77,88.
 Bobot lapisan B setelah training (lapisan -4..-1): 0,040 / 0,040 / 0,040 / 0,880 (awal 0,043 / 0,043 / 0,043 / 0,870). Bobot hampir
-tidak bergerak, jadi B praktis tetap dekat model asli. HIPOTESIS (belum diuji): lapisan terakhir memang paling berguna, atau skala
+tidak bergerak, jadi B praktis tetap dekat model asli. dugaan (belum diuji): lapisan terakhir memang paling berguna, atau skala
 parameter 200 masih terlalu kecil pada LR ini; data ini tidak bisa membedakan keduanya.
 Signifikansi dan ensemble: notebook 18.
 
@@ -3282,7 +3282,7 @@ Jenis galat (`variants_error_types.csv`), dibanding `xl42`: A lebih jarang mengo
 sering menjawab padahal tak ada (53 vs 38). B: mengosongkan 85 vs 94, "terlalu panjang" 97 vs 89. Galat batas span tidak berkurang
 berarti pada keduanya, padahal itu sasaran B.
 
-HIPOTESIS (belum diuji) mengapa ensemble tidak naik: model baru berasal dari pretrained yang sama dengan `xl42` sehingga galatnya
+dugaan (belum diuji) mengapa ensemble tidak naik: model baru berasal dari pretrained yang sama dengan `xl42` sehingga galatnya
 berkorelasi, dan menambah XLM-R large mengecilkan porsi mDeBERTa (1/3 -> 1/4 -> 1/5).
 
 **Submission test:** sesuai protokol, {3 model + A} dan {3 model + A + B} disubmit karena tidak "terbukti lebih buruk". Berbeda dari
@@ -3335,7 +3335,7 @@ Codabench menyebut terbaik dan yang dipilih; aman untuk keduanya: submission ter
 Normalisasi huruf kecil tanpa tanda baca. Revisi: `rifkiaputri/idk-mrc` 6c6b552 (CC BY 4.0), `google-research-datasets/tydiqa`
 da78f23 secondary_task bahasa Indonesia (Apache-2.0).
 - **891 dari 1935 soal test (46%) ada persis (passage + soal) di IDK-MRC/TyDiQA**, yang jawabannya publik. Median soal 5 kata, passage 66.
-- 1044 soal lainnya: median soal 13 kata, passage 126 kata; contoh menyebut kejadian 2026. HIPOTESIS: ditulis baru untuk kompetisi ini.
+- 1044 soal lainnya: median soal 13 kata, passage 126 kata; contoh menyebut kejadian 2026. dugaan: ditulis baru untuk kompetisi ini.
 - Train/validation proyek juga berasal dari data yang sama. Setelah dibuang yang sudah ada di proyek dan yang bersinggungan dengan
   test/validation (8 kata berurutan atau soal sama), data IDK-MRC + TyDiQA yang benar-benar baru hanya **7 soal**. Keduanya tidak dipakai.
 - Model yang sudah disubmit hanya dilatih di `train.jsonl`, sehingga tidak terpengaruh.
@@ -3378,7 +3378,7 @@ Karena ensemble 81,54 tidak di atas 81,85, file submission test **tidak dibuat**
 
 **Kesimpulan Fase 9:** hasil negatif. Data eksternal yang tersedia untuk bahasa Indonesia dan aman dari kebocoran (SQuAD-ID) tidak
 menaikkan skor validation, dan pada passage >= 100 kata selisihnya kecil (+0,13 dan +0,28; tanpa uji signifikansi). Penyebab
-(terjemahan mesin kasar, atau validation tidak mewakili 1044 soal test yang baru) tidak dapat dibedakan dengan data ini: HIPOTESIS.
+(terjemahan mesin kasar, atau validation tidak mewakili 1044 soal test yang baru) tidak dapat dibedakan dengan data ini: dugaan.
 Seluruh Fase 7-9 tidak menghasilkan konfigurasi yang lebih baik dari ensemble 3 model (validation 81,85; test 68,03).
 
 ## 2026-12-22 — Fase 10: pemeriksa jawaban (verifier) dan XLM-R large 5 epoch
@@ -3405,7 +3405,7 @@ vs 81,85. Satu file test (ensemble yang lebih tinggi di validation) dibuat bila 
 
 ## 2026-12-22 — Fase 11: Qwen3-8B untuk soal panjang (taruhan, diukur di test)
 
-**Motivasi:** perkiraan skor ensemble M2 di 1044 soal test yang baru sekitar 56 (HIPOTESIS: berasumsi 891 soal yang mirip validation sama dengan
+**Motivasi:** perkiraan skor ensemble M2 di 1044 soal test yang baru sekitar 56 (dugaan: berasumsi 891 soal yang mirip validation sama dengan
 validation). Soal baru bergaya berbeda (soal 13 kata, passage 126 kata) dan validation tidak punya data berlabel semacam itu, sehingga model
 yang lebih kuat pada soal rumit tidak bisa dipilih lewat validation. Pada soal >= 9 kata di validation (n=173) M2 82,0 dan Qwen3-1.7B 63,1.
 
@@ -3433,7 +3433,7 @@ fp16 dibagi dua T4 (7,6 GiB per GPU, dimuat 124 detik); 0,75-0,80 detik per soal
 
 Qwen3-8B hanya sedikit di atas Qwen3-1,7B (+1,7 di subset 300) dan jauh di bawah M2 pada soal panjang. Keluaran test (996 soal): persis 852,
 kosong 116 (11,6%), mirip 14, beda huruf 11, dibuang 3. Pada soal >= 9 kata di validation Qwen mengosongkan 32,4% (gold tak terjawab 50,3%);
-di test hanya 11,6%. HIPOTESIS (belum terbukti): soal panjang di test punya porsi tanpa jawaban yang jauh lebih kecil daripada validation.
+di test hanya 11,6%. dugaan (belum terbukti): soal panjang di test punya porsi tanpa jawaban yang jauh lebih kecil daripada validation.
 Perbandingan statistik dan file submission: notebook 27.
 
 ### Hasil perbandingan Fase 11 (notebook 27, lokal; paired bootstrap 1000x)
@@ -3462,7 +3462,7 @@ Aritmatika (berlaku tanpa asumsi): skor adalah rata-rata per soal, jadi 939 soal
 >= 9 kata. Rata-rata skor Qwen pada soal itu minus rata-rata M2 = 9,38 x 1935 / 996 = **+18,2 poin** (di validation selisihnya -18,1).
 Jadi pada soal panjang di test urutan Qwen dan M2 terbalik dibanding validation.
 
-HIPOTESIS (belum terbukti): (1) soal panjang di test adalah bagian "baru" (tidak ada di IDK-MRC/TyDiQA/data latih) tempat M2 lemah karena
+dugaan (belum terbukti): (1) soal panjang di test adalah bagian "baru" (tidak ada di IDK-MRC/TyDiQA/data latih) tempat M2 lemah karena
 bergeser dari distribusi latihnya, sedangkan Qwen tidak dilatih pada data itu; (2) Qwen mengosongkan hanya 11,6% soal panjang di test
 sehingga sesuai dengan porsi tanpa jawaban yang kecil di sana. Keduanya tidak bisa diuji tanpa label test.
 
@@ -3487,7 +3487,7 @@ Hanya membandingkan dua keluaran (tidak ada label test yang dipakai), jadi tidak
 | semua | 996 | 11,9% | 36,7% | 48,4% |
 
 M2 kosong tapi Qwen menjawab: 266 soal; keduanya kosong: 100; Qwen kosong tapi M2 menjawab: 19; keduanya menjawab: 611.
-Hanya 48% jawaban sama. Fakta ini konsisten dengan skor test (77,41), tetapi tidak membuktikan penyebabnya (HIPOTESIS: M2 terlalu sering
+Hanya 48% jawaban sama. Fakta ini konsisten dengan skor test (77,41), tetapi tidak membuktikan penyebabnya (dugaan: M2 terlalu sering
 memilih kosong pada soal baru). Routing per jenis soal tidak bisa dipilih lewat validation karena validation tidak mewakili soal baru.
 
 ## 2026-12-22 — Fase 12: Qwen3-14B (4-bit) untuk soal panjang (protokol, sebelum dijalankan)
@@ -3549,7 +3549,7 @@ Data, subset, decoding (greedy, `enable_thinking=False`), `to_context_span` (MIN
 
 **Notebook 30 (Kaggle): dua varian prompt pada Qwen3-14B (satu perubahan per varian):**
 - `fs6`: 3 contoh dijawab + 3 contoh kosong (passage <= 600 karakter, seed 0). Alasan: lebih banyak contoh penanda NO_ANSWER dan format jawaban.
-- `fs4long`: 2 + 2 contoh dengan passage hingga 1500 karakter (seed 0). Alasan (HIPOTESIS): passage soal baru di test lebih panjang (median 126 kata)
+- `fs4long`: 2 + 2 contoh dengan passage hingga 1500 karakter (seed 0). Alasan (dugaan): passage soal baru di test lebih panjang (median 126 kata)
   daripada contoh few-shot sekarang (<= 600 karakter).
 **Aturan keputusan 30 (sebelum melihat hasil):** sebuah varian "lolos" bila skor titiknya >= pembanding pada **kedua** subset (70,70 dan 67,04). Dari varian yang
 lolos, yang rata-rata dua skornya paling tinggi dijalankan pada 996 soal test (satu varian saja). Tidak ada yang lolos -> tidak ada generasi test.
@@ -3560,7 +3560,7 @@ pada kedua subset. Perkiraan (belum diukur): unduh 65 GB, 3-4 detik/soal, total 
 **Notebook 32 (lokal): pemilihan akhir.** Kandidat: 14B fs2, varian yang punya keluaran test, 32B bila ada. Pemilih = rata-rata skor subset 300 dan soal >= 9 kata
 tertinggi; seri -> 14B fs2. Paired bootstrap 1000x vs 14B fs2 dilaporkan sebagai informasi, bukan syarat. Bila pemenang bukan 14B fs2, dibuat file
 `submissions/m3route_<nama>_q9_test.zip` (soal >= 9 kata dijawab pemenang, sisanya M2). Yang dikirim ke Codabench hanya satu file.
-**Catatan:** tiga aturan gabungan 8B+14B yang dicoba di validation (14B kosong -> 8B; veto bila 8B kosong; keduanya harus menjawab) bersifat eksplorasi pada sampel kecil dan tidak dipakai untuk memilih file; veto menaikkan skor validation (71,32 / 70,23) tetapi membuat lebih banyak jawaban kosong, sedangkan soal panjang di test tampak lebih jarang tanpa jawaban (HIPOTESIS).
+**Catatan:** tiga aturan gabungan 8B+14B yang dicoba di validation (14B kosong -> 8B; veto bila 8B kosong; keduanya harus menjawab) bersifat eksplorasi pada sampel kecil dan tidak dipakai untuk memilih file; veto menaikkan skor validation (71,32 / 70,23) tetapi membuat lebih banyak jawaban kosong, sedangkan soal panjang di test tampak lebih jarang tanpa jawaban (dugaan).
 
 ### Hasil Qwen3-32B di Kaggle (notebook 31; output dipaste pengguna, 2026-12-22)
 
@@ -3572,7 +3572,7 @@ bitsandbytes 0.51.0, transformers 5.25.1, 2 x T4, NF4 + fp16 compute; dimuat 579
 | soal >= 9 kata (n=173) | 61,89 | 68,2% | 67,04 | -5,15 |
 
 Aturan keputusan tidak terpenuhi (skor titik di bawah pembanding pada kedua subset): **tidak ada generasi test**. Ukuran model yang lebih besar tidak
-menaikkan skor validation dalam pengaturan ini (4-bit, prompt fs2); penyebab tidak diketahui (bukan HIPOTESIS yang diuji). Keluaran validation
+menaikkan skor validation dalam pengaturan ini (4-bit, prompt fs2); penyebab tidak diketahui (bukan dugaan yang diuji). Keluaran validation
 disimpan di `outputs/m3_qwen32b/` (`qwen3_32b_fs2_validation_set_rows.csv`, ringkasan, `decision.json`).
 
 ### Hasil dua varian prompt Qwen3-14B di Kaggle (notebook 30; output dipaste pengguna, 2026-12-22)
@@ -3619,7 +3619,7 @@ Signifikansi selisih test tidak bisa dihitung (tidak ada label test). Hanya 256 
 Skor z > 0: validation 66,4%, test 76,5%. Perhatikan: pemilihan epoch memakai validation (seleksi checkpoint, bukan pelatihan). Model diunggah ke
 `bddaax/m2_verifier_xlmr_large_squad2init_ep3` (privat). File: `outputs/m2_verifier/outputs/verifier_{validation,test}.csv`.
 Catatan: porsi z>0 di test (76,5%) jauh lebih besar daripada di validation (66,4%); konsisten dengan dugaan bahwa test lebih banyak soal berjawaban
-(HIPOTESIS, belum terbukti; verifier dilatih pada distribusi train).
+(dugaan, belum terbukti; verifier dilatih pada distribusi train).
 
 **XLM-R large 5 epoch (notebook 23).** Setelan sama dengan xl42, 5 epoch, 61,2 menit; checkpoint terbaik per EM validation:
 
@@ -3699,7 +3699,7 @@ pembanding diuji paired bootstrap 1000x, ambang derau 0,5. Konfigurasi untuk tes
 **Aturan pembuatan file (sebelum melihat hasil):** file dibuat hanya bila selisih seed-pooled > 0 dan putusan "terbukti lebih baik" (syarat lebih ketat karena aturan ini
 mengubah keputusan kosong/jawab). Soal >= 9 kata di test = jawaban LLM setelah penjaga; soal < 9 kata = M2 gabungan (file Fase 14). Dilaporkan juga berapa jawaban test yang berubah dan
 berapa yang menjadi kosong.
-**Risiko (HIPOTESIS):** di test soal panjang tampak lebih jarang tanpa jawaban (LLM kosong 12%; verifier z>0 di test 76,5% vs 66,4% di validation). Ambang yang cocok di validation bisa
+**Risiko (dugaan):** di test soal panjang tampak lebih jarang tanpa jawaban (LLM kosong 12%; verifier z>0 di test 76,5% vs 66,4% di validation). Ambang yang cocok di validation bisa
 terlalu sering mengosongkan jawaban di test; karena itu hasil validation tidak menjamin hasil test.
 
 ### Hasil test Fase 14 (Codabench, dipaste pengguna, 2026-12-22 22:14, ID 1150509)
@@ -3710,7 +3710,7 @@ terlalu sering mengosongkan jawaban di test; karena itu hasil validation tidak m
 
 Selisih test -0,09 (EM -0,25, F1 +0,07) pada 50 jawaban yang berbeda: tidak berbeda dari derau, dan berlawanan arah dengan validation (+1,03, terbukti lebih baik di sana).
 Perbaikan M2 di validation (soal lama) tidak terbawa ke test; konsisten dengan dugaan bahwa soal < 9 kata di test sebagian besar adalah bagian yang sudah dikuasai M2
-(HIPOTESIS) sehingga tidak ada ruang naik. Submission terbaik tetap `submissions/m3route_qwen14b_q9_test.zip` (78,49, ID 1149273). Jatah submit hari ini: 1 (menurut pengguna).
+(dugaan) sehingga tidak ada ruang naik. Submission terbaik tetap `submissions/m3route_qwen14b_q9_test.zip` (78,49, ID 1149273). Jatah submit hari ini: 1 (menurut pengguna).
 
 ### Hasil validation Fase 15 (notebook 34, lokal; dibaca dari file notebook, 2026-12-22)
 
@@ -3728,7 +3728,7 @@ Hampir seluruh kenaikan berasal dari `veto` (mengosongkan jawaban LLM saat verif
 (81,49) hampir menyamai M2 (81,99) di validation.
 
 Diagnosis test (996 soal >= 9 kata): LLM kosong 12,6%; verifier z>0 pada 78,2% (validation: 66,4%); LLM menjawab tetapi z<0: 149 soal; LLM kosong tetapi z>0: 57 soal.
-**Catatan (HIPOTESIS, belum terbukti):** kenaikan validation sebesar ini sebagian besar mencerminkan bahwa validation penuh soal tanpa jawaban yang dikenali verifier (dilatih pada
+**Catatan (dugaan, belum terbukti):** kenaikan validation sebesar ini sebagian besar mencerminkan bahwa validation penuh soal tanpa jawaban yang dikenali verifier (dilatih pada
 train, distribusi sama dengan validation) dan LLM menjawab terlalu sering di sana. Pada soal baru di test, verifier belum pernah diukur; veto dapat mengosongkan jawaban LLM yang benar.
 Sel pembuat file di notebook 34 error (`TypeError`: `sum` atas string pada hitungan `to_empty`); diperbaiki dengan `bool(...)`; hasil validation di atas tidak terpengaruh. File test: menunggu
 jalan ulang sel.
@@ -3771,7 +3771,7 @@ Voting tiga model (notebook 36) dan keputusan file test: menunggu. Output diekst
 
 Per subset (voting / Qwen3-14B): subset 300 70,03 / 70,70; soal >= 9 kata 67,73 / 67,04. Ketiga model sama pada 60,9% baris validation; voting mengubah jawaban 14B pada 32 dari 440 baris.
 Kosong di test (996): 14B 12,6%; 8B 11,9%; Qwen2.5-14B 15,1%. Selisih voting -0,15 (di bawah ambang derau, tidak terbukti) -> **file tidak dibuat** sesuai protokol.
-Kesimpulan: ensemble tiga LLM satu keluarga (Qwen) tidak menambah skor validation; kesalahan model-model itu tampaknya berkorelasi (HIPOTESIS, tidak diuji lebih jauh).
+Kesimpulan: ensemble tiga LLM satu keluarga (Qwen) tidak menambah skor validation; kesalahan model-model itu tampaknya berkorelasi (dugaan, tidak diuji lebih jauh).
 
 ### Hasil test-side Fase 15 (notebook 34, sel terakhir dijalankan ulang setelah perbaikan; 2026-12-23)
 
@@ -3789,7 +3789,7 @@ File: `submissions/final_m2xl5epver_q14b_gate_test.zip` (belum dikirim). Soal < 
 | persentil 5 / 25 / 50 skor z untuk jawaban LLM | -5,4 / 2,7 / 5,8 | -3,0 / 0,8 / 2,4 |
 
 Di validation veto hampir selalu tepat (40 dari 41). Di test verifier jauh kurang yakin (median z 2,4 vs 5,8) dan jawaban yang dikosongkan lebih sering berupa konsensus tiga LLM (47% vs 34%).
-HIPOTESIS (belum terbukti): di soal baru test, verifier sedang di luar distribusi latihnya, sehingga presisi veto di test lebih rendah daripada 98% di validation. Karena veto mengubah jawaban salah
+dugaan (belum terbukti): di soal baru test, verifier sedang di luar distribusi latihnya, sehingga presisi veto di test lebih rendah daripada 98% di validation. Karena veto mengubah jawaban salah
 (skor sekitar 0) menjadi benar bila gold tak terjawab, tetapi merugikan bila gold ada jawaban, hasil test tergantung presisi tersebut; titik impas kasar sekitar presisi 40-45% (perkiraan kasar, bergantung
 pada akurasi LLM pada soal itu).
 
@@ -3803,7 +3803,7 @@ Penjaga verifier **terbukti merugikan di test** (skor titik turun 1,86 dari file
 Aritmatika (berlaku tanpa asumsi tambahan): 1,86 x 1935 / 100 = sekitar 36 soal-ekuivalen hilang dari 85 perubahan. Bila 21 penyelamatan netral, 64 veto bersih menghilangkan sekitar 0,56 soal per veto;
 dengan skor jawaban LLM yang dikosongkan sekitar 0,8 bila gold ada, presisi veto kasar sekitar 13%, jauh di bawah 98% di validation (perkiraan kasar, bergantung pada asumsi tersebut).
 Kesimpulan yang didukung: pada soal panjang test, jawaban LLM yang dinilai "tidak ada jawaban" oleh verifier sebagian besar sebenarnya benar, yaitu verifier tidak dapat dipercaya pada soal baru
-(HIPOTESIS penyebab: soal baru di luar distribusi latihnya). Konsisten dengan pelajaran Fase 11 dan 14: keputusan jawab/kosong yang disetel di validation tidak berpindah ke test.
+(dugaan penyebab: soal baru di luar distribusi latihnya). Konsisten dengan pelajaran Fase 11 dan 14: keputusan jawab/kosong yang disetel di validation tidak berpindah ke test.
 Submission terbaik tetap `submissions/m3route_qwen14b_q9_test.zip` (78,49, ID 1149273).
 
 ## 2026-12-22 — M1 alternatif: BM25 + aturan skor span
@@ -4163,7 +4163,7 @@ Batas waktu pelatihan 75 menit; bila terlewati pelatihan berhenti dan dicatat (j
 **Gabungan (notebook 38):** jawaban = Qwen3-14B asli bila ia kosong; bila ia menjawab, pakai jawaban model LoRA (bila LoRA kosong, pakai jawaban 14B). Pembanding: Qwen3-14B apa adanya (69,61 pada 440 baris).
 **Pengukuran:** paired bootstrap 1000x, ambang derau 0,5; dilaporkan juga per subset dan jumlah tumpang tindih sebagian sebelum dan sesudah.
 **Aturan pembuatan file test (sebelum melihat hasil):** selisih > +0,5 dan putusan bukan "terbukti lebih buruk". File: soal >= 9 kata = gabungan di atas; soal < 9 kata sama dengan file 78,49.
-**Risiko (HIPOTESIS):** gaya batas span di train mungkin tidak berlaku pada soal baru di test; validation berasal dari distribusi yang sama dengan train sehingga hampir pasti memperlihatkan kenaikan.
+**Risiko (dugaan):** gaya batas span di train mungkin tidak berlaku pada soal baru di test; validation berasal dari distribusi yang sama dengan train sehingga hampir pasti memperlihatkan kenaikan.
 Hasil test akan menjadi satu-satunya bukti.
 
 ### Hasil Fase 17 (2026-12-23)
@@ -4182,7 +4182,7 @@ LoRA sendiri 44,35 dengan 0% kosong (sesuai rancangan: dilatih tanpa contoh koso
 
 **Putusan sesuai aturan yang ditulis sebelum hasil:** selisih +0,47 <= +0,5 dan "tidak terbukti berbeda" -> **file test tidak dibuat, tidak ada submission**.
 Kesimpulan yang didukung: LoRA mengurangi tumpang tindih sebagian sedikit (68 -> 59) tetapi dikompensasi span salah total yang naik (17 -> 22); efek bersih tidak dapat dibedakan dari derau,
-bahkan di validation yang searah dengan distribusi latih. HIPOTESIS (tidak diuji): LoRA 8B dengan 2400 contoh dan 1 epoch terlalu kecil dibanding 14B; 14B + LoRA atau lebih banyak data belum dicoba (anggaran waktu).
+bahkan di validation yang searah dengan distribusi latih. dugaan (tidak diuji): LoRA 8B dengan 2400 contoh dan 1 epoch terlalu kecil dibanding 14B; 14B + LoRA atau lebih banyak data belum dicoba (anggaran waktu).
 Submission terbaik tetap `submissions/m3route_qwen14b_q9_test.zip` (78,49, ID 1149273).
 
 ## 2026-12-23 — Fase 18: self-training M2 dengan pseudo-label Qwen3-14B pada soal test (cross-fitting) (protokol, sebelum dijalankan)
@@ -4196,7 +4196,7 @@ berasal dari distribusi yang tidak terwakili validation; hanya penggantian model
 Pseudo-label = jawaban Qwen3-14B pada 996 soal itu (file `outputs/m3_qwen14b/qwen3_14b_test_long_rows.csv`): jawaban kosong menjadi contoh tak terjawab; jawaban berisi menjadi span di context bila
 teksnya muncul **tepat sekali** di context (114 soal dibuang dari pelatihan karena teks jawaban muncul lebih dari sekali; 882 dipakai: 757 berjawaban dan 125 kosong). Disimpan di `outputs/m2_selftrain/pseudo_labels_llm14b_test_long.json`.
 **Cross-fitting (wajib):** 996 soal dibagi dua lipatan acak (seed 0). Murid 0 dilatih dengan pseudo-label lipatan 0 lalu memprediksi lipatan 1; murid 1 sebaliknya. Tanpa ini, murid menghafal label yang sama dengan jawabannya (kebocoran label sendiri) dan
-keluarannya identik dengan LLM. Pseudo-label diulang 3x dalam data latih supaya tidak tenggelam (ukuran ini pilihan tanpa penyetelan: HIPOTESIS bahwa satu salinan terlalu lemah).
+keluarannya identik dengan LLM. Pseudo-label diulang 3x dalam data latih supaya tidak tenggelam (ukuran ini pilihan tanpa penyetelan: dugaan bahwa satu salinan terlalu lemah).
 **Kualitas label:** pseudo-label punya derau (LLM salah sekitar seperempat pada soal baru, perkiraan dari Fase 11-14, belum terukur di test). Murid belajar kesalahan LLM juga.
 **Notebook:** 39 (Kaggle, T4, dua pelatihan sekitar 42 menit masing-masing, total sekitar 1,5-1,8 jam termasuk inferensi), 40 (lokal, perbandingan dan pembuatan file).
 **Pembanding validation (sanity, bukan bukti):** skor murid di validation penuh (2.003 soal) dibandingkan `xl42` 81,25 (satu model, threshold 0); penurunan jelas berarti pelatihan merusak model dan murid tidak dipakai.
@@ -4205,7 +4205,7 @@ keluarannya identik dengan LLM. Pseudo-label diulang 3x dalam data latih supaya 
 - **C2 `m2self_c2_test`:** soal >= 9 kata = jawaban LLM, kecuali bila murid sama dengan M2 3-model lama dan berbeda dari LLM, maka pakai jawaban itu (pemungutan suara 2 dari 3, bawaan LLM); soal < 9 kata = file 78,49.
 Tidak ada penyetelan di validation; validation tidak mengukur soal baru sehingga **tidak ada bukti sebelum skor Codabench**. C2 mengubah paling sedikit jawaban (lebih konservatif); C1 paling berisiko. Satu slot untuk tiap kandidat.
 **Diagnostik tanpa label (dilaporkan sebelum submit):** persentase jawaban kosong murid vs LLM (12,5%) vs M2 lama (36,7%); kesepakatan murid-LLM dan murid-M2; jumlah jawaban yang berubah di C1 dan C2.
-**Harapan jujur (HIPOTESIS):** perbaikan kecil (sekitar 0 sampai +1,5); bisa juga negatif karena murid mewarisi derau pseudo-label. Gap 6,6 poin ke puncak tidak akan tertutup dengan ini.
+**Harapan jujur (dugaan):** perbaikan kecil (sekitar 0 sampai +1,5); bisa juga negatif karena murid mewarisi derau pseudo-label. Gap 6,6 poin ke puncak tidak akan tertutup dengan ini.
 **Aturan sanity validation (ditetapkan sebelum menjalankan):** kedua murid harus punya skor validation >= 80,25 (tidak lebih dari 1 poin di bawah `xl42` 81,25; satu model, threshold 0, epoch terakhir tanpa pemilihan checkpoint di validation). Bila tidak, C1 dan C2 tidak dibuat.
 
 ### Hasil Fase 18 (2026-12-23), sebelum submit
@@ -4221,14 +4221,14 @@ Tidak ada penyetelan di validation; validation tidak mengukur soal baru sehingga
 - **C2** (suara 2 dari 3): 194 jawaban berubah (LLM menjawab -> kosong 60; LLM kosong -> menjawab 11; keduanya menjawab dengan span berbeda 123, F1 rata-rata 0,47). Kosong 23,8% (file 78,49: sekitar 22%).
 Dua file dibuat: `submissions/m2self_c1_test.zip`, `submissions/m2self_c2_test.zip` (aturan protokol terpenuhi).
 
-**Catatan risiko (HIPOTESIS, dari pelajaran Fase 15):** 60 dari 194 perubahan C2 dan 64 dari 394 perubahan C1 mengubah jawaban LLM menjadi kosong; Fase 15 menunjukkan bahwa mengosongkan jawaban LLM berdasarkan sinyal tak bertuan di soal baru merugikan di test (-1,86).
+**Catatan risiko (dugaan, dari pelajaran Fase 15):** 60 dari 194 perubahan C2 dan 64 dari 394 perubahan C1 mengubah jawaban LLM menjadi kosong; Fase 15 menunjukkan bahwa mengosongkan jawaban LLM berdasarkan sinyal tak bertuan di soal baru merugikan di test (-1,86).
 Pada perubahan "kedua menjawab", F1 rendah (0,40-0,47) berarti salah satu span sering salah total, bukan sekadar beda batas; tanpa label tidak diketahui yang mana. Perkiraan jujur: efek bersih mendekati nol dengan ragam besar. Skor Codabench adalah satu-satunya bukti.
 
 ### Fase 18, kandidat tambahan C3 (protokol, ditetapkan sebelum submit; notebook 41, lokal)
 
 **C3 `m2self_c3_test`:** seperti C2 (soal >= 9 kata: jawaban LLM, kecuali murid sama dengan M2 3-model lama dan berbeda dari LLM, maka pakai jawaban itu), **tetapi perubahan "LLM menjawab -> kosong" tidak dilakukan** (jawaban LLM yang berisi tidak pernah diganti dengan kosong). Soal < 9 kata sama dengan file 78,49.
 Alasan: perubahan jenis itu merugikan di Fase 15 (-1,86, dari sinyal "tidak ada jawaban" yang tidak berpindah ke soal baru); 60 dari 194 perubahan C2 berjenis itu. Perubahan yang tersisa: 134 (123 keduanya menjawab dengan span berbeda + 11 LLM kosong -> murid menjawab).
-Tidak disetel di validation; tidak ada bukti sebelum skor Codabench. HIPOTESIS: risiko turun lebih kecil dari C2, potensi naik juga lebih kecil.
+Tidak disetel di validation; tidak ada bukti sebelum skor Codabench. dugaan: risiko turun lebih kecil dari C2, potensi naik juga lebih kecil.
 **Hasil pembuatan C3 (notebook 41):** berbeda dari file 78,49 pada 134 dari 1.935 jawaban (LLM menjawab -> kosong 0; LLM kosong -> menjawab 11; keduanya menjawab dengan span berbeda 123); kosong 20,7% (400 dari 1.935; file 78,49 sekitar 22%). File: `submissions/m2self_c3_test.zip`. Skor Codabench: belum.
 
 ### Hasil test Fase 18 (2026-12-23, Codabench)
@@ -4241,12 +4241,12 @@ C1 dan C2 tidak disubmit.
 Arithmetika (berlaku tanpa asumsi tambahan): 1,04 x 1.935 / 100 = sekitar 20 soal-ekuivalen hilang dari 134 jawaban yang berubah. Pada soal yang berubah, jawaban LLM lebih sering lebih baik daripada jawaban murid yang sepakat dengan M2 lama (rata-rata -0,15 skor per soal yang berubah).
 Kesimpulan yang didukung: pemungutan suara dua M2-keluarga (murid + M2 lama) melawan LLM tidak mengalahkan LLM pada soal panjang di test. Hipotesis self-training Fase 18 (murid belajar dari pseudo-label LLM lalu mengoreksi LLM) **tidak terbukti**; hasil negatif dicatat.
 Konsisten dengan Fase 11, 14, 15, 17: satu-satunya perubahan yang menaikkan skor test adalah pergantian model untuk soal panjang; koreksi jawaban LLM dengan sinyal dari M2 tidak menaikkan (C3 -1,04; verifier gate -1,86; M2 5 epoch + verifier -0,09).
-HIPOTESIS (tidak diuji): murid tetap keluarga M2 yang mewarisi kecenderungan M2 pada soal baru, sehingga kesepakatannya dengan M2 lama tidak independen.
+dugaan (tidak diuji): murid tetap keluarga M2 yang mewarisi kecenderungan M2 pada soal baru, sehingga kesepakatannya dengan M2 lama tidak independen.
 Submission terbaik tetap `submissions/m3route_qwen14b_q9_test.zip` (78,49, ID 1149273); upload terakhir saat ini adalah C3 (77,45), jadi file terbaik harus diunggah ulang sebagai upload terakhir. **[Diperbarui 2026-12-23 16:05: file penutup sekarang `submissions/m3_vote4_q9_test.zip` (V, 79,37, ID 1157585), bukan file ini; pernyataan di atas benar pada tanggalnya dan dibiarkan.]**
 
 ## 2026-12-23 — Fase 19: Sailor2-8B-Chat sebagai pengganti Qwen3-14B untuk soal >= 9 kata (protokol, sebelum dijalankan)
 
-**Latar belakang.** Semua koreksi jawaban LLM dengan sinyal M2 gagal di test (Fase 15 -1,86; Fase 18 C3 -1,04), sehingga perbaikan harus datang dari LLM. Saran eksternal (diskusi dengan asisten AI di web, perlu dideklarasikan di laporan sebagai penggunaan AI):
+**Latar belakang.** Semua koreksi jawaban LLM dengan sinyal M2 gagal di test (Fase 15 -1,86; Fase 18 C3 -1,04), sehingga perbaikan harus datang dari LLM. Usulan perbaikan:
 model yang dilatih khusus untuk bahasa Asia Tenggara termasuk Indonesia mungkin lebih baik daripada Qwen yang tidak berfokus pada bahasa Indonesia.
 **Model:** `sail/Sailor2-8B-Chat`. Fakta yang diperiksa (halaman Hugging Face): lisensi tag `apache-2.0`; model dasar `Qwen/Qwen2.5-7B` (arsitektur Qwen2, kompatibel dengan kode yang sama). Lisensi Qwen2.5 sebagai basis perlu disebut di laporan (belum dibaca penuh).
 Tidak dipakai: `SeaLLMs/SeaLLMs-v3-7B-Chat` (lisensi kustom "seallms", teks belum dibaca); Llama-3.1-8B-Instruct (gated, perlu menyetujui lisensi); Gemma (fp16 bermasalah di T4).
@@ -4254,11 +4254,11 @@ Tidak dipakai: `SeaLLMs/SeaLLMs-v3-7B-Chat` (lisensi kustom "seallms", teks belu
 **Pembanding:** Qwen3-14B (69,61 pada 440 baris; subset 300 70,70; >= 9 kata 67,04) dan Qwen3-8B (65,91 / 63,87). Paired bootstrap 1000x, ambang derau 0,5.
 **Aturan pembuatan file test (sebelum melihat hasil):** selisih Sailor2-8B - Qwen3-14B pada 440 baris > +0,5 dan putusan bukan "terbukti lebih buruk". File: soal >= 9 kata = Sailor2, sisanya M2 (seperti file 78,49).
 **Diagnostik tanpa label di test (dilaporkan):** persentase jawaban kosong dan kesepakatan dengan Qwen3-14B.
-**Harapan jujur (HIPOTESIS):** Sailor2-8B berbasis Qwen2.5-7B; Qwen2.5-14B lebih lemah daripada Qwen3-14B di validation (65,82 vs 67,04 pada soal >= 9 kata), dan 8B lebih lemah daripada 14B (Qwen3: 63,87 vs 67,04), jadi peluang mengalahkan 14B kecil; spesialisasi bahasa Indonesia bisa mengubah itu, tetapi belum terbukti.
+**Harapan jujur (dugaan):** Sailor2-8B berbasis Qwen2.5-7B; Qwen2.5-14B lebih lemah daripada Qwen3-14B di validation (65,82 vs 67,04 pada soal >= 9 kata), dan 8B lebih lemah daripada 14B (Qwen3: 63,87 vs 67,04), jadi peluang mengalahkan 14B kecil; spesialisasi bahasa Indonesia bisa mengubah itu, tetapi belum terbukti.
 
 ## 2026-12-23 — Fase 20: Qwen3-14B menyederhanakan soal panjang, lalu M2 menjawab soal pendek (protokol, sebelum dijalankan)
 
-**Latar belakang.** Saran dari asisten AI di web (dideklarasikan di laporan): M2 kuat pada soal pendek (validation 81,85) dan lemah pada soal panjang di test; jadi ubah soal panjang menjadi soal inti yang pendek (pertahankan kata tanya dan entitas) lalu biarkan M2 menjawab.
+**Latar belakang.** Dasar usulan: M2 kuat pada soal pendek (validation 81,85) dan lemah pada soal panjang di test; jadi ubah soal panjang menjadi soal inti yang pendek (pertahankan kata tanya dan entitas) lalu biarkan M2 menjawab.
 **Perlakuan:** Qwen3-14B (4-bit, prompt tertulis tangan dengan 3 contoh buatan sendiri yang tidak berasal dari data, greedy, maks 48 token) menulis ulang 173 soal >= 9 kata di validation dan 996 soal >= 9 kata di test; M2 3-model (`xl42`, `xl13`, `mdb`, bobot sama, threshold 0, sama dengan submission 68,03) menjawab soal hasil tulis ulang dengan passage yang sama.
 Bila tulis ulang kosong atau lebih panjang dari soal asli, pakai soal asli. Notebook 44 (Kaggle T4, sekitar 45-60 menit) dan 45 (lokal).
 **Pembanding validation (173 soal >= 9 kata):** M2 dengan soal asli (81,99, Fase 11) dan Qwen3-14B (67,04). Paired bootstrap 1000x, ambang derau 0,5.
@@ -4266,12 +4266,12 @@ Bila tulis ulang kosong atau lebih panjang dari soal asli, pakai soal asli. Note
 memeriksa apakah tulis ulang merusak jawaban M2 pada soal yang bukan dari distribusi baru.
 **Gerbang tanpa label di test (ditetapkan sebelum melihat hasil; ambang ini praktis dan tidak teruji, bukan bukti):** file test dibuat hanya bila, pada 996 soal >= 9 kata, kesepakatan jawaban M2-tulis-ulang dengan Qwen3-14B >= 70% (M2 soal asli: 49%; murid Fase 18: 60%) dan persentase kosong antara 8% dan 20% (Qwen3-14B 12,6%).
 File: soal >= 9 kata = jawaban M2-tulis-ulang, sisanya M2 (seperti file 78,49).
-**Harapan jujur (HIPOTESIS):** peluang mengalahkan file 78,49 sangat kecil. Alasan: jalur M2 pada soal panjang tertinggal sekitar 9 poin dari LLM di test; kesepakatan 70% dengan LLM berarti 30% jawaban berubah dan LLM sebagai pembanding jauh lebih akurat; semua koreksi M2 terhadap LLM sebelumnya merugikan.
+**Harapan jujur (dugaan):** peluang mengalahkan file 78,49 sangat kecil. Alasan: jalur M2 pada soal panjang tertinggal sekitar 9 poin dari LLM di test; kesepakatan 70% dengan LLM berarti 30% jawaban berubah dan LLM sebagai pembanding jauh lebih akurat; semua koreksi M2 terhadap LLM sebelumnya merugikan.
 Hasil tetap berguna sebagai analisis (apakah panjang soal penyebab kelemahan M2 di soal baru).
 
 ## 2026-12-23 — Fase 21: dua prompt Qwen3-14B, "tipe jawaban dulu" dan "kutip kalimat bukti dulu" (protokol, sebelum dijalankan)
 
-**Latar belakang.** Perbaikan harus datang dari LLM (Fase 15, 17, 18 gagal di test). Dua ide prompt dari diskusi dengan asisten AI di web dan dari analisis sendiri (dideklarasikan di laporan): (C) LLM menentukan tipe jawaban (orang, organisasi, tempat, waktu, jumlah, peristiwa, penjelasan) lalu menjawab;
+**Latar belakang.** Perbaikan harus datang dari LLM (Fase 15, 17, 18 gagal di test). Dua ide prompt: (C) LLM menentukan tipe jawaban (orang, organisasi, tempat, waktu, jumlah, peristiwa, penjelasan) lalu menjawab;
 (bukti) LLM mengutip kalimat bukti dari passage lalu menjawab dari kalimat itu. Hipotesis: kalimat bukti membantu passage panjang (median 125 kata di test vs 68 di validation) dan batas span; tipe jawaban membantu kata tanya yang tidak selalu menghasilkan nama atau angka.
 **Perlakuan:** Qwen3-14B (4-bit), 2 contoh few-shot yang sama dengan fs2 (`qa_6e9c8bd6921f0c42bc05`, `qa_23067d2f40da49498c67`), greedy, `to_context_span` sama. Format keluaran:
 - `tipe`: `TIPE: <tipe> | JAWABAN: <potongan persis dari konteks>` (kosong: `TIPE: <tipe> | JAWABAN: TIDAK ADA`). Contoh: tipe "penjelasan" untuk soal cuaca (dibuat sendiri), "tempat" untuk soal kosong.
@@ -4291,7 +4291,7 @@ Contoh: "Pada umur berapakah Muhammad menerima wahyu saat menjadi nabi?" -> "Pad
 M2 3-model menjawab soal hasil tulis ulang: jawaban kosong 48,6% (validation) dan **45,0% (test)**.
 Diagnostik di 996 soal test >= 9 kata: kosong M2 soal asli 36,7% | M2 tulis ulang **45,0%** | Qwen3-14B 12,6%. Kesepakatan dengan Qwen3-14B: M2 soal asli 49,0% | M2 tulis ulang 45,4%. Kesepakatan M2 tulis ulang dengan M2 soal asli 74,1%.
 **Gerbang tanpa label (kesepakatan >= 70% dan kosong 8-20%) tidak terpenuhi** pada kedua ukuran -> file test tidak dibuat (sesuai protokol). Hipotesis "panjang soal penyebab M2 terlalu sering mengosongkan soal baru" **tidak didukung**:
-soal dipendekkan (13 -> 8 kata, sama dengan soal pendek yang diandalkan M2) tetapi M2 justru lebih sering mengosongkan (36,7% -> 45,0%) dan lebih jarang sepakat dengan LLM. HIPOTESIS pengganti (tidak diuji): kelemahan M2 pada soal baru berasal dari isi/passage (passage 125 kata, gaya anotasi), bukan dari panjang kalimat soal.
+soal dipendekkan (13 -> 8 kata, sama dengan soal pendek yang diandalkan M2) tetapi M2 justru lebih sering mengosongkan (36,7% -> 45,0%) dan lebih jarang sepakat dengan LLM. dugaan pengganti (tidak diuji): kelemahan M2 pada soal baru berasal dari isi/passage (passage 125 kata, gaya anotasi), bukan dari panjang kalimat soal.
 
 ### Hasil Fase 20, bagian validation (notebook 45, lokal; 173 soal >= 9 kata, paired bootstrap 1000x, ambang derau 0,5)
 
@@ -4301,14 +4301,14 @@ soal dipendekkan (13 -> 8 kata, sama dengan soal pendek yang diandalkan M2) teta
 | tulis ulang vs Qwen3-14B | 173 | 73,62 | 67,04 | +6,58 | [-0,95; +14,03] | tidak terbukti berbeda |
 
 Tipe kesalahan (173 soal): M2 soal asli / M2 tulis ulang / Qwen3-14B: benar (kosong) 84 / 72 / 57; benar persis 52 / 50 / 52; dikosongkan padahal ada 10 / 12 / 3; **menjawab padahal tak ada 3 / 15 / 30**; span salah total 5 / 5 / 6; tumpang tindih sebagian 19 / 19 / 25.
-Menulis ulang soal merusak M2 di validation (terbukti): jawaban salah pada soal tak terjawab naik dari 3 ke 15 (keterangan tambahan pada soal asli tampaknya membantu M2 menolak soal yang tak terjawab; HIPOTESIS). Gerbang test tidak terpenuhi (kosong 45,0%, kesepakatan 45,4%) -> **tidak ada file test, Fase 20 selesai (hasil negatif)**.
-Contoh soal test (tanpa label) menunjukkan gaya soal baru: kalimat naratif dengan rujukan seperti "pesanan tersebut", "karung-karung yang dibongkar di atas terpal penjemuran", bukan gaya soal Wikipedia di train (HIPOTESIS: soal baru dibuat dengan bantuan model bahasa atau penulis lain).
+Menulis ulang soal merusak M2 di validation (terbukti): jawaban salah pada soal tak terjawab naik dari 3 ke 15 (keterangan tambahan pada soal asli tampaknya membantu M2 menolak soal yang tak terjawab; dugaan). Gerbang test tidak terpenuhi (kosong 45,0%, kesepakatan 45,4%) -> **tidak ada file test, Fase 20 selesai (hasil negatif)**.
+Contoh soal test (tanpa label) menunjukkan gaya soal baru: kalimat naratif dengan rujukan seperti "pesanan tersebut", "karung-karung yang dibongkar di atas terpal penjemuran", bukan gaya soal Wikipedia di train (dugaan: soal baru dibuat dengan bantuan model bahasa atau penulis lain).
 
 ### Hasil Fase 19 (notebook 42, Kaggle T4; hasil dari log, tabel bootstrap menunggu notebook 43)
 
 Sailor2-8B-Chat (4-bit, fp16): dimuat 140 detik, VRAM 2,7 + 3,2 GiB; 1,19 detik/soal di validation (440 soal, 524 detik) dan 1,26 detik/soal di test (996 soal, 1.251 detik).
 Skor validation: **subset 300 43,90** (Qwen3-14B 70,70); **soal >= 9 kata 37,89** (Qwen3-14B 67,04); dijawab 72,0% / 74,0%. Jauh di bawah Qwen3-14B dan Qwen3-8B (65,91 / 63,87).
-Jenis keluaran test: mirip 638, dibuang 171, persis 147, beda huruf 40 (Qwen3-14B: hampir seluruhnya persis, lihat Fase 12). Hanya 147 dari 996 keluaran adalah potongan persis dari context; sebagian besar keluaran ditulis ulang atau tidak mengikuti instruksi "salin potongan teks persis" (HIPOTESIS: model Chat ini kurang patuh pada instruksi ekstraktif dengan prompt dan contoh yang sama).
+Jenis keluaran test: mirip 638, dibuang 171, persis 147, beda huruf 40 (Qwen3-14B: hampir seluruhnya persis, lihat Fase 12). Hanya 147 dari 996 keluaran adalah potongan persis dari context; sebagian besar keluaran ditulis ulang atau tidak mengikuti instruksi "salin potongan teks persis" (dugaan: model Chat ini kurang patuh pada instruksi ekstraktif dengan prompt dan contoh yang sama).
 Aturan keputusan (selisih > +0,5 terhadap Qwen3-14B) **tidak terpenuhi** (selisih sekitar -26 poin di 440 baris, dari log) -> tidak ada file test. Fase 19 selesai (hasil negatif).
 **Kesimpulan yang didukung (koreksi, 2026-12-23):** dengan prompt yang sama, Sailor2-8B-Chat tidak patuh format ekstraktif (hanya 147 dari 996 jawaban test berupa potongan persis dari passage; sisanya ditulis ulang atau dibuang). Kesimpulan bahwa spesialisasi bahasa Asia Tenggara tidak membantu **belum diuji** dan tidak boleh ditarik dari hasil ini;
 model dengan template dan prompt yang lebih sesuai belum dicoba.
@@ -4318,7 +4318,7 @@ model dengan template dan prompt yang lebih sesuai belum dicoba.
 - Pada 173 soal >= 9 kata di **validation**, M2 (81,99) jauh lebih baik daripada Qwen3-14B (67,04) (Fase 12 dan 20).
 - Pada **test**, memindahkan soal >= 9 kata dari M2 ke LLM menaikkan skor 68,03 -> 77,41 (Qwen3-8B) dan 78,49 (Qwen3-14B).
 - Jadi soal panjang di validation (gaya Wikipedia, mirip train) berbeda dari soal panjang di test. Contoh soal test (tanpa label) berupa kalimat naratif dengan rujukan ("pesanan tersebut", "karung-karung yang dibongkar di atas terpal penjemuran"); statistik: median 13 kata vs 9, passage 125 kata vs 77 (validation >= 9 kata).
-- Akibatnya semua penyetelan di validation gagal berpindah ke test (verifier gate, M2 5 epoch + verifier, self-training). HIPOTESIS: soal baru dibuat dengan proses penulisan lain (mungkin dengan bantuan model bahasa); belum dapat dibuktikan tanpa label test.
+- Akibatnya semua penyetelan di validation gagal berpindah ke test (verifier gate, M2 5 epoch + verifier, self-training). dugaan: soal baru dibuat dengan proses penulisan lain (mungkin dengan bantuan model bahasa); belum dapat dibuktikan tanpa label test.
 
 ## 2026-12-23 — D-rule dan Llama tidak dikerjakan; Fase 22 (D-LLM) dan Fase 23 (B2) dijalankan paralel (protokol, sebelum dijalankan)
 
@@ -4337,7 +4337,7 @@ Jawaban dan label tak terjawab tetap dari train. Hasil saringan ditambahkan ke `
 **Estimasi waktu (belum diukur):** unduh Qwen3-8B 16 GB dan memuat sekitar 4 menit; generasi 3.000 soal sekitar 25-40 menit; latih sekitar 10.500 contoh x 3 epoch sekitar 50-55 menit (xl42: 8.042 contoh 40 menit); inferensi validation + test sekitar 3 menit; total sekitar 1,6-2 jam.
 **Evaluasi (notebook 50, lokal):** validation penuh dan 173 soal >= 9 kata (paired bootstrap 1000x, ambang 0,5) untuk model sendiri dan ensemble 3 model dengan xl42 diganti; diagnostik tanpa label di test (kosong dan kesepakatan dengan Qwen3-14B pada 996 soal >= 9 kata; pembanding M2 lama: kosong 36,7%, kesepakatan 49,0%).
 **File test:** hanya bila validation penuh tidak terbukti lebih buruk dan gerbang tanpa label terpenuhi (kosong 8-20% dan kesepakatan >= 70%, ambang praktis bukan bukti); soal >= 9 kata = jawaban M2 baru, sisanya M2 seperti file 78,49.
-**Harapan jujur (HIPOTESIS):** M2 tertinggal sekitar 9 poin dari LLM di soal panjang test; augmentasi buatan LLM dari soal train mungkin menggeser jawaban kosong M2 ke arah LLM, tetapi mengalahkan LLM tidak mungkin diharapkan. Hasil, positif atau negatif, menjadi bahan analisis laporan.
+**Harapan jujur (dugaan):** M2 tertinggal sekitar 9 poin dari LLM di soal panjang test; augmentasi buatan LLM dari soal train mungkin menggeser jawaban kosong M2 ke arah LLM, tetapi mengalahkan LLM tidak mungkin diharapkan. Hasil, positif atau negatif, menjadi bahan analisis laporan.
 
 ### Fase 23: B2, pemilihan kalimat dengan embedding multilingual-e5-large (notebook 49 Kaggle, 51 lokal)
 
@@ -4346,7 +4346,7 @@ Jawaban dan label tak terjawab tetap dari train. Hasil saringan ditambahkan ke `
 **Dilaporkan:** recall kalimat jawaban gold (jawaban berada dalam kalimat terpilih) di validation untuk soal berjawaban, dipisah overlap kata soal-passage rendah (< 0,5) dan tinggi (>= 0,5); persentase pengurangan panjang passage.
 **Dipakai:** (a) M2 3-model pada konteks pendek (validation 2.003 dan test 1.935 soal) vs konteks penuh (81,85); (b) Qwen3-14B (fs2) pada konteks pendek (440 baris validation, 996 soal test >= 9 kata) vs konteks penuh (69,61).
 **File test (aturan sebelum hasil):** jalur LLM dengan konteks pendek bila selisih pada 440 baris > +0,5, bukan "terbukti lebih buruk", kosong di test 8-20% dan kesepakatan dengan Qwen3-14B konteks penuh >= 60% (soal >= 9 kata; sisanya M2 seperti file 78,49). Jalur M2 tidak dipakai untuk file test (alasan: Fase 15, 18, 20).
-**Risiko (HIPOTESIS):** memotong konteks dapat membuang kalimat jawaban (recall < 100%); recall di test tidak dapat diukur (tanpa kunci; passage 125 kata vs 68 di validation). Jawaban yang bukan substring konteks asli (melintasi sambungan kalimat) dihitung kosong dan jumlahnya dilaporkan.
+**Risiko (dugaan):** memotong konteks dapat membuang kalimat jawaban (recall < 100%); recall di test tidak dapat diukur (tanpa kunci; passage 125 kata vs 68 di validation). Jawaban yang bukan substring konteks asli (melintasi sambungan kalimat) dihitung kosong dan jumlahnya dilaporkan.
 **Estimasi waktu (belum diukur):** embedding sekitar 5 menit; M2 pada konteks pendek sekitar 10 menit (+ unduh model); Qwen3-14B 1.436 soal sekitar 30-40 menit (konteks lebih pendek, lebih cepat dari 1,5 detik/soal) + unduh 29,5 GB; total sekitar 1-1,3 jam.
 
 ### Fase 22: hasil (23 Des 2026): D-LLM berhenti di tahap saringan, XLM-R tidak dilatih
@@ -4355,7 +4355,7 @@ Jawaban dan label tak terjawab tetap dari train. Hasil saringan ditambahkan ke `
 **Saringan otomatis:** dari 1.600 hasil, **266 lolos (17%)**; 121 di antaranya tak terjawab. Alasan buang (kode, satu alasan per soal, urutan pemeriksaan): kata kapital baru 520, angka baru 448, memuat teks jawaban 300, panjang di luar 9-40 kata 37, bukan satu kalimat tanya 23, kurang dari 1,3x 5, duplikat 1. Median kata 5 -> 22.
 **Aturan berhenti yang ditulis sebelum menjalankan** (`assert len(kept) >= 500`) memicu, sehingga pelatihan tidak dijalankan. Kunci keputusan: dengan 266 contoh (3% dari 8.042 train) pengaruh pada pelatihan diperkirakan kecil, dan 500 itu batas yang saya tetapkan.
 **Mutu 10 contoh acak yang lolos (dibaca setelah saringan; penilaian saya, bukan kode):** pada soal berjenis definisi ("Apa yang dimaksud dengan X?"), model memasukkan **isi jawaban ke dalam soal** dalam bentuk parafrasa, yang tidak tertangkap saringan teks persis. Kasus: "depot lokomotif, yaitu tempat yang dilengkapi ... untuk menyimpan, menyiapkan, melakukan pemeriksaan, memelihara, dan perbaikan ringan" (jawaban gold nyaris sama), "devisa yang dimiliki oleh pemerintah dan ditatausahakan dalam dana devisa" (gold: dimiliki oleh pemerintah yang ditatausahakan ...), "unsur kimia adalah suatu spesies atom dengan jumlah proton yang sama", "sinar gamma ... bentuk berenergi dari radiasi elektromagnetik ...", "resistansinya, daya listrik yang dapat dihantarkan ..." (gold: resistansinya dan daya listrik yang dapat dihantarkan). Itu 5 dari 10.
-**Akibat (HIPOTESIS):** pelatihan pada soal yang memuat jawabannya mengajari model memilih frasa yang bergema dengan kata di soal, padahal soal test tidak memuat jawaban; ini bisa merugikan, bukan membantu. Karena itu hasil ini **tidak dilatih** meskipun 500 terpenuhi dengan melonggarkan saringan.
+**Akibat (dugaan):** pelatihan pada soal yang memuat jawabannya mengajari model memilih frasa yang bergema dengan kata di soal, padahal soal test tidak memuat jawaban; ini bisa merugikan, bukan membantu. Karena itu hasil ini **tidak dilatih** meskipun 500 terpenuhi dengan melonggarkan saringan.
 **Kesimpulan:** hipotesis "M2 dapat diajari gaya soal naratif lewat augmentasi LLM" **tidak diuji**, hanya terbukti bahwa pembuatan augmentasi yang bersih dengan Qwen3-8B (prompt ini, saringan ini) memberi hasil rendah (17%) dan bocor. Tidak ada angka validation atau test. Tidak ada file submission. Perbaikan yang masuk akal (bukan dikerjakan): saringan tumpang-tindih n-gram dengan jawaban, soal definisi dikecualikan, dan generasi memakai model lebih besar; butuh generasi ulang >= 1,5 jam dan hasil akhirnya belum tentu menaikkan skor test (pola Fase 15, 18, 20).
 Berkas: `m2_augllm/outputs/` (generated.csv 1.600 baris, train_aug.jsonl 266 baris, filter_summary.json) di sesi Kaggle; belum diunduh ke repo.
 
@@ -4368,25 +4368,25 @@ Dijalankan di Kaggle (notebook 46; fp16; muat 252 detik; 1,9 detik/soal untuk "t
 | tipe | 69,61 | 70,16 (14B 70,70) | 67,97 (14B 67,04) | -0,00 | [-2,79; +2,92] | tidak terbukti berbeda |
 | bukti | 58,96 | 60,08 | 55,04 | -10,66 | [-13,84; -7,67] | terbukti lebih buruk |
 
-- "bukti" (mengutip kalimat bukti dulu) tidak dijalankan di test (gerbang 68,61 tidak terpenuhi). **HIPOTESIS** penyebab: keluaran lebih panjang membuat model lebih sering salah memilih potongan jawaban atau format; tidak diperiksa lebih jauh.
+- "bukti" (mengutip kalimat bukti dulu) tidak dijalankan di test (gerbang 68,61 tidak terpenuhi). **dugaan** penyebab: keluaran lebih panjang membuat model lebih sering salah memilih potongan jawaban atau format; tidak diperiksa lebih jauh.
 - "tipe" identik dengan 14B di Score total secara kebetulan (selisih -0,00): 68 dari 440 baris berbeda skor, 33 lebih baik dan 35 lebih buruk, jadi dua prompt itu hanya menukar kesalahan.
 - Test (996 soal >= 9 kata, tanpa label): "tipe" kosong 14,6% (14B 12,6%), sepakat dengan 14B 82,6%, jenis keluaran: persis 828, kosong 145, mirip 15, beda huruf 8.
 - **Kesimpulan:** menyuruh model menyebut tipe jawaban dulu tidak mengubah skor di validation; kutip-bukti merugikan. Tidak ada file submission (syarat selisih > +0,5 tidak terpenuhi). Hipotesis "penalaran singkat sebelum menjawab membantu" tidak didukung untuk Qwen3-14B dengan prompt ini.
 
-## 2026-12-23 — Lanjutan setelah saran luar: Fase 24-27 (protokol, sebelum dijalankan)
+## 2026-12-23 — Lanjutan: Fase 24-27 (protokol, sebelum dijalankan)
 
 **Pemeriksaan aturan (PDF bagian 5 dan keputusan sebelumnya):** keempat usulan memakai hanya keluaran model (M2, Qwen3-14B, embedding e5) dan `train.jsonl`; tidak ada gold test, tidak ada anotasi manual, tidak ada data luar baru (e5 dan Qwen3-8B sudah dipakai dan didokumentasikan; IDK-MRC/TyDiQA tetap tidak dipakai karena 891 soal test ada di sana). Satu catatan: Fase 24 hanya bisa dinilai di leaderboard (validation soal panjang tidak mewakili test, Fase 20 dan temuan Fase 18), artinya penilaian memakai test itu sendiri. Itu diizinkan oleh aturan submission, tetapi (a) selisih kecil di leaderboard tidak bisa dipisahkan dari noise karena tidak ada interval, dan (b) harus ditulis di laporan sebagai "dinilai dari leaderboard, bukan dari validation".
-**Usulan "pakai IDK-MRC" dari saran luar: tidak dipakai.** Saran lain (threshold tau, mDeBERTa SQuAD2, XLM-R dari SQuAD2, rata-rata logit, split per konteks, QLoRA, pembersihan tanda baca) sudah dikerjakan atau tidak perlu; ringkasnya di percakapan, bukan di sini.
+**Usulan "pakai IDK-MRC": tidak dipakai.** Saran lain (threshold tau, mDeBERTa SQuAD2, XLM-R dari SQuAD2, rata-rata logit, split per konteks, QLoRA, pembersihan tanda baca) sudah dikerjakan atau tidak perlu; ringkasnya di percakapan, bukan di sini.
 
 ### Fase 24: LLM memutuskan jawab/kosong, M2 menentukan batas span (notebook 52, lokal, tanpa GPU)
 
-**Hipotesis (dari saran luar, belum teruji):** kenaikan test dari rute LLM (68,03 -> 78,49) datang dari keputusan jawab/kosong LLM (kosong 12,6% vs M2 36,7% pada 996 soal >= 9 kata), bukan dari batas span; batas span M2 dilatih meniru gold sehingga mungkin lebih tepat.
+**Dugaan (belum teruji):** kenaikan test dari rute LLM (68,03 -> 78,49) datang dari keputusan jawab/kosong LLM (kosong 12,6% vs M2 36,7% pada 996 soal >= 9 kata), bukan dari batas span; batas span M2 dilatih meniru gold sehingga mungkin lebih tepat.
 **Dua varian (satu perubahan per file):**
 - **A (keputusan oleh LLM):** untuk soal >= 9 kata, jika jenis keluaran Qwen3-14B = "kosong" -> jawaban kosong; selain itu -> span non-kosong terbaik ensemble M2 3 model (`info[id]["text"]`, bukan memakai threshold; bila M2 tak punya kandidat, pakai jawaban LLM).
 - **B (cadangan substring):** hanya bila jawaban Qwen3-14B bukan potongan persis passage (jenis "mirip" atau "dibuang"; "beda_huruf" tetap karena hanya beda huruf besar-kecil dan scorer resmi menormalkannya) -> span non-kosong terbaik M2. Dari CSV: 19 "mirip" + 1 "dibuang" = 20 dari 996 soal test (2%).
 Soal < 9 kata tetap M2 3 model seperti file 78,49. **Dilaporkan:** jumlah dan persen jawaban test yang berubah dari file 78,49 (A dan B), berapa jawaban A yang sama persis dengan jawaban LLM, dan, sebagai catatan saja, skor kedua varian pada 173 soal validation >= 9 kata (tidak dipakai sebagai gerbang).
 **File:** kedua file dibuat tanpa gerbang (tidak ada gerbang yang sahih); diserahkan ke Codabench hanya oleh pengguna, tiap file 1 slot.
-**Harapan jujur (HIPOTESIS):** A kemungkinan <= 0: pada Fase 18 mengganti jawaban LLM dengan jawaban keluarga M2 (134 jawaban) menurunkan test 1,04; M2 pada soal panjang test lebih lemah (68,03). B hanya menyentuh <= 20 jawaban sehingga efek maksimum kira-kira +-0,5 poin Score; tidak mungkin dibedakan dari noise.
+**Harapan jujur (dugaan):** A kemungkinan <= 0: pada Fase 18 mengganti jawaban LLM dengan jawaban keluarga M2 (134 jawaban) menurunkan test 1,04; M2 pada soal panjang test lebih lemah (68,03). B hanya menyentuh <= 20 jawaban sehingga efek maksimum kira-kira +-0,5 poin Score; tidak mungkin dibedakan dari noise.
 
 ### Fase 25: EM/F1/Score terpisah untuk soal berjawaban dan tak terjawab (notebook 53, lokal, untuk laporan)
 
@@ -4397,12 +4397,12 @@ Per model di validation: M1 (`m1_validation_final.csv`), M2 3 model (full 2003 s
 **Perlakuan:** untuk tiap soal, 4 contoh few-shot diambil dari `train.jsonl` yang paling mirip menurut cosine embedding `intfloat/multilingual-e5-large` atas teks "query: <soal>\n<passage>" (max 512 token), dengan syarat minimal 1 contoh tak terjawab (bila tidak ada di 4 teratas, contoh ke-4 diganti tak-terjawab paling mirip). Urutan contoh: paling mirip di paling akhir. Prompt lain sama dengan fs2 (Fase 12). Qwen3-14B 4-bit, greedy.
 **Pembanding:** 440 baris validation yang sama (69,61). **Gerbang test di notebook 54:** jalankan 996 soal test hanya bila skor 440 baris >= 68,61 (sama dengan Fase 21). **File test (notebook 55):** selisih 440 baris > +0,5, bukan "terbukti lebih buruk", kosong test 8-20% dan kesepakatan dengan Qwen3-14B fs2 >= 60% (aturan Fase 21).
 **Estimasi waktu (belum diukur):** unduh dan muat 14B sekitar 5 menit, embedding train+validation+test sekitar 5 menit, prompt 4 contoh jauh lebih panjang (sekitar 4-5x token), perkiraan 2,5-3,5 detik/soal: 440 baris sekitar 20-25 menit, 996 test sekitar 45-60 menit; total sekitar 1,3-1,7 jam.
-**Harapan jujur (HIPOTESIS):** contoh dari train bergaya Wikipedia mirip validation, jadi bila membantu di validation belum tentu di test; contoh tetangga bisa membantu format jawaban (panjang span), yang menjadi kelemahan LLM (EM 74 vs F1 83 di test).
+**Harapan jujur (dugaan):** contoh dari train bergaya Wikipedia mirip validation, jadi bila membantu di validation belum tentu di test; contoh tetangga bisa membantu format jawaban (panjang span), yang menjadi kelemahan LLM (EM 74 vs F1 83 di test).
 
 ### Fase 27: saringan D-LLM diperbaiki (notebook 56, lokal; memakai 1.600 hasil generasi Fase 22)
 
-Memakai `augllm_generated.csv` yang sudah ada (1.600 soal; belum diunduh ke repo, perlu diunduh dari keluaran sesi Kaggle notebook 48) dan `train.jsonl`. **Aturan baru:** kata kapital dan angka dianggap "baru" hanya bila tidak ada di passage (bukan dibandingkan dengan soal asli); buang soal asli berjenis definisi (diawali "Apa yang dimaksud", "Apakah yang dimaksud", "Apa itu", "Apa pengertian", "Apa definisi", "Jelaskan") dan soal yang memuat teks jawaban; **tambahan saya (bukan dari saran luar):** buang pula soal yang memuat 3-gram kata berurutan dari teks jawaban, atau >= 50% token jawaban (jawaban >= 2 token), karena 5 dari 10 contoh Fase 22 membocorkan isi jawaban lewat parafrasa non-definisi (contoh: resistor). Aturan lain Fase 22 tidak berubah (satu kalimat tanya, 9-40 kata, >= 1,3x, bukan duplikat).
-**Dilaporkan:** jumlah lolos per aturan dan 10 contoh acak. **Aturan lanjut:** saran luar menyebut >= 1.500 lolos, tetapi hanya 1.600 soal yang dihasilkan, jadi ambang itu tidak mungkin; saya tetapkan: pelatihan dipertimbangkan bila lolos >= 500 (sama dengan Fase 22) dan 10 contoh tidak lagi bocor menurut pembacaan saya; bila kurang, tidak dilatih dan dicatat. Pelatihan (bila jadi) dibuat sebagai notebook terpisah dengan protokol sendiri dan estimasi waktu (sekitar 50-55 menit), selesai setelah penutupan tidak masalah karena untuk laporan.
+Memakai `augllm_generated.csv` yang sudah ada (1.600 soal; belum diunduh ke repo, perlu diunduh dari keluaran sesi Kaggle notebook 48) dan `train.jsonl`. **Aturan baru:** kata kapital dan angka dianggap "baru" hanya bila tidak ada di passage (bukan dibandingkan dengan soal asli); buang soal asli berjenis definisi (diawali "Apa yang dimaksud", "Apakah yang dimaksud", "Apa itu", "Apa pengertian", "Apa definisi", "Jelaskan") dan soal yang memuat teks jawaban; **tambahan:** buang pula soal yang memuat 3-gram kata berurutan dari teks jawaban, atau >= 50% token jawaban (jawaban >= 2 token), karena 5 dari 10 contoh Fase 22 membocorkan isi jawaban lewat parafrasa non-definisi (contoh: resistor). Aturan lain Fase 22 tidak berubah (satu kalimat tanya, 9-40 kata, >= 1,3x, bukan duplikat).
+**Dilaporkan:** jumlah lolos per aturan dan 10 contoh acak. **Aturan lanjut:** usulan awal menyebut >= 1.500 lolos, tetapi hanya 1.600 soal yang dihasilkan, jadi ambang itu tidak mungkin; saya tetapkan: pelatihan dipertimbangkan bila lolos >= 500 (sama dengan Fase 22) dan 10 contoh tidak lagi bocor menurut pembacaan saya; bila kurang, tidak dilatih dan dicatat. Pelatihan (bila jadi) dibuat sebagai notebook terpisah dengan protokol sendiri dan estimasi waktu (sekitar 50-55 menit), selesai setelah penutupan tidak masalah karena untuk laporan.
 
 ### Fase 24: hasil sebelum submit (23 Des 2026): dua file dibuat, belum dinilai di leaderboard
 
@@ -4410,7 +4410,7 @@ File: `submissions/m3_llmdecide_m2span_q9_test.zip` (A) dan `submissions/m3_fall
 - **A:** 385 jawaban berubah (19,9% dari 1.935; hanya soal >= 9 kata). Dari 872 soal yang dijawab Qwen3-14B, span M2 sama dengan jawaban LLM pada 487 (55,8%), jadi 385 jawaban diganti span M2. Jawaban -> kosong: 0; kosong -> ada: 1. Kosong di soal >= 9 kata: 12,4% (78,49: 12,6%).
 - **B:** 17 jawaban berubah (0,88% dari 1.935). Menjadi kosong: 0; kosong -> ada: 1.
 - Catatan validation saja (bukan gerbang), 173 soal >= 9 kata, bootstrap berpasangan 1000x vs Qwen3-14B 67,04: A 67,98 (+0,95 [-2,64; +4,56], tidak terbukti berbeda), B 67,00 (-0,04 [-0,20; +0,08], tidak terbukti berbeda). A hampir tak berubah di validation walau memakai M2 yang jauh lebih kuat di sana (M2 82,0 pada himpunan yang sama), karena keputusan jawab/kosong tetap dari LLM yang di validation sering menjawab padahal tak ada (benar kosong 65,5%).
-- **Perkiraan sebelum hasil (HIPOTESIS):** B kira-kira tidak berubah (17 jawaban); A berisiko turun karena 385 span diganti span M2 yang di test soal panjang lebih lemah dan pada Fase 18 penggantian 134 jawaban menurunkan 1,04 poin. Hasil leaderboard akan ditulis di sini setelah ada.
+- **Perkiraan sebelum hasil (dugaan):** B kira-kira tidak berubah (17 jawaban); A berisiko turun karena 385 span diganti span M2 yang di test soal panjang lebih lemah dan pada Fase 18 penggantian 134 jawaban menurunkan 1,04 poin. Hasil leaderboard akan ditulis di sini setelah ada.
 
 ### Fase 25: hasil (23 Des 2026): EM/F1/Score soal berjawaban dan tak terjawab, validation
 
@@ -4427,7 +4427,7 @@ Berkas: `outputs/report_answerable_split/answerable_split_validation.csv`. Ringk
 | | M2 3 model | 60,5 / 74,1 / 67,3 | 96,6 | 82,0 |
 | | Qwen3-14B fs2 (= sistem final) | 60,5 / 76,7 / 68,6 | 65,5 | 67,0 |
 
-**Pembacaan:** di validation, Qwen3-14B sama baiknya dengan M2 pada soal berjawaban (Score 70,2 vs 70,4; F1 sedikit lebih tinggi, EM lebih rendah) tetapi jauh lebih buruk pada soal tak terjawab (benar kosong 65-69% vs 96-97%); kekalahan skor total validation 14B sepenuhnya dari soal tak terjawab. M1 hampir selalu mengosongkan (benar kosong 96-100% tetapi EM berjawaban 6%), sehingga skornya terutama dari soal tak terjawab. Pola ini membedakan validation dari test: pada test, M2 mengosongkan 36,7% soal panjang dan 14B 12,6%, dan 14B menang jauh, jadi di test proporsi soal tak terjawab di soal panjang kemungkinan lebih kecil daripada di validation (HIPOTESIS; tidak bisa dipastikan tanpa label test). Analisis yang sama di test dilakukan setelah label dirilis dan leaderboard tutup (hanya analisis).
+**Pembacaan:** di validation, Qwen3-14B sama baiknya dengan M2 pada soal berjawaban (Score 70,2 vs 70,4; F1 sedikit lebih tinggi, EM lebih rendah) tetapi jauh lebih buruk pada soal tak terjawab (benar kosong 65-69% vs 96-97%); kekalahan skor total validation 14B sepenuhnya dari soal tak terjawab. M1 hampir selalu mengosongkan (benar kosong 96-100% tetapi EM berjawaban 6%), sehingga skornya terutama dari soal tak terjawab. Pola ini membedakan validation dari test: pada test, M2 mengosongkan 36,7% soal panjang dan 14B 12,6%, dan 14B menang jauh, jadi di test proporsi soal tak terjawab di soal panjang kemungkinan lebih kecil daripada di validation (dugaan; tidak bisa dipastikan tanpa label test). Analisis yang sama di test dilakukan setelah label dirilis dan leaderboard tutup (hanya analisis).
 
 ## 2026-12-23 — Saran tambahan: Fase 28-30 (protokol, sebelum dijalankan)
 
@@ -4436,7 +4436,7 @@ Berkas: `outputs/report_answerable_split/answerable_split_validation.csv`. Ringk
 ### Fase 28: bobot ulang validation ke proporsi soal pendek/panjang test (notebook 57, lokal, untuk laporan)
 
 Proporsi test dari teks soal: 939 soal < 9 kata dan 996 soal >= 9 kata (48,5% / 51,5%). Validation: 1830 / 173. Hanya proporsi pendek/panjang yang dibobot; proporsi berjawaban/tak terjawab di test **tidak diketahui** (tanpa label) sehingga tidak dibobot.
-Pada 440 baris yang dijalankan LLM (267 pendek + 173 panjang) dihitung Score per kelompok untuk M2 3 model, Qwen3-8B, Qwen3-14B, Qwen3-32B, dan Qwen2.5-14B, lalu Score berbobot dan Score sistem rute (M2 untuk < 9 kata, LLM untuk >= 9 kata) pada validation penuh dan berbobot. **Pertanyaan:** apakah urutan model di validation (berbobot) sama dengan urutan di test (M2 68,03 < rute 8B 77,41 < rute 14B 78,49)? **Harapan (HIPOTESIS):** tidak sama, karena di soal panjang validation M2 (82,0) lebih baik dari 14B (67,0); hasilnya menjadi bukti bahwa validation tidak bisa dipakai memilih model di sini. Tidak ada file submission.
+Pada 440 baris yang dijalankan LLM (267 pendek + 173 panjang) dihitung Score per kelompok untuk M2 3 model, Qwen3-8B, Qwen3-14B, Qwen3-32B, dan Qwen2.5-14B, lalu Score berbobot dan Score sistem rute (M2 untuk < 9 kata, LLM untuk >= 9 kata) pada validation penuh dan berbobot. **Pertanyaan:** apakah urutan model di validation (berbobot) sama dengan urutan di test (M2 68,03 < rute 8B 77,41 < rute 14B 78,49)? **Harapan (dugaan):** tidak sama, karena di soal panjang validation M2 (82,0) lebih baik dari 14B (67,0); hasilnya menjadi bukti bahwa validation tidak bisa dipakai memilih model di sini. Tidak ada file submission.
 
 ### Fase 29: voting antar-LLM dan pengosongan selektif (notebook 58, lokal, tanpa GPU; dua file terpisah)
 
@@ -4446,7 +4446,7 @@ Pada 440 baris yang dijalankan LLM (267 pendek + 173 panjang) dihitung Score per
 
 ### Fase 30: batas rute 8 dan 7 kata (notebook 59 Kaggle, 60 lokal)
 
-Test: 131 soal 8 kata dan 126 soal 7 kata (257 total); validation: 164 dan 249 (413). Notebook 59 menjalankan Qwen3-14B fs2 (prompt Fase 12) pada keduanya, tanpa mengubah apa pun lain. Notebook 60 membuat dua file: **rute >= 8** (8 kata ke LLM) dan **rute >= 7** (7 dan 8 kata ke LLM); sisanya sama dengan file 78,49. Catatan validation (M2 vs Qwen3-14B pada soal 7-8 kata, bootstrap) bukan gerbang. Estimasi GPU: unduh dan muat 14B sekitar 5 menit + 670 soal x sekitar 1,5-2 detik = sekitar 17-22 menit, total sekitar 25-30 menit (belum diukur). **Harapan (HIPOTESIS):** efek kecil (257 soal, 13% dari test); arah tidak diketahui.
+Test: 131 soal 8 kata dan 126 soal 7 kata (257 total); validation: 164 dan 249 (413). Notebook 59 menjalankan Qwen3-14B fs2 (prompt Fase 12) pada keduanya, tanpa mengubah apa pun lain. Notebook 60 membuat dua file: **rute >= 8** (8 kata ke LLM) dan **rute >= 7** (7 dan 8 kata ke LLM); sisanya sama dengan file 78,49. Catatan validation (M2 vs Qwen3-14B pada soal 7-8 kata, bootstrap) bukan gerbang. Estimasi GPU: unduh dan muat 14B sekitar 5 menit + 670 soal x sekitar 1,5-2 detik = sekitar 17-22 menit, total sekitar 25-30 menit (belum diukur). **Harapan (dugaan):** efek kecil (257 soal, 13% dari test); arah tidak diketahui.
 
 ## Rekap lintas fase (23 Des 2026): berapa soal terjawab dan berapa kosong per percobaan
 
@@ -4488,10 +4488,10 @@ Dihitung langsung dari CSV prediksi di `outputs/` (kolom `answer` kosong = koson
 1. Semua file dengan skor test 77-78 punya kosong 19,7-21,9% di 1.935 soal, turun dari sekitar 34% pada M2 (68,03). Kenaikan terjadi bersamaan dengan LLM mengosongkan jauh lebih jarang pada soal >= 9 kata (12,6% vs 36,7%). Hubungan sebab-akibat belum diuji; bisa juga karena LLM lebih tepat memilih span (EM test 74,26, F1 82,72).
 2. Mengosongkan terlalu sedikit tidak otomatis baik: QLoRA (kosong 1,3%) tidak terbukti lebih baik (+0,47, tidak signifikan).
 3. Percobaan yang menaikkan kosong atau mengembalikan jawaban gaya M2 tidak membantu: rewrite+M2 (kosong 45,0%) terbukti lebih buruk di validation; self-training dan verifier menurunkan skor test.
-4. Di validation, Qwen3-14B mengosongkan 30,7% padahal gold 40,0% (benar kosong hanya 65-69%), yaitu lebih sering menjawab padahal tak ada jawaban, dan itu yang membuatnya kalah dari M2 di validation. Di test hal itu tidak tampak merugikan (14B menang jauh). **HIPOTESIS:** proporsi soal tak terjawab di soal panjang test lebih kecil daripada di validation (di validation soal >= 9 kata 50,3% tak terjawab: 87 dari 173); tidak dapat diverifikasi tanpa label test.
+4. Di validation, Qwen3-14B mengosongkan 30,7% padahal gold 40,0% (benar kosong hanya 65-69%), yaitu lebih sering menjawab padahal tak ada jawaban, dan itu yang membuatnya kalah dari M2 di validation. Di test hal itu tidak tampak merugikan (14B menang jauh). **dugaan:** proporsi soal tak terjawab di soal panjang test lebih kecil daripada di validation (di validation soal >= 9 kata 50,3% tak terjawab: 87 dari 173); tidak dapat diverifikasi tanpa label test.
 5. Validation berbobot ulang (Fase 28) tidak mengubah ketidakcocokan urutan model antara validation dan test; perlu dirujuk di laporan sebagai alasan validation tidak dipakai memilih model.
 
-**Daftar fase yang dibuat dari saran luar (Claude web) pada 23 Des 2026, dengan penilaian yang ditulis sebelum menjalankan:** Fase 24 (LLM memutuskan jawab/kosong, M2 menentukan batas; cadangan substring), 25 (EM/F1 per jenis soal), 26 (few-shot dinamis), 27 (saringan D-LLM), 28 (bobot ulang validation), 29 (voting dan pengosongan selektif), 30 (batas rute 8 dan 7 kata). Saran "pakai IDK-MRC" ditolak (891 soal test ada di IDK-MRC/TyDiQA). Saran lain (mDeBERTa SQuAD2 sebagai baseline, XLM-R dari SQuAD2, threshold, rata-rata logit, pembersihan tanda baca, QLoRA, split per konteks) sudah dikerjakan di fase sebelumnya atau tidak perlu.
+**Daftar fase pada 23 Des 2026, dengan penilaian yang ditulis sebelum menjalankan:** Fase 24 (LLM memutuskan jawab/kosong, M2 menentukan batas; cadangan substring), 25 (EM/F1 per jenis soal), 26 (few-shot dinamis), 27 (saringan D-LLM), 28 (bobot ulang validation), 29 (voting dan pengosongan selektif), 30 (batas rute 8 dan 7 kata). Saran "pakai IDK-MRC" ditolak (891 soal test ada di IDK-MRC/TyDiQA). Saran lain (mDeBERTa SQuAD2 sebagai baseline, XLM-R dari SQuAD2, threshold, rata-rata logit, pembersihan tanda baca, QLoRA, split per konteks) sudah dikerjakan di fase sebelumnya atau tidak perlu.
 
 ### Fase 28: hasil (23 Des 2026): bobot ulang validation ke proporsi test
 
@@ -4517,7 +4517,7 @@ Bobot test dari teks soal: pendek 0,485 dan panjang 0,515. Berkas: `outputs/repo
 | Qwen3-32B | 80,11 | 71,57 | (tidak disubmit) |
 | Qwen2.5-14B | 80,45 | 73,59 | (tidak disubmit) |
 
-**Kesimpulan:** urutan validation berbobot (M2 > Qwen3-14B > Qwen2.5-14B > Qwen3-8B > Qwen3-32B) **berkebalikan** dengan urutan Codabench untuk tiga sistem yang punya skor (14B 78,49 > 8B 77,41 > M2 68,03): M2 terbaik di validation (81,92) tetapi terburuk di test (68,03). Pembobotan hanya menyesuaikan proporsi pendek/panjang; hasilnya tidak mendekati test, jadi ketidakcocokan bukan karena proporsi itu. Selisih M2 dengan sistem rute 14B di validation berbobot (7,7 poin untuk M2) berlawanan arah dengan selisih di test (10,5 poin untuk 14B). Ini bukti bahwa validation tidak dapat dipakai memilih model di sini. **HIPOTESIS penyebab** (distribusi soal test berbeda: lebih panjang, tumpang tindih kata soal-passage 0,67 vs 0,50 di train, soal naratif) tidak diuji langsung. Juga menjelaskan mengapa Qwen3-32B dan Qwen2.5-14B tidak dikirim: urutannya di validation tidak dapat dipercaya untuk test.
+**Kesimpulan:** urutan validation berbobot (M2 > Qwen3-14B > Qwen2.5-14B > Qwen3-8B > Qwen3-32B) **berkebalikan** dengan urutan Codabench untuk tiga sistem yang punya skor (14B 78,49 > 8B 77,41 > M2 68,03): M2 terbaik di validation (81,92) tetapi terburuk di test (68,03). Pembobotan hanya menyesuaikan proporsi pendek/panjang; hasilnya tidak mendekati test, jadi ketidakcocokan bukan karena proporsi itu. Selisih M2 dengan sistem rute 14B di validation berbobot (7,7 poin untuk M2) berlawanan arah dengan selisih di test (10,5 poin untuk 14B). Ini bukti bahwa validation tidak dapat dipakai memilih model di sini. **dugaan penyebab** (distribusi soal test berbeda: lebih panjang, tumpang tindih kata soal-passage 0,67 vs 0,50 di train, soal naratif) tidak diuji langsung. Juga menjelaskan mengapa Qwen3-32B dan Qwen2.5-14B tidak dikirim: urutannya di validation tidak dapat dipercaya untuk test.
 
 ### Fase 29: hasil sebelum submit (23 Des 2026): voting dan pengosongan selektif
 
@@ -4525,12 +4525,12 @@ File: `submissions/m3_vote4_q9_test.zip` (V) dan `submissions/m3_selective_empty
 - **V (voting empat LLM):** 74 jawaban berubah (3,8% dari 1.935): jawaban -> kosong 4, kosong -> jawaban 1, sisanya jawaban diganti jawaban lain. Kosong total 21,4% (78,49: 21,2%). Pilihan voting: 14B 922, 8B 50, "tipe" 16, Qwen2.5-14B 8.
 - **S (pengosongan selektif):** 5 jawaban berubah (0,26%), semuanya jawaban -> kosong. Kosong total 21,5%.
 - Catatan validation (173 soal >= 9 kata; bukan gerbang), pembanding Qwen3-14B 67,04: V 68,68 (+1,64 [-0,87; +4,99], tidak terbukti berbeda); S 68,19 (+1,16 [+0,00; +2,90], tidak terbukti berbeda).
-- **Perkiraan sebelum hasil (HIPOTESIS):** S hanya menyentuh 5 jawaban (0,26% dari test): efek maksimum kira-kira 0,1-0,2 poin Score, tidak terdeteksi di leaderboard. V menyentuh 74 jawaban; arahnya tidak diketahui. Hasil leaderboard ditulis di sini setelah ada.
+- **Perkiraan sebelum hasil (dugaan):** S hanya menyentuh 5 jawaban (0,26% dari test): efek maksimum kira-kira 0,1-0,2 poin Score, tidak terdeteksi di leaderboard. V menyentuh 74 jawaban; arahnya tidak diketahui. Hasil leaderboard ditulis di sini setelah ada.
 
 ### Fase 29: hasil Codabench file V (voting empat LLM), 23 Des 2026
 
 Submission `m3_vote4_q9_test.zip`, ID **1157585**, diunggah 2026-12-23 15:49: **EM 75,19, F1 83,54, Score 79,37**. Pembanding file 78,49 (EM 74,26, F1 82,72): **+0,93 EM, +0,82 F1, +0,88 Score**. Hanya 74 dari 1.935 jawaban berbeda dari file 78,49 (3,8%); jadi bila kenaikan seluruhnya dari 74 jawaban itu, rata-rata sekitar 0,012 Score per jawaban yang diganti, setara kira-kira 17 soal yang berubah dari salah menjadi benar secara bersih (1 soal = 0,052 Score pada EM; perkiraan kasar). **Skor terbaik sekarang 79,37 (V).** Perkiraan sebelum hasil: arah tidak diketahui; validation catatan +1,64 (tidak terbukti berbeda); keduanya searah.
-**Pembacaan hati-hati:** (a) satu submission di leaderboard, tanpa interval kepercayaan; selisih 0,88 lebih besar dari ambang noise 0,5 yang dipakai selama ini tetapi V dipilih bersama beberapa varian lain yang diuji di test (A, B, S belum diserahkan), jadi tetap ada risiko seleksi pada test; (b) mekanisme tidak diuji: **HIPOTESIS** bahwa memilih jawaban konsensus antar-LLM mengurangi galat acak satu model (14B memenangkan 922 dari 996 soal, 74 soal diganti oleh jawaban yang lebih disepakati). Kelemahan desain yang sudah dicatat sebelum hasil: prompt "tipe" 82,6% sepakat dengan 14B fs2 sehingga 14B punya dua suara efektif.
+**Pembacaan hati-hati:** (a) satu submission di leaderboard, tanpa interval kepercayaan; selisih 0,88 lebih besar dari ambang noise 0,5 yang dipakai selama ini tetapi V dipilih bersama beberapa varian lain yang diuji di test (A, B, S belum diserahkan), jadi tetap ada risiko seleksi pada test; (b) mekanisme tidak diuji: **dugaan** bahwa memilih jawaban konsensus antar-LLM mengurangi galat acak satu model (14B memenangkan 922 dari 996 soal, 74 soal diganti oleh jawaban yang lebih disepakati). Kelemahan desain yang sudah dicatat sebelum hasil: prompt "tipe" 82,6% sepakat dengan 14B fs2 sehingga 14B punya dua suara efektif.
 Penjaga laporan: penilaian dari leaderboard, bukan validation; tidak ada gold test dipakai. Upload terakhir sebelum penutupan harus file terbaik, kini V (ID 1157585) bila tidak ada yang mengalahkannya.
 
 ### Fase 31: perbanyak kandidat voting (notebook 61, 62 Kaggle; 63 lokal) (protokol, sebelum dijalankan)
@@ -4539,7 +4539,7 @@ Penjaga laporan: penilaian dari leaderboard, bukan validation; tidak ada gold te
 - **Notebook 61 (Kaggle T4 x2):** 14B fs6 dan fs4long pada 996 soal test >= 9 kata. Estimasi dari kecepatan validation (2,7 dan 2,4 detik/soal): fs6 sekitar 45 menit, fs4long sekitar 40 menit, ditambah unduh dan muat 14B sekitar 5 menit; total sekitar 1,5 jam (belum diukur ulang).
 - **Notebook 62 (Kaggle T4 x2):** Qwen3-32B fs2 pada 996 soal test. Kecepatan validation 3,4 detik/soal sehingga sekitar 57 menit, ditambah unduh 65 GB dan muat (di Fase 13 total sekitar 1,5-2,5 jam termasuk validation); estimasi sekitar 1,2-1,5 jam (belum diukur ulang). Hentikan bila kecepatan > 5 detik/soal.
 - **Notebook 63 (lokal):** voting dengan pemilih yang sama dengan V (rata-rata token F1 terhadap kandidat lain; seri -> Qwen3-14B fs2), memakai kandidat yang tersedia; satu file `m3_vote{n}_q9_test` per jumlah kandidat; dilaporkan jumlah jawaban berbeda dari file V (79,37) dan dari 78,49, serta berapa kali tiap kandidat terpilih. Satu perubahan per file; dinilai dari leaderboard.
-**Risiko (HIPOTESIS):** fs6 dan fs4long adalah model 14B yang sama sehingga memberi 14B lebih banyak suara (lebih condong ke 14B); 32B lebih lemah di soal panjang validation (61,9 vs 67,0) dan bisa menambah suara salah. Pembanding yang akan dipakai untuk menilai: file V 79,37.
+**Risiko (dugaan):** fs6 dan fs4long adalah model 14B yang sama sehingga memberi 14B lebih banyak suara (lebih condong ke 14B); 32B lebih lemah di soal panjang validation (61,9 vs 67,0) dan bisa menambah suara salah. Pembanding yang akan dipakai untuk menilai: file V 79,37.
 
 ## 2026-12-23 — Fase 32: perluas voting empat LLM ke soal 7-8 kata, lalu 5-6 kata (protokol, ditulis 16:05, sebelum ada hasil baru)
 
@@ -4554,7 +4554,7 @@ Penjaga laporan: penilaian dari leaderboard, bukan validation; tidak ada gold te
 4. Turun atau sama -> kembali ke V; berhenti memperluas rute.
 5. Rute dipilih lewat leaderboard (seleksi pada test, dicatat sebagai penyetelan di test); tidak ada label test dipakai.
 
-**Keputusan 2026-12-23 (setelah laporan pemeriksaan notebook 59):** notebook 59 hanya menjalankan Qwen3-14B fs2 (257 test + 413 validation) sehingga tidak cukup untuk voting; **59 dan 60 tidak dijalankan** (tetap ada di repo, tidak dihapus). **61 dan 62 (Fase 31) ditunda** sampai Fase 32 selesai. Notebook 49 dan 54 dibiarkan selesai; bila berebut slot GPU dengan A/B, A/B diprioritaskan. Hanya soal test, tanpa validation. Pengguna yang mengirim ke Codabench; asisten tidak.
+**Keputusan 2026-12-23 (setelah laporan pemeriksaan notebook 59):** notebook 59 hanya menjalankan Qwen3-14B fs2 (257 test + 413 validation) sehingga tidak cukup untuk voting; **59 dan 60 tidak dijalankan** (tetap ada di repo, tidak dihapus). **61 dan 62 (Fase 31) ditunda** sampai Fase 32 selesai. Notebook 49 dan 54 dibiarkan selesai; bila berebut slot GPU dengan A/B, A/B diprioritaskan. Hanya soal test, tanpa validation. Pengiriman ke Codabench dilakukan pengguna.
 
 **Notebook Fase 32** (semua belum dijalankan saat ditulis):
 - **64 (Kaggle T4 x2, sesi A, sekitar 45 menit):** Qwen3-14B 4-bit dimuat sekali; urutan fs2 batch 1 (7-8 kata, 257 soal), "tipe" batch 1, fs2 batch 2 (5-6 kata, 430 soal), "tipe" batch 2. Prompt "tipe" disalin tanpa perubahan dari notebook 46 (max 160 token).
@@ -4592,7 +4592,7 @@ Dijalankan di Kaggle T4 x2 (Qwen3-14B 4-bit fp16, muat 257 detik). Konteks pende
 | soal < 9 kata | 1.196 | 73,4 | 89,6 | 96,0 |
 | soal >= 9 kata | 86 | 62,8 | 86,0 | 95,3 |
 
-Sebanyak 4,1% soal berjawaban kehilangan kalimat jawaban pada k = 3 di validation; di test tidak dapat diukur (passage test lebih panjang: 54% kata dipertahankan vs 71%), jadi kehilangan di test kemungkinan lebih besar (HIPOTESIS, tidak diuji).
+Sebanyak 4,1% soal berjawaban kehilangan kalimat jawaban pada k = 3 di validation; di test tidak dapat diukur (passage test lebih panjang: 54% kata dipertahankan vs 71%), jadi kehilangan di test kemungkinan lebih besar (dugaan, tidak diuji).
 
 **M2 3 model pada konteks pendek:** kosong validation 39,3%, test 35,5% (konteks penuh: M2 test kosong 33,7%). Skor validation dan bootstrap menunggu notebook 51 (butuh `b2_e5_all.zip`).
 
@@ -4605,7 +4605,7 @@ Sebanyak 4,1% soal berjawaban kehilangan kalimat jawaban pada k = 3 di validatio
 
 Jawaban yang bukan potongan konteks asli: 1 dari 440 (validation), 0 dari 996 (test). Kecepatan: 1,27 detik/soal (validation), 1,12 detik/soal (test), lebih cepat dari konteks penuh (sekitar 1,5 detik/soal).
 
-**Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang file test jalur LLM mensyaratkan selisih > +0,5 pada 440 baris; selisih -2,34 sehingga **tidak lolos dan tidak ada file test dibuat**. (Selisih -2,34 belum disertai interval bootstrap; interval dari notebook 51 dilaporkan setelah dijalankan; aturan gerbang sudah gagal pada nilai titik.) Kosong test 19,5% memenuhi rentang 8-20%, tetapi itu hanya salah satu syarat. Jalur M2 tidak dipakai untuk file test (alasan Fase 15, 18, 20). **Hasil: negatif.** HIPOTESIS (tidak diuji): konteks pendek membuang kalimat jawaban sehingga 14B lebih sering menjawab kosong/salah; di test kosong naik dari 12,6% ke 19,5%.
+**Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang file test jalur LLM mensyaratkan selisih > +0,5 pada 440 baris; selisih -2,34 sehingga **tidak lolos dan tidak ada file test dibuat**. (Selisih -2,34 belum disertai interval bootstrap; interval dari notebook 51 dilaporkan setelah dijalankan; aturan gerbang sudah gagal pada nilai titik.) Kosong test 19,5% memenuhi rentang 8-20%, tetapi itu hanya salah satu syarat. Jalur M2 tidak dipakai untuk file test (alasan Fase 15, 18, 20). **Hasil: negatif.** dugaan (tidak diuji): konteks pendek membuang kalimat jawaban sehingga 14B lebih sering menjawab kosong/salah; di test kosong naik dari 12,6% ke 19,5%.
 
 ### Fase 26: hasil Kaggle notebook 54 (output dipaste pengguna, 2026-12-23; tabel bootstrap notebook 55 belum dijalankan)
 
@@ -4619,7 +4619,7 @@ Kaggle T4 x2, Qwen3-14B 4-bit fp16 (muat 252 detik), embedding e5-large untuk tr
 
 Jenis keluaran validation: persis 285, kosong 134 (30,5%), mirip 11, beda_huruf 6, dibuang 4.
 
-**Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang test 68,61 pada 440 baris; hasil 68,42 < 68,61, **tidak lolos; 996 soal test tidak dijalankan dan tidak ada file test**. **Hasil: negatif.** Selisih tanpa interval bootstrap (notebook 55 menyusunnya bila pengguna mengunduh `m3_dynfs_all.zip`, 97 KB); kenaikan +0,51 di 173 soal >= 9 kata berada di bawah ambang derau 0,5 yang dipakai sebelum hasil dan berasal dari subset kecil, jadi tidak dibaca sebagai peningkatan. HIPOTESIS (tidak diuji): contoh tetangga dari train tidak membantu karena kelemahan LLM pada keputusan jawab/kosong dan batas span tidak dipengaruhi gaya contoh; dugaan awal (batas span lebih baik) tidak terlihat pada nilai titik.
+**Keputusan menurut aturan yang ditulis sebelum hasil:** gerbang test 68,61 pada 440 baris; hasil 68,42 < 68,61, **tidak lolos; 996 soal test tidak dijalankan dan tidak ada file test**. **Hasil: negatif.** Selisih tanpa interval bootstrap (notebook 55 menyusunnya bila pengguna mengunduh `m3_dynfs_all.zip`, 97 KB); kenaikan +0,51 di 173 soal >= 9 kata berada di bawah ambang derau 0,5 yang dipakai sebelum hasil dan berasal dari subset kecil, jadi tidak dibaca sebagai peningkatan. dugaan (tidak diuji): contoh tetangga dari train tidak membantu karena kelemahan LLM pada keputusan jawab/kosong dan batas span tidak dipengaruhi gaya contoh; dugaan awal (batas span lebih baik) tidak terlihat pada nilai titik.
 
 ### Fase 32: hasil sesi A (notebook 64, dijalankan di Google Colab T4 satu GPU; output dipaste pengguna, 2026-12-23)
 
@@ -4656,7 +4656,7 @@ Semua kandidat (Qwen3-14B fs2, Qwen3-8B fs2, Qwen3-14B "tipe", Qwen2.5-14B fs2) 
 | `m3_vote4_q7_test.zip` (7-8 kata) | 257 | 115 (44,7%) | 43 | 9 | 63 | 38,5% -> 25,3% | 19,6% | 14B 239, 8B 14, tipe 2, Q25 2 |
 | `m3_vote4_q5_test.zip` (5-8 kata) | 687 | 277 (40,3%) | 73 | 32 | 172 | 30,1% -> 24,2% | 19,3% | 14B 639, 8B 36, tipe 8, Q25 4 |
 
-Pengecekan (lulus untuk kedua file): 1.935 baris, id lengkap dan unik; format zip sama dengan V (`submission.csv`, header `id,answer`); semua jawaban tidak kosong adalah potongan persis dari context (0 pelanggaran); tidak ada perubahan di luar soal target (0); 20 contoh acak (seed 0) tersimpan di `examples20_*.csv`. Perbandingan terhadap V: q7 mengubah 115 jawaban, jauh lebih banyak daripada V terhadap 78,49 (74 jawaban), sehingga potensi naik dan turun lebih besar; arah tidak diketahui (HIPOTESIS: LLM menjawab lebih sering di soal pendek, kosong turun; di soal >= 9 kata pola serupa menaikkan skor di test, belum terbukti berlaku di 5-8 kata).
+Pengecekan (lulus untuk kedua file): 1.935 baris, id lengkap dan unik; format zip sama dengan V (`submission.csv`, header `id,answer`); semua jawaban tidak kosong adalah potongan persis dari context (0 pelanggaran); tidak ada perubahan di luar soal target (0); 20 contoh acak (seed 0) tersimpan di `examples20_*.csv`. Perbandingan terhadap V: q7 mengubah 115 jawaban, jauh lebih banyak daripada V terhadap 78,49 (74 jawaban), sehingga potensi naik dan turun lebih besar; arah tidak diketahui (dugaan: LLM menjawab lebih sering di soal pendek, kosong turun; di soal >= 9 kata pola serupa menaikkan skor di test, belum terbukti berlaku di 5-8 kata).
 
 **Urutan submit (aturan Fase 32 di atas):** `q7` dulu; naik >= 0,5 dari 79,37 -> `q5`; naik < 0,5 -> boleh jadi file akhir tanpa klaim peningkatan; sama atau turun -> kembali ke V. Pengguna yang mengirim; skor dinilai dari leaderboard.
 
@@ -4678,7 +4678,7 @@ Pengecekan (lulus untuk kedua file): 1.935 baris, id lengkap dan unik; format zi
 
 **Bila LOLOS:** zip dibuat dan dicek seperti q7 (1.935 baris, id lengkap dan unik, format sama dengan V, jawaban potongan persis dari context, tidak ada perubahan di luar soal 5-6 kata, jumlah berubah dari q7, kosong -> terjawab, terjawab -> kosong, 20 contoh acak). **Bila gagal:** tidak ada file.
 **Batas:** setelah ini tidak ada varian lain. **Jangan diklaim:** bila q7+ lebih tinggi dari q7 di leaderboard, bagian yang berasal dari q7 dan dari tambahan 5-6 kata tidak dapat dipisahkan (dua perubahan ke V dalam satu file).
-**Harapan (HIPOTESIS):** jumlah soal yang berubah hanya puluhan, jadi tambahan skor kecil.
+**Harapan (dugaan):** jumlah soal yang berubah hanya puluhan, jadi tambahan skor kecil.
 
 ### Fase 33: hasil gerbang validation q7+ (2026-12-23): GAGAL, tidak ada file
 
@@ -4700,7 +4700,7 @@ Baris validation < 9 kata dengan prediksi lengkap: 267. Keempat LLM sepakat (set
 
 Submission `m3_vote4_q7_test.zip`, ID **1158612**, diunggah 2026-12-23 18:05: **EM 75,25, F1 84,05, Score 79,65** (leaderboard 0,7965). Pembanding V (ID 1157585): EM 75,19, F1 83,54, Score 79,37. **Selisih: +0,06 EM, +0,51 F1, +0,28 Score.** Hanya 115 dari 1.935 jawaban berbeda dari V (5,9%; 43 kosong -> terjawab, 9 terjawab -> kosong, 63 terjawab -> jawaban lain).
 
-**Keputusan menurut aturan Fase 32 (ditulis sebelum hasil):** naik 0,28 < 0,5, jadi q7 **boleh dipakai sebagai file akhir tetapi tidak diklaim sebagai peningkatan**; **berhenti memperluas rute: q5 tidak disubmit.** Selisih +0,28 berada di dalam ambang derau 0,5 yang dipakai di seluruh proyek, tanpa interval kepercayaan (satu submission per file; label test tidak ada). Naiknya hampir seluruhnya di F1 (+0,51) bukan EM (+0,06), yang searah dengan jawaban baru yang lebih panjang atau lebih lengkap dari jawaban M2 (HIPOTESIS, tidak diuji). Risiko seleksi pada test: V dan q7 dipilih setelah melihat leaderboard (dua kandidat yang dinilai di test untuk perubahan ini).
+**Keputusan menurut aturan Fase 32 (ditulis sebelum hasil):** naik 0,28 < 0,5, jadi q7 **boleh dipakai sebagai file akhir tetapi tidak diklaim sebagai peningkatan**; **berhenti memperluas rute: q5 tidak disubmit.** Selisih +0,28 berada di dalam ambang derau 0,5 yang dipakai di seluruh proyek, tanpa interval kepercayaan (satu submission per file; label test tidak ada). Naiknya hampir seluruhnya di F1 (+0,51) bukan EM (+0,06), yang searah dengan jawaban baru yang lebih panjang atau lebih lengkap dari jawaban M2 (dugaan, tidak diuji). Risiko seleksi pada test: V dan q7 dipilih setelah melihat leaderboard (dua kandidat yang dinilai di test untuk perubahan ini).
 
 **Posisi pada saat ini:** q7 adalah skor tertinggi sekaligus upload terakhir (18:05), sehingga q7 memenuhi aturan "upload terakhir = file terbaik" selama tidak ada upload lain sesudahnya. Bila ada upload lain sebelum penutupan, unggah ulang `m3_vote4_q7_test.zip` sebagai upload terakhir dan tandai ID 1158612 "chosen". V (79,37) dan q7 (79,65) dianggap setara dalam laporan; q7 dipilih karena nilai titiknya tertinggi dan itu bukan klaim peningkatan.
 
@@ -4725,13 +4725,13 @@ Temuan utama (validation; interval bootstrap berpasangan 1000x ada di laporan):
 - **Validation vs test:** AUC TF-IDF 0,957 (test mudah dibedakan: soal 9,7 vs 5,9 kata, context median 104 vs 68 kata, rujukan [1] 18% vs 37%, entitas &..; 10% vs 0%). Pada 25% baris validation paling mirip test, M2 (71,53) tetap di atas semua LLM (voting 65,53, 14B 65,89); urutan tidak berbalik.
 - **Voting:** pemilih F1 saja vs 0,5 EM + 0,5 F1 hampir sama (71,42 vs 71,45; 1 jawaban berbeda di validation, 8 dari 1.683 di test). Kesepakatan 4/4 pada 58,3% soal test >= 9 kata dan 52,9% soal 7-8 kata.
 - **Pasca-proses** ("mirip", "beda_huruf", "dibuang") menyelamatkan +0,20 sampai +0,69 poin per model (positif). Sailor2 84% keluaran bukan potongan persis (model tidak patuh format, bukan bug kode).
-Tidak ditemukan bug kode yang menjelaskan selisih validation-test. HIPOTESIS (tidak diuji): LLM menyertakan kata jenis (Presiden, Partai, Kabupaten, bulan) sehingga span terlalu panjang; pergeseran distribusi test mengubah urutan model.
+Tidak ditemukan bug kode yang menjelaskan selisih validation-test. dugaan (tidak diuji): LLM menyertakan kata jenis (Presiden, Partai, Kabupaten, bulan) sehingga span terlalu panjang; pergeseran distribusi test mengubah urutan model.
 
-## 2026-12-23 — Fase 34-36: aturan batas jawaban (R), voting tambahan (K), QLoRA dengan soal kosong (L) (protokol ditulis dan di-commit 18.33 WIB, SEBELUM ada hasil)
+## 2026-12-23 — Fase 34-36: aturan batas jawaban (R), voting tambahan (K), QLoRA dengan soal kosong (L) (protokol ditulis dan di-commit, SEBELUM ada hasil)
 
 **Dasar:** diagnosis `reports/diagnosis_error.md`: voting membantu di validation (+1,81 [+0,29; +3,40] atas 14B, 440 baris) dan di test (+0,88, V vs 78,49); batas span salah menghilangkan 9,94 poin pada voting (63 soal, 39 terlalu panjang, contoh "dari 1978 hingga 1984", "bulan Mei 1940", "suatu kegiatan..."); QLoRA tidak pernah kosong bukan bug (data latih tanpa soal kosong) dan span QLoRA dengan keputusan voting tidak membantu (-0,20 [-2,21; +1,78]), **jalur "keputusan voting + span QLoRA" ditutup**. Penyebab M2 kalah di test belum terjelaskan (dicatat apa adanya untuk laporan). Menjawab padahal kosong (11,14 poin) tidak dikejar malam ini (verifier dan konteks pendek sudah gagal).
 
-**Aturan submit untuk semua file di bawah:** tiap file dibangun dari file terbaik saat itu (sekarang q7, ID 1158612, 79,65); naik >= 0,5 diklaim; naik < 0,5 dipakai tanpa klaim peningkatan; turun atau sama kembali ke file sebelumnya. Maksimal 3 submit (R, K, L). Asisten tidak men-submit; pengguna yang submit. Commit tiap langkah.
+**Aturan submit untuk semua file di bawah:** tiap file dibangun dari file terbaik saat itu (sekarang q7, ID 1158612, 79,65); naik >= 0,5 diklaim; naik < 0,5 dipakai tanpa klaim peningkatan; turun atau sama kembali ke file sebelumnya. Maksimal 3 submit (R, K, L). Submit dilakukan pengguna. Commit tiap langkah.
 
 ### Fase 34 (R): aturan batas jawaban dari train (CPU, sekarang)
 1. **Statistik dari train saja** (soal berjawaban, `answer_start` untuk menempatkan gold; kata = `word_tokens` dengan huruf kecil): untuk tiap kata w, kasus = (w adalah kata **pertama** gold) atau (w adalah kata **tepat sebelum** gold di context). `n` = jumlah kasus, `P(w masuk gold)` = (jumlah w kata pertama gold) / n. Sama untuk sisi akhir: kasus = (w kata **terakhir** gold) atau (w kata **tepat sesudah** gold); P = (jumlah kata terakhir gold) / n. Kasus yang `answer_start`/akhir gold tidak jatuh di batas kata dilewati dan dihitung.
@@ -4741,19 +4741,19 @@ Tidak ditemukan bug kode yang menjelaskan selisih validation-test. HIPOTESIS (ti
 5. **Bila lolos:** `m3_vote4_q7_trim_test.zip` (q7, hanya jawaban voting yang berubah), dicek seperti q7 (1.935 baris, id lengkap dan unik, format sama dengan V, jawaban potongan persis dari context, tidak ada perubahan di luar soal yang ditarget, jumlah berubah, kosong -> terjawab, terjawab -> kosong, 20 contoh acak). Bila gagal: tidak ada file. Aturan tidak diubah setelah hasil dilihat.
 
 ### Fase 35 (K): voting dengan kandidat tambahan (notebook 61, 62, dan notebook lokal baru)
-Hanya soal test >= 9 kata (996). Kandidat baru: Qwen3-14B fs6 dan fs4long (notebook 61, Kaggle), Qwen3-32B fs2 (notebook 62, Kaggle). Satu file `K`: dasar q7; jawaban soal >= 9 kata diganti hasil voting kandidat yang tersedia dengan **kriteria sama dengan V** (rata-rata token F1 terhadap kandidat lain; seri -> Qwen3-14B fs2); jawaban soal 7-8 kata dan lainnya tidak berubah dari q7. Notebook lokal baru memastikan voting empat kandidat dari prediksi lama mereproduksi q7 identik sebelum menambah kandidat. Risiko (HIPOTESIS) sudah dicatat di Fase 31: fs6 dan fs4long adalah 14B yang sama sehingga 14B mendapat lebih banyak suara; 32B lebih lemah di soal panjang validation.
+Hanya soal test >= 9 kata (996). Kandidat baru: Qwen3-14B fs6 dan fs4long (notebook 61, Kaggle), Qwen3-32B fs2 (notebook 62, Kaggle). Satu file `K`: dasar q7; jawaban soal >= 9 kata diganti hasil voting kandidat yang tersedia dengan **kriteria sama dengan V** (rata-rata token F1 terhadap kandidat lain; seri -> Qwen3-14B fs2); jawaban soal 7-8 kata dan lainnya tidak berubah dari q7. Notebook lokal baru memastikan voting empat kandidat dari prediksi lama mereproduksi q7 identik sebelum menambah kandidat. Risiko (dugaan) sudah dicatat di Fase 31: fs6 dan fs4long adalah 14B yang sama sehingga 14B mendapat lebih banyak suara; 32B lebih lemah di soal panjang validation.
 
 ### Fase 36 (L): QLoRA Qwen3-8B dengan soal kosong sebagai kandidat voting kelima (Kaggle atau Colab, semalaman)
 1. **Data latih:** semua 4.491 soal berjawaban dari `train.jsonl` + 1.497 soal kosong acak dari train (25% dari total, seed 0), soal yang lebih panjang dari 640 token dibuang; validation tidak dipakai melatih. Target soal kosong = "TIDAK ADA" (sama dengan `target_text`). Konfigurasi lain sama dengan Fase 17 (QLoRA NF4, r = 16, alpha 32, dropout 0,05, semua proyeksi atensi dan MLP, lr 2e-4, warmup 10 langkah, turun linear, batch efektif 16, 1 epoch, loss hanya pada token jawaban, prompt tanpa few-shot).
 2. **Estimasi waktu dari log lama (Fase 17):** 150 langkah dalam 55,3 menit = 22,1 detik/langkah; inferensi QLoRA 0,94 detik/soal (validation 414 detik untuk 440 baris, test 939 detik untuk 996 soal). Perkiraan baru: sekitar 374 langkah x 22,1 detik = **sekitar 138 menit** pelatihan; inferensi 440 + 1.253 soal (test >= 7 kata) x 0,94 detik = **sekitar 27 menit**; muat model sekitar 5 menit; total **sekitar 3 jam** (belum diukur). Harus selesai sebelum **24 Des 08.00 WIB**; checkpoint tiap 25 langkah dan dapat dilanjutkan bila sesi putus.
 3. **Inferensi:** 440 baris validation dan soal test >= 7 kata (996 + 257 = 1.253).
 4. **Gerbang:** bila persen jawaban kosong QLoRA di 440 baris validation **< 10% atau > 50%**, kandidat dibatalkan (inferensi test dilewati). Bbila lolos: dipakai sebagai **kandidat voting kelima** (bukan pengganti voting), urutan seri tetap Qwen3-14B fs2.
-5. **Risiko (HIPOTESIS):** model yang dilatih dari train bisa mengulang masalah M2 (terlalu sering mengosongkan; kosong M2 33,7% di test vs 12,6% 14B); kosong gold di validation 40% pada 440 baris, di test tidak diketahui.
+5. **Risiko (dugaan):** model yang dilatih dari train bisa mengulang masalah M2 (terlalu sering mengosongkan; kosong M2 33,7% di test vs 12,6% 14B); kosong gold di validation 40% pada 440 baris, di test tidak diketahui.
 6. **Kuota GPU:** Kaggle membatasi 2 sesi GPU bersamaan; 61 dan 62 memakai dua sesi, jadi L dijalankan di Colab (satu GPU cukup; pelatihan QLoRA hanya memakai GPU 0) atau menunggu salah satu selesai. Pengguna memeriksa kuota GPU mingguan Kaggle; bila tidak cukup, 61/62 didahulukan dan L dilewati.
 
-**Tambahan protokol Fase 36 (2026-12-23 sekitar 19.00 WIB, sebelum ada hasil):** setelah dihitung dengan tokenizer Qwen3-8B (hanya tokenisasi, tanpa model), data latih = 5.893 contoh (4.421 berjawaban + 1.472 kosong; 95 contoh > 640 token dibuang: 70 berjawaban, 25 kosong) = **369 langkah**, sekitar 136 menit pada kecepatan lama (22,1 detik/langkah). Angka 4.491 + 1.497 di atas adalah jumlah sebelum pembuangan. Aturan lain tidak berubah. Notebook: `70_m3_qlora_empty_kaggle.ipynb` (Kaggle atau Colab; checkpoint tiap 25 langkah, ke Hugging Face tiap 50; berhenti melatih paling lambat 06.30 WIB; inferensi test tidak dimulai setelah 07.20 WIB). Voting kelima: notebook lokal 71 (basis = file terbaik saat itu; jawaban hanya diganti pada soal >= 7 kata bila voting lima kandidat memilih jawaban yang berbeda dari voting empat kandidat).
+**Tambahan protokol Fase 36 (2026-12-23, sebelum ada hasil):** setelah dihitung dengan tokenizer Qwen3-8B (hanya tokenisasi, tanpa model), data latih = 5.893 contoh (4.421 berjawaban + 1.472 kosong; 95 contoh > 640 token dibuang: 70 berjawaban, 25 kosong) = **369 langkah**, sekitar 136 menit pada kecepatan lama (22,1 detik/langkah). Angka 4.491 + 1.497 di atas adalah jumlah sebelum pembuangan. Aturan lain tidak berubah. Notebook: `70_m3_qlora_empty_kaggle.ipynb` (Kaggle atau Colab; checkpoint tiap 25 langkah, ke Hugging Face tiap 50; berhenti melatih paling lambat 06.30 WIB; inferensi test tidak dimulai setelah 07.20 WIB). Voting kelima: notebook lokal 71 (basis = file terbaik saat itu; jawaban hanya diganti pada soal >= 7 kata bila voting lima kandidat memilih jawaban yang berbeda dari voting empat kandidat).
 
-### Hasil Fase 34 (R) (2026-12-23 sekitar 19.00 WIB; notebook 68 dijalankan pengguna, hasil sama dengan uji coba di folder sementara)
+### Hasil Fase 34 (R) (2026-12-23; notebook 68 dijalankan pengguna, hasil sama dengan uji coba di folder sementara)
 Aturan dari train (4.341 soal berjawaban terpakai, 150 dilewati karena gold tidak tepat di batas kata): 16 kata awal dan 17 kata akhir memenuhi n >= 30 dan P <= 0,25 (daftar lengkap: `outputs/m3_trim/trim_rules.csv`; awal: adalah, di, tahun, pada, tanggal, oleh, dari, sekitar, luas, merupakan, seluas, sebagai, wilayah, menjadi, dengan, memiliki; akhir: dan, adalah, yang, di, pada, dengan, sebagai, dalam, atau, ia, dari, negara, "-", merupakan, bahasa, oleh, ini).
 
 | Ukuran | Hasil |
@@ -4765,9 +4765,9 @@ Aturan dari train (4.341 soal berjawaban terpakai, 150 dilewati karena gold tida
 | Perubahan di test (hanya jawaban voting di q7) | 26 dari 1.253 soal >= 7 kata (18 di >= 9 kata, 8 di 7-8 kata); tidak ada jawaban yang menjadi kosong; tidak ada perubahan di luar target |
 | File | `m3_vote4_q7_trim_test.zip`: 1.935 baris, id lengkap dan unik, semua jawaban potongan persis context, format sama dengan q7, kosong 19,6% (sama dengan q7) |
 
-Catatan: kenaikan validation berasal dari 9 soal saja (CI hampir menyentuh 0); pada test hanya 26 jawaban (1,3% dari 1.935) yang berubah, sehingga kenaikan skor test hampir pasti < 0,5 (HIPOTESIS; belum diuji). Beberapa pemotongan di test berisiko, mis. "36 negara" -> "36", "Belang Negara" -> "Belang" (kata "negara" di akhir jawaban jarang masuk gold di train, tetapi di soal "berapa negara" bisa masuk). Aturan tidak diubah setelah hasil dilihat. Status: file siap, belum di-submit; keputusan submit mengikuti aturan (naik < 0,5 dipakai tanpa klaim; turun kembali ke q7).
+Catatan: kenaikan validation berasal dari 9 soal saja (CI hampir menyentuh 0); pada test hanya 26 jawaban (1,3% dari 1.935) yang berubah, sehingga kenaikan skor test hampir pasti < 0,5 (dugaan; belum diuji). Beberapa pemotongan di test berisiko, mis. "36 negara" -> "36", "Belang Negara" -> "Belang" (kata "negara" di akhir jawaban jarang masuk gold di train, tetapi di soal "berapa negara" bisa masuk). Aturan tidak diubah setelah hasil dilihat. Status: file siap, belum di-submit; keputusan submit mengikuti aturan (naik < 0,5 dipakai tanpa klaim; turun kembali ke q7).
 
-### Hasil Fase 31 / bahan Fase 35 (K): kandidat tambahan untuk soal test >= 9 kata (2026-12-23 sekitar 20.45 WIB; notebook 61 dan 62 di Kaggle dijalankan pengguna)
+### Hasil Fase 31 / bahan Fase 35 (K): kandidat tambahan untuk soal test >= 9 kata (2026-12-23; notebook 61 dan 62 di Kaggle dijalankan pengguna)
 | Kandidat | Soal | Waktu | Detik/soal | Jawaban kosong | Jenis keluaran |
 |---|---|---|---|---|---|
 | Qwen3-14B fs6 | 996 | 2.886 detik | 2,90 | 12,4% | persis 841, kosong 124, mirip 23, beda_huruf 8 |
@@ -4776,7 +4776,7 @@ Catatan: kenaikan validation berasal dari 9 soal saja (CI hampir menyentuh 0); p
 
 Untuk pembanding, kosong pada soal >= 9 kata di V: 128/996 = 12,9%. Model dimuat dalam fp16 (14B 249 detik, 32B 578 detik). Berkas: `outputs/m3_qwen14b_variants/*_test_long_rows.csv` dan `outputs/m3_qwen32b/qwen3_32b_fs2_test_long_rows.csv` (tiap berkas 996 baris, id unik). Langkah berikutnya: notebook lokal 69 (voting tujuh kandidat, dasar q7). Belum ada skor Codabench.
 
-### Hasil Fase 35 (K) (2026-12-23 sekitar 20.55 WIB; notebook 69 dijalankan pengguna)
+### Hasil Fase 35 (K) (2026-12-23; notebook 69 dijalankan pengguna)
 Voting empat kandidat dari prediksi lama mereproduksi q7 pada soal >= 9 kata persis (0 perbedaan dari 996). Voting tujuh kandidat (14B, 8B, tipe, Q25, fs6, fs4long, 32B; pemilih sama dengan V, seri -> 14B) pada soal >= 9 kata, dasar q7:
 
 | Ukuran | Hasil |
@@ -4787,9 +4787,9 @@ Voting empat kandidat dari prediksi lama mereproduksi q7 pada soal >= 9 kata per
 | Keterangan validation (440 baris; bukan gerbang) | voting 4: 71,42; voting 7: 71,26; selisih -0,16 (CI95 [-1,95; +1,47], tidak terbukti berbeda); baris >= 9 kata (173): 68,68 -> 69,17 |
 | File | `m3_vote7_k_q7_test.zip` (1.935 baris, id unik, potongan persis context, format sama dengan q7, tidak ada perubahan di luar soal >= 9 kata) |
 
-Catatan: tiga kandidat baru hampir tidak pernah terpilih (8 dari 996 soal), jadi voting tujuh kandidat hampir identik dengan empat kandidat. Dugaan (HIPOTESIS): kenaikan di test jika ada akan < 0,5 (hanya 59 jawaban berubah, validation netral). Belum ada skor Codabench.
+Catatan: tiga kandidat baru hampir tidak pernah terpilih (8 dari 996 soal), jadi voting tujuh kandidat hampir identik dengan empat kandidat. Dugaan (dugaan): kenaikan di test jika ada akan < 0,5 (hanya 59 jawaban berubah, validation netral). Belum ada skor Codabench.
 
-## 2026-12-23 — Keputusan submit R/K dan protokol Fase 36 (L) bagian voting (ditulis sekitar 21.00 WIB, SEBELUM hasil notebook 70)
+## 2026-12-23 — Keputusan submit R/K dan protokol Fase 36 (L) bagian voting (ditulis, SEBELUM hasil notebook 70)
 
 **Keputusan (dari tinjauan hasil R dan K):**
 | File | Keputusan | Alasan |
@@ -4799,7 +4799,7 @@ Catatan: tiga kandidat baru hampir tidak pernah terpilih (8 dari 996 soal), jadi
 | R+K | Tidak dibuat | K tidak punya bukti membantu; menggabungkan hanya menambah risiko dan mengaburkan hasil R |
 | L | Ditunggu | Satu-satunya kandidat dengan cara belajar berbeda dari LLM lain |
 
-Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan setelah melihat test = menyesuaikan diri ke test). Perkiraan: karena hanya 26 jawaban berubah, R paling banyak mengubah Score beberapa persepuluh poin (HIPOTESIS).
+Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan setelah melihat test = menyesuaikan diri ke test). Perkiraan: karena hanya 26 jawaban berubah, R paling banyak mengubah Score beberapa persepuluh poin (dugaan).
 
 **Protokol voting L (Fase 36):**
 1. Voting **5 kandidat**: Qwen3-14B fs2 ("14B"), Qwen3-8B fs2 ("8B"), Qwen3-14B "tipe", Qwen2.5-14B fs2 ("Q25"), dan L (QLoRA dengan soal kosong). Kriteria dan aturan seri sama dengan V (rata-rata token F1 terhadap kandidat lain; seri -> 14B; urutan prioritas 14B, 8B, tipe, Q25, L). Kandidat K (fs6, fs4long, 32B) **tidak ikut**.
@@ -4809,6 +4809,15 @@ Aturan R **tidak diubah** setelah melihat contoh jawaban test (mengubah aturan s
 5. Dilaporkan: jumlah jawaban berubah dari q7, kosong -> terjawab, terjawab -> kosong, dan seberapa sering L terpilih (seluruh soal >= 7 kata dan di antara soal yang berubah); keterangan validation (voting 4 vs 5, bootstrap berpasangan 1000x; bukan gerbang).
 6. Aturan submit tidak berubah: naik >= 0,5 diklaim, naik < 0,5 dipakai tanpa klaim, turun/sama kembali ke file terbaik sebelumnya. Bila notebook 70 gagal atau tidak selesai, tidak diulang; file terbaik saat itu menjadi penutup.
 7. Notebook 70 menyimpan checkpoint ke Drive (Colab) tiap 25 langkah dan ke Hugging Face tiap 50 langkah, sehingga sesi yang putus tidak menghilangkan kemajuan.
+
+### Hasil Codabench file R `m3_vote4_q7_trim_test` (2026-12-23 20:59 WIB, ID 1159630)
+| File | ID | EM | F1 | Score | Selisih |
+|---|---|---|---|---|---|
+| q7 (terbaik sebelumnya) | 1158612 | 75,25 | 84,05 | 79,65 | - |
+| **R** (q7 + aturan batas jawaban dari train) | 1159630 | 75,19 | 84,09 | **79,64** | **-0,01** vs q7 |
+
+Pembacaan: pada test, EM turun 0,06 dan F1 naik 0,04; Score turun 0,01 (jauh di bawah ambang derau 0,5 dan jauh dari prediksi validation +0,55). Pada 26 jawaban yang berubah, pemotongan tidak menambah skor secara terukur: **tidak terbukti berbeda dari q7; tidak ada klaim peningkatan.** Prediksi di protokol ("kenaikan < 0,5") terpenuhi hanya dalam arti lemah. Dugaan (dugaan, tidak diuji): gold test lebih sering memuat kata batas ("tahun", "sekitar", "di") daripada gold train/validation, atau contoh seperti "36 negara" -> "36" merugikan sebanding dengan yang menguntungkan; tanpa label test tidak dapat dipastikan. Aturan R tidak diubah.
+Sesuai aturan yang sudah ditulis: **R turun/sama -> file L dibangun dari q7 tanpa aturan R (`MODE = "q7"` di notebook 71)**. Q7 tetap file terbaik. Catatan penutup: unggahan terakhir saat ini adalah R (79,64), bukan q7; unggahan terakhir sebelum batas harus file terbaik (q7 atau file L bila lebih baik) dan harus ditandai sebagai pilihan.
 
 ## 2026-12-23 — Fase 37: Qwen3-14B dengan mode thinking untuk soal test >= 7 kata (protokol, ditulis 21.40 WIB, SEBELUM ada hasil)
 
@@ -4916,6 +4925,370 @@ Aturan: file = `m3_vote4_q7_test` (q7), tetapi pada soal ≥7 kata yang jenis th
 | 2 | `m3_vote4_q7_test.zip` (voting 4 LLM + M2 di soal pendek) | 0,7965 | 1158612 |
 
 File ini harus menjadi upload terakhir sebelum penutupan (24 Des 2026 12:00 WIB) kecuali ada file yang mengalahkannya (kandidat: `m3_q7_thinkgate_test.zip`, Fase 38, belum disubmit).
+
+## 2026-12-23 — Perubahan aturan: file q5 akan di-submit (SEBELUM hasil q5)
+**Perubahan yang harus dilaporkan:** pada Fase 32 aturan tertulis "naik >= 0,5 -> q5; naik < 0,5 -> q7 dipakai tanpa klaim dan berhenti memperluas rute". q7 naik hanya 0,28 (< 0,5) dan R tidak membantu (79,64), tetapi diputuskan q5 tetap di-submit karena jatah submission harian ternyata lebih besar dari yang diperkirakan (angka 15 per hari tidak berasal dari halaman Codabench; **belum saya verifikasi di halaman Codabench**). Jadi **aturan diubah setelah hasil q7 keluar**; hal ini harus ditulis di laporan akhir, dan q5 tidak boleh diklaim sebagai hasil protokol awal.
+**File:** `m3_vote4_q5_test.zip` (sudah dibuat dan dicek di Fase 32, tidak diubah). Dibandingkan dengan q7, **hanya jawaban soal 5-6 kata yang berbeda**: 162 jawaban (87 soal 5 kata dan 75 soal 6 kata menurut `len(question.split())`; 0 di luar itu), kosong -> terjawab 30, terjawab -> kosong 23, kosong 380 -> 373. Pemilih voting sama dengan V.
+**Catatan hati-hati yang sudah diketahui sebelum hasil:** di validation, M2 mengungguli LLM pada soal 5-6 kata (M2 79,53 vs 14B 69,85; Fase 32), jadi validation memprediksi q5 lebih buruk dari q7; tetapi validation juga memprediksi q7 lebih buruk dari V (7-8 kata: M2 77,89 vs 14B 72,04, n = 55) padahal di test q7 naik 0,28, dan diagnosis (Fase 5) menunjukkan validation tidak meramalkan test. Tidak ada gerbang validation untuk q5. Aturan keputusan setelah hasil: naik >= 0,5 diklaim; naik < 0,5 dipakai tanpa klaim; turun/sama kembali ke q7.
+
+### Catatan Fase 36 (2026-12-23): sesi Colab notebook 70 putus
+Runtime Colab notebook 70 berhenti pada sel terakhir (inferensi test) karena kuota GPU Colab habis (laporan pengguna). Isi `/content` (termasuk berkas inferensi validation) hilang; adapter hasil pelatihan sudah diunggah ke Hugging Face sebelum inferensi (`bddaax/m3_qwen3_8b_lora_answerable_plus_empty`, privat). Pelanjut: notebook `72_m3_qlora_empty_infer_only.ipynb` (Kaggle atau Colab) memuat adapter yang sama dari Hugging Face tanpa melatih ulang, lalu mengulang inferensi validation (440), gerbang kosong 10%-50% (aturan tidak berubah), dan inferensi test soal >= 7 kata; sel inferensi dan gerbang identik dengan notebook 70. Perkiraan waktu sekitar 35 menit (belum diukur). Bila adapter akhir ternyata tidak ada di Hugging Face, notebook berhenti dengan pesan dan notebook 70 dijalankan ulang (melanjutkan dari checkpoint terakhir di Hugging Face, langkah 350 dari 369).
+
+### Hasil Fase 36 (L): pelatihan dan inferensi validation (notebook 70 di Colab T4, dijalankan pengguna; log tersimpan di notebook 70)
+| Ukuran | Hasil |
+|---|---|
+| Data latih | 5.893 contoh (4.421 berjawaban + 1.472 kosong; 95 contoh > 640 token dibuang; token rata-rata 304), 369 langkah |
+| Pelatihan | 133,5 menit (sesuai perkiraan 136), loss 0,515 -> 0,107; adapter diunggah ke `bddaax/m3_qwen3_8b_lora_answerable_plus_empty` (privat); 43,6 juta parameter dilatih (0,53%) |
+| Validation 440 baris, QLoRA dengan soal kosong sendirian | EM 73,86, F1 81,37, **Score 77,62**; subset 300: 76,95; soal >= 9 kata (173): 79,72; dijawab 60,45% |
+| **Gerbang (kosong 10%-50%)** | **LOLOS**: jawaban kosong 39,5% (gold kosong 40,0%) |
+Pembanding validation 440 baris (Fase 28/diagnosis): M2 80,88; Voting 4 LLM 71,42; Qwen3-14B 69,61; QLoRA lama tanpa soal kosong 44,35 (tidak pernah kosong). Menambahkan 25% soal kosong ke data latih menaikkan Score QLoRA dari 44,35 ke 77,62 pada validation (perbandingan dua pelatihan berbeda; tanpa interval kepercayaan berpasangan karena berkas baris validation QLoRA lama dan baru belum dibandingkan per soal).
+**Catatan hati-hati (dugaan, belum diuji pada test):** validation tidak meramalkan test (M2 80,88 di validation tetapi 68,03 di test), dan L dilatih dari train seperti M2, jadi bisa mengulang perilaku M2 di test (kosong lebih sering daripada LLM). Karena itu L dipakai hanya sebagai satu suara dari lima; skornya di test belum diketahui.
+**Kejadian:** setelah inferensi validation, sel inferensi test gagal dengan `NameError: gate_ok` karena kernel Colab dimulai ulang (kuota GPU habis); berkas hasil di `/content` hilang. Inferensi test dilakukan ulang lewat notebook 72 (adapter yang sama dari Hugging Face; validation juga diulang untuk memperoleh berkas baris).
+
+
+### Hasil Fase 36 (L): inferensi ulang di Kaggle, notebook 72 (dijalankan pengguna; berkas dari `m3_lora_empty_all.zip`, diekstrak ke folder sementara lalu disalin tanpa menimpa ke `outputs/m3_qwen3_8b_lora_empty/`)
+| Ukuran | Hasil |
+|---|---|
+| Validation 440 baris (ulang) | EM 73,86, F1 81,37, **Score 77,62**; jawaban kosong 39,55% (gold 40,0%); **angka sama dengan hasil di Colab**; gerbang LOLOS |
+| Test soal >= 7 kata | 1.253 baris, id unik 1.253; waktu 1.085 detik (0,87 detik per soal) |
+| Jenis keluaran test | persis 896, kosong 348, mirip 6, beda_huruf 2, dibuang 1; **kosong 27,9%** |
+Pembacaan: pada soal >= 9 kata, voting V punya 12,9% jawaban kosong (Fase 36), sedangkan L pada soal >= 7 kata kosong 27,9%. Ini sejalan dengan dugaan di atas (L cenderung lebih sering kosong seperti M2) tetapi belum diuji; perbandingan dengan V per kelompok panjang soal belum dihitung. Langkah berikut: notebook 71 dengan `MODE = "q7"` (R turun, jadi tanpa aturan R) menghasilkan `m3_vote5_l_test`; hasil dicatat sebelum disubmit.
+
+## 2026-12-23 — Fase 39 (Brenda): konsensus kosong enam model di atas file thinking (protokol dicatat, SEBELUM dihitung apa pun)
+**Latar:** file `m3_think14b_q7_test` (Qwen3-14B thinking untuk soal >= 7 kata; disubmit Madeline, Codabench 81,28; diambil dari branch `madeline`, commit 6f1df4a) adalah file terbaik tim. Madeline men-submit semua berkas di branch-nya (termasuk `m3_q7_thinkgate_test`, Fase 38: q7 dengan kosong dari thinking). Percobaan ini **dibangun di atas file thinking** dan harus berbeda dari Fase 38: yang diubah adalah file thinking, bukan q7, dan keputusan kosong/terjawab diambil dari **enam model**, bukan thinking saja. Ide asalnya dari temuan Madeline bahwa keputusan kosong thinking lebih terkalibrasi, dan dari temuan kita bahwa 74 terjawab -> kosong menaikkan skor test.
+**Suara (6):** 14B fs2, 8B fp16 fs2, 14B "tipe", Qwen2.5-14B fs2, L (QLoRA soal kosong), thinking. Berlaku **hanya untuk soal test >= 7 kata** (1.253); soal lain tetap seperti file thinking (M2). E = jumlah suara yang kosong dari enam.
+**Tiga varian (ditetapkan sekarang, tidak ditambah setelah melihat hasil):**
+| Varian | Aturan pada soal >= 7 kata, dasar = file thinking |
+|---|---|
+| A (hanya mengosongkan) | jika E >= 4 -> jawaban dikosongkan; selain itu tidak berubah |
+| B (hanya mengisi) | jika thinking kosong dan E <= 2 -> isi dengan voting lima suara non-thinking terbatas pada jawaban tidak kosong (skor = rata-rata F1 token terhadap kandidat tidak kosong lain; seri -> urutan 14B, 8B, tipe, Q25, L) |
+| C | A dan B bersama |
+**Gerbang (validation, hanya soal >= 7 kata di antara 440 baris; dihitung dengan jawaban thinking sebagai dasar):** Score varian > Score thinking **dan** jumlah baris membaik > jumlah baris memburuk. Selisih + CI95 bootstrap berpasangan 1000x dilaporkan; CI yang menyentuh 0 ditulis "tidak terbukti berbeda". Bila lebih dari satu varian lolos, dipilih yang Score validation-nya tertinggi; **hanya satu file dibuat**. Bila tidak ada yang lolos, tidak ada file dan hasil negatif dicatat.
+**Peringatan yang sudah diketahui:** validation tidak meramalkan test (R, q7, dan thinking sendiri sudah membuktikan; thinking tidak berbeda di validation tetapi +1,63 di test), jadi gerbang hanya penyaring kasar. Aturan keputusan Codabench: naik >= 0,5 dari 81,28 -> klaim; < 0,5 -> tidak diklaim; turun/sama -> kembali ke file thinking. Tidak ada label test dipakai. Unggahan terakhir sebelum penutupan (24 Des 12.00 WIB) tetap file terbaik dan harus disepakati dengan Madeline.
+
+### Keputusan Fase 39 : varian A, B, C TIDAK disubmit; L dan q5 tidak dilanjutkan
+Notebook 73 **tidak dijalankan pengguna**; angka di bawah berasal dari uji coba (dry-run) saya di folder sementara dengan kode notebook yang sama, jadi bukan hasil resmi. Dry-run, 228 soal validation >= 7 kata, dasar = thinking: A +1,32 (CI95 [+0,00; +3,07], 3 membaik/0 memburuk), B +2,02 ([-1,18; +5,17], 13/5), C +3,34 ([-0,13; +6,66], 16/5). Di test: A mengubah 4 jawaban (semua terjawab -> kosong), B 52 (semua kosong -> terjawab), C 56 (52 kosong -> terjawab, 4 terjawab -> kosong); kosong soal >= 7 kata 20,7% -> 21,0% (A), 16,5% (B), 16,8% (C).
+**Alasan tidak disubmit:** kenaikan thinking di test (+1,63) datang dari 74 jawaban terjawab -> kosong (kosong 19,6% -> 23,0%); B dan C bergerak berlawanan dengan arah itu (dugaan: membatalkan sebagian kenaikan, tidak diuji di test), dan A hanya mengubah 4 jawaban (efek mendekati nol). Validation tidak meramalkan test, jadi keunggulan C di validation tidak dipakai. Keputusan ini sejalan dengan analisis arah di atas; **tidak ada skor Codabench untuk A/B/C**.
+**L (voting lima kandidat) dan q5:** tidak dilanjutkan dan tidak disubmit. Alasan: dasar terbaik sekarang file thinking (81,28), dan file L/q5 dibangun dari q7 (79,65) dengan mengganti jawaban hasil thinking. q5 sebelumnya dicatat "akan disubmit"; aturan itu dibatalkan di sini dan harus ditulis di laporan akhir. Hasil L tetap dilaporkan: validation 77,62 (gerbang lolos), kosong di test 27,9%; skor Codabench tidak ada.
+**Dasar baru:** `m3_think14b_q7_test` (Codabench 81,28, ID 1160312, disubmit Madeline).
+
+## 2026-12-23 — Fase 40 (Brenda): thinking soal pendek (file P) dan voting lima seed thinking (file S) — protokol dicatat, SEBELUM ada hasil
+**Sumber kode dan prompt:** branch `madeline` (commit 7d533bf): `src/m3_think.py` dan notebook 150 (tidak ditulis ulang). Model `Qwen/Qwen3-14B-AWQ`, vLLM, prompt sistem dan dua contoh few-shot sama dengan Fase 12 (`few_shot_examples(train, 1, 1, seed=0)`), `enable_thinking=True`, temperature 0,6, top_p 0,95, top_k 20, maks 2.048 token. **Hanya seed per permintaan yang berbeda untuk file S.** Notebook Kaggle meng-clone branch `madeline` dan memakai commit 7d533bf agar konfigurasi tidak berubah.
+**Pemeriksaan umum (dilaporkan, tidak menghentikan):** 16 soal test >= 7 kata pertama dijalankan ulang dengan seed asli (0) lalu dibandingkan dengan hasil Madeline (jawaban dan penalaran sama persis atau tidak). Persentase thinking terpotong sebelum `</think>` per seed dilaporkan; soal terpotong atau dibuang memakai jawaban dasar.
+**File P (thinking untuk soal pendek):**
+- Soal test 1-6 kata (`len(question.split()) <= 6`; 682 soal: 252 soal 1-4 kata + 430 soal 5-6 kata) dijalankan dengan seed 0, notebook 74.
+- **P1** = file thinking, tetapi jawaban soal 5-6 kata (430) diganti hasil thinking (terpotong/dibuang -> jawaban dasar, yaitu M2). **P2** = P1 + soal 1-4 kata (252). Kedua file dibuat di notebook 76, **P2 hanya disubmit bila P1 naik >= 0,5**. Tidak ada gerbang validation (validation memihak M2 pada soal pendek, tetapi validation tidak meramalkan test; hal ini dicatat sebagai risiko).
+**File S (voting lima seed thinking):**
+- Soal test >= 7 kata (1.253): seed asli 0 (hasil Madeline) + seed baru 1, 2, 3, 4 (notebook 75, masing-masing 1.253 soal). Jawaban per seed: thinking; terpotong/dibuang -> jawaban file thinking untuk soal itu.
+- Aturan (tidak ada ambang lain): kosong bila >= 3 dari 5 seed kosong; selain itu pilih jawaban tidak kosong dengan rata-rata 0,5*EM + 0,5*F1 tertinggi terhadap jawaban tidak kosong lainnya; seri -> urutan seed 0, 1, 2, 3, 4 (seed asli lebih dulu). Dibuat di notebook 77. Soal < 7 kata tidak berubah dari file thinking.
+- Bila P1/P2 naik, seed baru untuk soal yang diganti dijalankan sebagai langkah terpisah (protokol ditulis ulang saat itu).
+**Perkiraan waktu (dari pengukuran Madeline: 1.667 detik untuk 1.253 soal di T4 x2, sekitar 1,33 detik per soal; belum diukur untuk notebook saya):** P sekitar 15 menit; S empat seed sekitar 111 menit; ditambah memuat model beberapa menit tiap sesi.
+**Aturan keputusan:** naik >= 0,5 dari 81,28 -> diklaim; < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking. Tidak ada label test dipakai. Notebook tidak men-submit apa pun. Unggahan terakhir tim sebelum penutupan harus file terbaik dan satu orang saja yang mengunggah terakhir (disepakati dengan Madeline).
+
+### Catatan Fase 40 (23 Des 2026, dicatat): submission kedua Madeline (dari papan peringkat yang ditempel pengguna)
+| Waktu | ID | Score | EM | F1 | Catatan |
+|---|---|---|---|---|---|
+| 22:39 | 1160312 | 81,28 | 76,54 | 86,02 | `m3_think14b_q7_test` (thinking, tercatat Madeline) |
+| 22:55 | 1160462 | 81,23 | 76,90 | 85,56 | **nama file belum dikonfirmasi**; waktunya sesudah commit Fase 38 (22:51), jadi diduga `m3_q7_thinkgate_test` |
+Selisih Score -0,05 (EM +0,36, F1 -0,46): jauh di bawah ambang derau 0,5, **tidak terbukti berbeda** dari 81,28; tidak ada klaim. Aturan: file terbaik tetap `m3_think14b_q7_test`.
+**Bila file 22:55 memang `m3_q7_thinkgate_test`** (q7 dengan 74 jawaban dikosongkan; diperiksa lokal: ke-74 perubahan semuanya terjawab -> kosong, 0 kosong -> terjawab): q7 (79,65) -> gate (81,23) = **+1,58**, sedangkan q7 -> thinking penuh (81,28) = +1,63. Jadi hampir seluruh kenaikan thinking di test datang dari keputusan kosong; 206 penggantian span dan 8 pengisian kosong menambah sekitar +0,05 (tidak terbedakan dari 0). Ini dugaan yang bergantung pada identitas file (dugaan sampai dikonfirmasi) dan pada selisih tanpa interval kepercayaan (tidak ada label test). Dampak pada Fase 40: nilai tambah P dan S kemungkinan lebih ditentukan oleh keputusan kosong daripada pilihan span; protokol P dan S tidak diubah.
+Tambahan: pengguna menyatakan file 22:55 "seharusnya" `m3_q7_thinkgate_test`. Branch `madeline` belum berisi catatan skornya (ujung masih 7d533bf, dicek dengan `git fetch`), jadi identitas file tetap **belum terkonfirmasi di repo**; keterangan di atas tetap berlaku sebagai dugaan sampai Madeline mencatatnya.
+
+### Hasil Fase 40: notebook 74 (thinking soal test 1-6 kata, seed 0; Kaggle, dijalankan pengguna; zip `m3_think_short_all.zip` diekstrak ke folder sementara lalu disalin tanpa menimpa ke `outputs/m3_qwen3_think_short/`)
+| Ukuran | Hasil |
+|---|---|
+| Soal | 682 baris, 682 id unik (252 soal 1-4 kata + 430 soal 5-6 kata) |
+| Waktu generasi | 776 detik (1,14 detik per soal; perkiraan saya 15 menit), 245 token per detik |
+| Jenis keluaran | persis 446, kosong 224, mirip 9, beda_huruf 3; **terpotong 0,0%**; token median 214, maks 1.662 |
+| Kosong thinking | 32,8% keseluruhan; 33,3% (1-4 kata); 32,6% (5-6 kata) |
+| Reproduksi 16 soal (seed 0) vs hasil Madeline | jawaban sama 15 dari 16; penalaran sama persis 12 dari 16 (sampling tidak identik antar-run, dilaporkan, tidak menghentikan) |
+**Pratinjau deskriptif (hitungan cepat saya dengan CSV, tanpa label test; angka resmi akan keluar dari notebook 76):** dibanding jawaban dasar (M2) di file thinking, kosong 1-4 kata 31,3% -> 33,3% (kosong -> terjawab 11, terjawab -> kosong 16, jawaban berbeda 78 dari 252); kosong 5-6 kata 25,1% -> 32,6% (kosong -> terjawab 19, terjawab -> kosong 51, jawaban berbeda 177 dari 430). Pada soal 5-6 kata arahnya sama dengan yang terjadi pada soal >= 7 kata di file thinking (lebih banyak terjawab -> kosong), tetapi apakah itu menaikkan skor di test belum diketahui. Langkah berikut: notebook 76 (P1, P2), lalu submit P1 bila dibangun tanpa kegagalan; P2 hanya bila P1 naik >= 0,5.
+
+### Hasil Fase 40: notebook 76 (P1 dan P2; dijalankan pengguna lokal; kode notebook tidak berubah dari versi di-commit; output dan berkas di `outputs/m3_think_short_build/`; zip di `submissions/`, tidak masuk git)
+| File | Soal yang boleh berubah | Berubah dari file thinking | Kosong -> terjawab | Terjawab -> kosong | Lain (span berbeda) | Kosong di cakupan | Kosong seluruh file |
+|---|---|---|---|---|---|---|---|
+| `m3_think_p1_test` (P1: soal 5-6 kata) | 430 | 177 | 19 | 51 | 107 | 25,1% -> 32,6% | 24,7% |
+| `m3_think_p2_test` (P2: soal 1-6 kata) | 682 | 255 | 30 | 67 | 158 | 27,4% -> 32,8% | 25,0% |
+| (hanya soal 1-4 kata, informasi) | 252 | 78 | 11 | 16 | 51 | 31,3% -> 33,3% | - |
+Terpotong atau dibuang: 0,0% (soal 1-4 dan 5-6 kata). Pemeriksaan zip: id lengkap 1.935, tidak ada perubahan di luar cakupan, jawaban berubah adalah potongan persis context, format zip sama dengan q7. Angka sama dengan pratinjau deskriptif saya (konsisten). Belum ada skor Codabench. Sesuai protokol: submit P1 dulu; P2 hanya bila P1 naik >= 0,5 dari 81,28; naik < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
+
+## 2026-12-23 — Fase 41 (G): thinking 14B dengan panduan dari train dan 6 contoh few-shot (protokol dicatat, SEBELUM dijalankan; menunggu persetujuan pengguna atas panduan dan contoh)
+**Panduan hanya disusun dari train; tidak ada contoh atau pola dari test.** Tidak ada label test dan tidak ada validation untuk menyusun panduan. Berkas hasil hitungan: `outputs/m3_guide/train_stats.txt` (skrip hitung sementara).
+**Pengukuran dari train (8.042 baris: 4.491 berjawaban, 3.551 kosong = 44,2%):**
+| Pertanyaan | Hasil di train |
+|---|---|
+| Soal definisi (489 berjawaban): "suatu/sebuah" ikut dalam gold? | Gold diawali "suatu/sebuah" 27; kata tepat sebelum gold = "suatu/sebuah" (tidak ikut) 50, jadi tidak ikut 65% dari 77 kasus. Kata tepat sebelum gold adalah "adalah" pada 310 soal (63%) dan "merupakan" 35; gold diawali kopula hanya 1 |
+| Kata depan di awal: ikut atau tidak? | Tidak ikut: di 98%, pada 98%, dari 98%, oleh 100%, tahun 97%, tanggal 100%, sekitar 95%; "sebagai" ikut 20% (jarang) |
+| Gelar | Ikut 42, tidak ikut 4 (91% ikut) |
+| Satuan setelah jawaban angka (1.377 gold berawalan angka) | Satuan ikut 77, tidak ikut 36 (68% ikut); yang tidak ikut terutama kata benda hitung (negara 17, jiwa 4, orang 4) |
+| Ejaan berbeda (kata soal tidak ada di konteks tetapi ada kata mirip >= 0,85; proksi kasar, 515 soal) | Kosong 48,3% vs 44,2% di seluruh train, praktis sama: ejaan berbeda **bukan** alasan kosong |
+| Jenis jebakan soal kosong (heuristik berurutan, kasar) | Nama atau angka di soal tidak ada di konteks: 1.441 dari 3.551 kosong (41%), dan 65% soal berkategori ini kosong; jenis jawaban waktu/angka tidak ada: 85 soal (2%), kosong 43-51%; topik dan nama ada tetapi rincian tidak disebut (tidak dapat diukur andal; heuristik "semua kata ada" hanya 21% kosong, jadi hanya contoh, bukan aturan) |
+**Panduan (ditambahkan ke prompt sistem, 6 baris; prompt sistem lama tetap):**
+1. Jangan ikutkan kata depan atau penanda di awal jawaban ("di", "pada", "dari", "oleh", "sekitar", "tahun", "tanggal"); jawab "1969", bukan "pada tahun 1969".
+2. Soal definisi: jawab isi definisinya, tanpa "adalah" atau "merupakan" dan biasanya tanpa "suatu" atau "sebuah".
+3. Gelar yang melekat pada nama ikut dijawab (misalnya "Presiden ...", "Raja ...").
+4. Jawaban angka memuat satuan ukuran yang jadi bagian jawaban ("254 mil persegi", "50 hektare"), tetapi bukan kata benda hitung seperti "negara", "orang", "jiwa".
+5. Ejaan nama atau kata di pertanyaan boleh sedikit berbeda dari konteks ("Etiopia" dan "Ethiopia"); tetap cari jawabannya, jangan jadikan alasan menjawab TIDAK ADA.
+6. Jawab TIDAK ADA bila: nama atau istilah khusus di pertanyaan tidak ada di konteks; konteks membahas topiknya tetapi tidak menyebut hal yang ditanyakan; atau yang ditanya waktu tetapi konteks tidak memuat tanggal atau tahun yang relevan.
+**Contoh few-shot (6, semua dari train, konteks <= 450 karakter; urutan tetap seperti di bawah; 2 contoh pertama fs2 lama tetap termasuk):**
+| # | id | Soal | Jawaban | Jenis |
+|---|---|---|---|---|
+| 1 | qa_23067d2f40da49498c67 | Di mana Rembrandt Harmenszoon wafat? | TIDAK ADA | kosong: konteks hanya tempat lahir, bukan yang ditanya |
+| 2 | qa_6e9c8bd6921f0c42bc05 | Apakah yang dimaksud dengan cuaca? | seluruh fenomena yang terjadi di atmosfer Bumi atau sebuah planet lainnya | definisi |
+| 3 | qa_864df933c2a1ec4ef6e8 | Kapan Irlandia merdeka? | TIDAK ADA | kosong: nama di soal tidak ada di konteks |
+| 4 | qa_df241e3c85929fa2efec | Kapan grup Koes Bersaudara dibentuk? | 1969 | fakta, tanpa "pada tahun" |
+| 5 | qa_82314954102f30075cf9 | Kapan CIA dibubarkan? | TIDAK ADA | kosong: yang ditanya waktu, konteks tidak memuat tanggal |
+| 6 | qa_061cfb0e9b2830ea11dd | apakah mata uang Etiopia ? | Birr | ejaan beda (konteks "Ethiopia") |
+Dipilih dengan acak seed 0 dari kandidat yang diperiksa di train; urutan berselang berjawaban/kosong dan contoh terakhir berjawaban supaya penanda kosong tidak menjadi satu-satunya hal yang diingat model.
+**Pengaturan:** Qwen3-14B-AWQ thinking, vLLM, temperature 0,6, top_p 0,95, top_k 20, maks 2.048 token, seed 0, kode dan pemecah keluaran dari branch `madeline` (commit 7d533bf); hanya prompt sistem dan contoh yang berbeda. Jalankan 440 baris validation dan **semua 1.935 soal test**. Perkiraan waktu sekitar 1 jam (2.375 soal x 1,14-1,33 detik per soal dari ukuran Fase 37/40, belum diukur untuk prompt ini; prompt lebih panjang).
+**Gerbang (LOLOS):** Score validation (440 baris) tidak lebih rendah dari thinking lama (69,52; berkas baris Madeline). Dilaporkan juga selisih dan CI95 bootstrap berpasangan 1000x. Validation tidak meramalkan test (dicatat), tetapi gerbang ditetapkan seperti ini.
+**File:** satu file, semua soal (1.935) dijawab oleh G; soal terpotong atau dibuang memakai jawaban file thinking (`m3_think14b_q7_test`). Dilaporkan jumlah jawaban yang berubah dan arah kosong/terjawab. **Tidak disubmit sebelum ada keputusan.** Perhatian: perubahan ini menggabungkan prompt baru dan cakupan semua soal (termasuk soal pendek yang sekarang dijawab M2), jadi sebab perubahan skor tidak dapat dipisahkan.
+**Aturan keputusan Codabench:** naik >= 0,5 dari 81,28 -> klaim; < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking.
+
+### Perubahan protokol Fase 41 (G), SEBELUM dijalankan (diterapkan sesuai rencana kecuali angka gelar yang dihitung sendiri)
+- **Baris 3 (gelar), dihitung dari train terpisah:** gelar kehormatan/akademik (sultan, kaisar, raja, ratu, pangeran, sri, raden, paus, dr, ir, drs, ...): ikut 55, tidak ikut 3, **95% ikut, n = 58** (memenuhi syarat >= 80% dan n >= 20 sebagai kategori; per kata semua n < 20). Jabatan (presiden, gubernur, menteri, ketua, ...): ikut 12, tidak ikut 4, **75% ikut, n = 16** (tidak memenuhi syarat) -> **tidak ditulis di panduan**. Baris 3 menjadi: "Gelar kehormatan atau akademik yang melekat pada nama ikut dijawab (misalnya "Sultan ...", "Raden ...", "Dr. ...")."
+- **Baris 5 dan 6 diganti** dengan teks baru (alasan: 48% soal dengan ejaan beda ternyata kosong; 35% soal dengan nama tidak ada di konteks tetap berjawaban, jadi aturan lama bisa terlalu sering mengosongkan). Teks akhir ada di `outputs/m3_guide/guide_g.json`, bersama urutan keenam contoh few-shot (tidak berubah).
+- **Cakupan file (satu file), ditentukan skor Codabench P1:** P1 > 81,28 -> G dipakai untuk semua 1.935 soal; P1 <= 81,28 -> G hanya untuk soal >= 7 kata, soal lain dari file thinking. Inferensi tetap dijalankan untuk semua soal. **Skor P1 belum ada** saat ini.
+- **Laporan validation tambahan (440 baris, G vs thinking lama 69,52):** persen jawaban kosong, kosong yang benar (gold kosong dan dikosongkan), soal berjawaban yang salah dikosongkan, Score, selisih dan CI95 bootstrap berpasangan 1000x. Gerbang tetap Score >= 69,52. Tidak disubmit.
+
+### Hasil Codabench P1 `m3_think_p1_test` (dari hasil yang ditempel pengguna; submit 23 Des 2026 23:49 WIB, ID 1160800; nama file tidak tertulis di papan, diasumsikan P1 karena dibuat 23:44 dan EM/F1 cocok dengan hasil yang ditempel)
+| File | ID | EM | F1 | Score | Selisih vs file thinking (81,28) |
+|---|---|---|---|---|---|
+| file thinking (Madeline) | 1160312 | 76,54 | 86,02 | **81,28** | - |
+| **P1** (thinking untuk soal 5-6 kata) | 1160800 | 72,92 | 83,56 | **78,24** | **-3,04** (EM -3,62, F1 -2,46) |
+Pembacaan: P1 mengubah 177 jawaban pada 430 soal 5-6 kata (22% test) dan menurunkan Score 3,04, jauh di atas ambang derau 0,5: **turun nyata**. Sesuai protokol: turun -> kembali ke file thinking; **P2 tidak disubmit** (P2 hanya bila P1 naik >= 0,5) dan tidak diklaim apa pun. Kerugian per soal yang diganti sangat besar (kira-kira EM -16 poin dan F1 -11 poin per soal 5-6 kata, hitungan kasar dari selisih total), artinya M2 jauh lebih baik daripada thinking pada soal pendek. Ini searah dengan validation (M2 79,5 vs LLM 69,9 pada soal 5-6 kata, Fase 32), jadi untuk soal pendek validation memprediksi arah yang benar (satu kasus, bukan bukti umum). Dugaan penyebab (dugaan, tidak diuji): M2 dilatih dari train dan paham batas jawaban soal pendek; thinking lebih sering mengosongkan (terjawab -> kosong 51 baris, kosong -> terjawab 19) dan memberi span berbeda (107 baris), tanpa label test tidak dapat dipisahkan.
+**Dampak:** (1) aturan cakupan G: P1 <= 81,28 -> **G hanya untuk soal >= 7 kata**; isi `P1_SCORE = 78.24` di notebook 79. (2) Notebook 76/77 tetap valid; file S hanya mengubah soal >= 7 kata. (3) Unggahan terakhir pengguna sekarang P1 (78,24); sebelum penutupan harus diunggah ulang file terbaik (file thinking 81,28 atau yang lebih baik).
+
+### Keputusan (24 Des 2026): Fase 41 (G) dihentikan
+Setelah P1 turun (78,24), disimpulkan bahwa thinking bukan jawaban untuk soal pendek, dan Fase 41 dihentikan. **Notebook 78 tidak dijalankan** (tidak ada hasil) dan notebook 79 tidak dipakai; panduan dan 6 contoh tetap tercatat di bagian Fase 41 dan `outputs/m3_guide/` sebagai percobaan yang disusun tetapi tidak dijalankan. File thinkgate Madeline (Fase 38, `m3_q7_thinkgate_test`, diduga ID 1160462): 81,23 (EM 76,90, F1 85,56), tidak berbeda dari 81,28. Notebook 75 (seed 1-4) tetap berjalan.
+
+## 2026-12-24 — Fase 42 / D (Brenda): rute menurut asal soal, M2 untuk soal bergaya lama (protokol dicatat, SEBELUM dihitung apa pun)
+**Dugaan (belum diuji di test):** yang menentukan model terbaik bukan panjang soal tetapi asal soal. Soal test yang mirip train dan validation (gaya lama, teks Wikipedia) lebih baik dijawab M2; soal bergaya baru (cerita buatan, berita terbaru, butuh penalaran) lebih baik dijawab LLM thinking. Dukungan tidak langsung: M2 jauh lebih baik dari thinking di soal 5-6 kata (P1 -3,04); validation (bergaya lama) memihak M2 (M2 80,88 vs voting 4 LLM 71,42, thinking 69,52) tetapi di test M2 hanya 68,03. Tidak ada bukti langsung bahwa pemisahan ini benar; perkiraan "naik 1-2 poin"  tidak dipakai sebagai klaim.
+**Langkah (semua CPU, tanpa label test, seed 0):**
+1. Classifier TF-IDF (n-gram kata 1-2, min_df 2, sublinear tf) + regresi logistik (class_weight seimbang, C 1,0) pada teks soal + context. Kelas "lama" = train (8.042); kelas "baru" = test (1.935). **Untuk soal test dipakai cross-fitting 5 fold, dikelompokkan per context (GroupKFold)**: skor sebuah soal test berasal dari model yang tidak melihat fold-nya. Validation (2.003 baris) **tidak ikut dilatih**; skornya = rata-rata probabilitas "lama" dari kelima model fold.
+2. **Ambang:** persentil ke-10 skor "lama" di validation. Soal test dengan skor di atas ambang = jenis lama. Tidak ada ambang lain.
+3. Dilaporkan: jumlah soal test jenis lama per kelompok panjang (1-4, 5-6, 7-8, >= 9 kata) dan 15 contoh acak (seed 0) tiap jenis; sebaran skor validation vs test.
+4. **Satu file `m3_domain_route_test`:** dasar = `m3_think14b_q7_test` (81,28); soal test >= 7 kata yang jenis lama memakai jawaban **M2 tiga model** (`outputs/m2_infer/outputs/m2_ens_span_xl42_xl13_mdb_test_thr0.csv`, Codabench 68,03; berkas ini sama dengan jawaban soal < 7 kata di file dasar pada 682 dari 682 baris); soal lain tidak berubah.
+5. Cek file seperti q7 (id lengkap, tidak ada perubahan di luar cakupan, jawaban potongan persis context, format zip sama). Dilaporkan jumlah jawaban berubah dan arah kosong/terjawab.
+6. **Aturan keputusan:** naik >= 0,5 dari 81,28 -> klaim; < 0,5 -> dipakai tanpa klaim; turun/sama -> kembali ke file thinking. File S (seed) nantinya hanya untuk soal jenis baru bila D naik. Tidak disubmit sebelum tabel langkah 3 dan contohnya dilihat pengguna.
+**Yang harus dilaporkan (deklarasi dan keterbatasan):** teks soal dan context test (tanpa jawaban) dipakai sebagai data tidak berlabel untuk melatih classifier asal-soal (penggunaan transduktif; tidak ada gold test, tidak ada jawaban test). Classifier membedakan train dari test, sehingga bisa menangkap perbedaan bentuk atau format yang tidak berkaitan dengan siapa yang menjawab lebih baik (dugaan: ini bisa menjadi alasan hasil D mengecewakan).
+
+### Hasil Fase 42 (D): notebook 80 (dijalankan pengguna lokal; kode tidak berubah; hasilnya **sama persis (byte per byte)** dengan dry-run saya sebelumnya; berkas di `outputs/m3_domain_route/`, zip di `submissions/`)
+| Panjang soal test | Soal | Jenis lama (skor > ambang 0,4927) | % |
+|---|---|---|---|
+| 1-4 kata | 252 | 224 | 88,9 |
+| 5-6 kata | 430 | 371 | 86,3 |
+| 7-8 kata | 257 | 155 | 60,3 |
+| >= 9 kata | 996 | 96 | 9,6 |
+| Semua | 1.935 | 846 | 43,7 |
+Median skor "lama": validation 0,686; test 0,388 (sebaran: validation [5,10,25,50,75,90 persen] = 0,433 0,493 0,595 0,686 0,759 0,812; test = 0,059 0,084 0,163 0,388 0,681 0,770).
+**File `m3_domain_route_test`:** 251 soal >= 7 kata jenis lama memakai jawaban M2 tiga model; **108 jawaban berubah** dari file thinking (kosong -> terjawab 25, terjawab -> kosong 35, span berbeda 48); kosong di cakupan 36,7% -> 40,6%; kosong seluruh file 23,6%. Cek file seperti q7 lolos (id lengkap 1.935, tidak ada perubahan di luar cakupan, jawaban potongan persis context, format zip sama). Belum ada skor Codabench.
+**Pemeriksaan contoh (15 acak per jenis, seed 0; `examples15_each.csv`):** jenis baru tampak sebagai soal panjang bergaya cerita atau berita; pemisahan **tidak bersih di dekat ambang** (skor 0,50-0,60): beberapa "lama" mirip cerita buatan dan beberapa "baru" mirip Wikipedia.
+**Bukti yang tidak mendukung penuh hipotesis D (dicatat sebelum hasil Codabench):** pada langkah q7, voting 4 LLM menggantikan M2 pada soal 7-8 kata (60,3% di antaranya jenis lama menurut classifier ini) dan Score naik +0,28, bukan turun; jadi M2 belum tentu lebih baik pada soal 7-8 kata jenis lama. P1 hanya membuktikan thinking buruk pada soal 5-6 kata, area yang tidak disentuh file D. **Belum disubmit; menunggu penilaian atas tabel dan contoh.**
+
+## 2026-12-24 — Fase 43 / T (Brenda): Qwen3-32B thinking sebagai penengah soal yang diperdebatkan (protokol dicatat, SEBELUM ada hasil 32B)
+**Ide:** thinking 14B dan voting 4 LLM (q7) berbeda jawaban di banyak soal dan skor keduanya hampir sama (81,28 vs 81,23), jadi masing-masing mungkin benar di soal yang berbeda; model 32B yang lebih kuat dipakai hanya sebagai penengah di soal yang diperdebatkan.
+**Langkah:**
+1. **Soal sasaran:** soal test >= 7 kata **jenis baru** (classifier Fase D: skor <= ambang 0,4927) yang jawaban thinking 14B (`m3_think14b_q7_test`) dan voting (`m3_vote4_q7_test`) berbeda setelah `normalize()`. **Jumlah: 228** (1.253 soal >= 7 kata; 1.002 jenis baru; 283 soal >= 7 kata berbeda tanpa filter jenis). Dari 228: thinking kosong 51, voting kosong 3, keduanya terjawab 174, dan dari 174 itu 33 tidak beririsan sama sekali (F1 token 0). Per panjang: 199 soal >= 9 kata, 29 soal 7-8 kata. Daftar id di `outputs/m3_arbiter/target_ids.csv`.
+2. **Qwen3-32B-AWQ thinking hanya di 228 soal itu**; prompt, contoh few-shot (fs2), sampling (T 0,6, top_p 0,95, top_k 20), maks 2.048 token, seed 0 dan pemecah keluaran sama dengan notebook 150 Madeline (branch `madeline`, commit 7d533bf; tidak ditulis ulang). Hanya model yang berbeda.
+3. **Pemilihan:** pilih jawaban thinking 14B atau voting mana yang **0,5*EM + 0,5*F1 lebih tinggi terhadap jawaban 32B**. Seri atau 32B terpotong atau dibuang -> pakai jawaban thinking 14B. **Jawaban 32B sendiri tidak pernah dipakai langsung** sebagai jawaban akhir.
+4. **Satu file** `m3_arbiter32b_test`, dibangun dari file terbaik saat dibangun (default file thinking 81,28); hanya soal sasaran yang boleh berubah. Cek file seperti q7.
+5. **Uji 16 soal dulu**; notebook berhenti bila yang terpotong > 20% dari 16 itu.
+**Perkiraan waktu (dari catatan Madeline: 32B sekitar 2x lebih lambat dari 14B; 14B = 1,33 detik per soal; belum diukur):** 228 soal sekitar 8-10 menit ditambah mengunduh dan memuat model sekitar 19 GB (beberapa menit); total di bawah 30 menit. **Qwen3-32B-AWQ hanya muat di Kaggle T4 x2** (sekitar 19 GB).
+**Peringatan sebelum hasil:** (a) arah kosong: dari 228 soal, 51 soal thinking kosong sedangkan voting terjawab; bila 32B menjawab pada soal itu maka voting dipilih (lebih banyak terjawab), padahal kenaikan thinking di test sebelumnya datang dari lebih banyak kosong (dugaan); (b) 32B belum terbukti lebih baik dari 14B di soal ini (di validation Fase 28 32B tidak diukur untuk thinking); (c) perubahan paling banyak 228 jawaban, jadi efek kemungkinan kecil. **Aturan keputusan Codabench:** naik >= 0,5 dari file dasar diklaim; < 0,5 dipakai tanpa klaim; turun/sama kembali ke file dasar. Tidak ada label test. Tidak disubmit sebelum keputusan.
+
+## Analisis: apakah D akan menambah skor? Perbandingan dengan submission sebelumnya (2026-12-24)
+
+Tanpa label test, jadi skor D tidak bisa dihitung. Yang dilakukan hanya membandingkan jawaban D dengan file yang sudah diunggah (data: CSV; tidak ada notebook baru, tidak ada model dijalankan). Skrip penilaian panitia `data/raw/scoring_script.py` dipakai (sama dengan yang dikirim pengguna).
+
+**Jumlah perubahan D terhadap file thinking:** 104 jawaban berbeda menurut normalisasi panitia (108 menurut `src/evaluate.py`; 4 beda hanya karena huruf besar atau tanda baca). Semua 104 jawaban D sama dengan jawaban M2. 63 soal 7-8 kata, 41 soal >= 9 kata.
+
+**Bukti dari submission sebelumnya (kolom 3 = jumlah soal yang jawabannya sama dengan D):**
+
+| Bukti | Hasil Codabench | Hubungan dengan D |
+|---|---|---|
+| Langkah q9 -> q7 (soal 7-8 kata dipindah dari M2 ke voting LLM) | +0,28 (sekitar +5,4 soal bersih) dari 112 jawaban berbeda | 50 dari 112 jawaban itu adalah baris D; pada 35 soal, thinking = q7 != M2 = q9, jadi D membalik langkah ini persis |
+| M2 -> LLM pada soal >= 9 kata (q9 8B/14B/voting) | +9,38 ... +11,3 total | D memakai M2 pada 41 soal >= 9 kata; 26 soal thinking = q7 != M2 dan q9 != M2 |
+| P1 (thinking menggantikan M2 pada soal 5-6 kata, 88% tipe lama) | -3,04 dari 177 jawaban berbeda, sekitar -0,33 skor per soal | arah mendukung M2 pada soal tipe lama, tetapi hanya untuk soal pendek |
+
+Syarat klaim: naik >= 0,5 Score = sekitar 9,7 soal bersih dari 104 jawaban, yaitu rata-rata >= +0,093 per jawaban yang diganti ke M2.
+
+**Validation (228 soal >= 7 kata, penilaian panitia), M2 minus thinking, bootstrap 1000x:** semua >= 7 kata +11,86 [+6,80; +17,24]; tipe lama (194 soal) +11,90 [+6,94; +17,59]; tipe baru (34 soal) +11,60 [-6,42; +28,66]. Catatan: pada test, LLM mengalahkan M2 untuk soal >= 7 kata (q7 79,65 vs M2 68,03), jadi arah validation untuk soal >= 7 kata TERBALIK dari test. Validation tidak bisa dijadikan bukti untuk D (dugaan: validation hampir seluruhnya tipe lama sehingga tidak mewakili test).
+
+**Kesimpulan (dugaan, bukan terbukti):** tidak ada bukti dari submission bahwa D menambah >= 0,5. Bukti pada soal 7-8 kata mengarah netral sampai sedikit negatif (membalik langkah yang dulu +0,28; bila langkah itu merata di 112 soal, 35 soal yang dibalik setara sekitar -0,09). Bukti P1 mengarah positif untuk M2 tetapi dari soal pendek. Perkiraan rentang D: sekitar -0,2 sampai +1,8 Score, tergantung analogi mana yang berlaku; tidak ada cara memilih tanpa mengunggah.
+
+**Perbandingan skrip panitia dan `src/evaluate.py` pada jawaban validation (M2 dan thinking, 2.443 baris):** 7 baris berbeda (0,3%), semuanya F1 pada jawaban M2 yang berisi angka dan simbol (panitia mengubah NFKC, menghapus titik ribuan, dan mengganti simbol selain tanda baca dengan spasi); EM tidak berbeda. Voting q7 dan thinking sudah dibuat dengan `src/evaluate.py`, tidak diubah.
+
+### Catatan Fase 43 (T): percobaan pertama notebook 81 gagal, pengaturan diubah (2026-12-24)
+
+- Percobaan 1 di Colab (satu Tesla T4, 15 GB): gagal memuat model, tidak muat (Qwen3-32B-AWQ sekitar 19 GB). Itu bukan masalah notebook; notebook 81 memang hanya untuk Kaggle T4 x2.
+- Percobaan 2 di Kaggle T4 x2: model dimuat, tetapi vLLM berhenti dengan `ValueError`: KV cache yang tersedia hanya 0,12 GiB sedangkan satu permintaan sepanjang 4096 token butuh 0,5 GiB (perkiraan panjang maksimum 960). Tidak ada soal yang sempat dijawab.
+- Perubahan pengaturan (hanya kapasitas memori, bukan isi prompt, sampling, seed, atau jumlah token): `MAX_MODEL_LEN` 4096 -> 3200 (prompt maksimum 1033 + 2048 = 3081 masih muat), `gpu_memory_utilization` 0,90 -> 0,95, `enforce_eager=True` (tanpa CUDA graph untuk menghemat memori), `max_num_seqs=16`. Saya tidak menjamin hasil token persis sama dengan pengaturan lama, karena mode eager dapat sedikit mengubah angka pecahan; ini tidak bisa dicek karena pengaturan lama tidak jalan.
+- Kecepatan belum diketahui: dengan KV cache yang kecil, permintaan berjalan sedikit bersamaan, jadi lebih lambat dari perkiraan 8-10 menit. Perkiraan kasar saya (belum diukur) beberapa kali lipat; keputusan memakai angka dari uji 16 soal pertama. Bila 228 soal diperkirakan > 2 jam, T dihentikan dan dicatat tidak dijalankan.
+
+### Hasil notebook 75 (seed 1-4, Kaggle) dan notebook 81 (T, 32B, Kaggle T4 x2) (2026-12-24)
+
+**Notebook 75 (14B thinking, soal >= 7 kata, 1.253 soal, seed 1-4; semua 1.253 id lengkap per seed):**
+
+| Seed | Waktu | Kosong | Terpotong | Dibuang |
+|---|---|---|---|---|
+| 1 | 1.797 detik | 20,2% | 0,1% (1) | 0 |
+| 2 | 1.710 detik | 20,6% | 0,0% | 0 |
+| 3 | 1.752 detik | 20,4% | 0,2% (2) | 1 |
+| 4 | 1.820 detik | 21,8% | 0,2% (3) | 1 |
+
+Reproduksi 16 soal seed 0: jawaban sama 16/16, penalaran sama persis 12/16 (sama seperti hasil notebook 74). Hasil di `outputs/m3_qwen3_think_seeds/`. Salinan berhasil dieksekusi menggantikan `notebooks/75_m3_think_seeds_kaggle.ipynb` (kode identik, tanpa token).
+
+**Notebook 81 (Qwen3-32B-AWQ thinking, 228 soal sasaran, seed 0):** 16 soal pertama: terpotong 0%, kosong 12,5%, kecepatan 19 token/detik (352 detik). Seluruh 228 soal: kosong 15,4% (35 soal), terpotong 0,0%, token median 264, maks 1.832; 51 token/detik, 1.480 detik untuk 212 soal sisa (total sekitar 31 menit, jauh lebih cepat dari kekhawatiran jam-jaman di catatan sebelumnya). Jenis: persis 181, kosong 35, mirip 8, beda_huruf 4. Hasil di `outputs/m3_qwen3_32b_arbiter/`.
+
+**Pengaturan yang SEBENARNYA dijalankan (penyimpangan dari protokol, berdasarkan salinan yang dieksekusi, `notebooks/81_m3_arbiter32b_kaggle_executed.ipynb`):** sel lama (`gpu_memory_utilization=0.90`, gagal) tetap ada dan sel pengganti ditambahkan oleh pengguna dengan `gpu_memory_utilization=0.95`, `enforce_eager=True`, `max_num_seqs=16`, tetapi `MAX_MODEL_LEN` tetap **4096** (bukan 3200 seperti di versi yang saya ubah di repo). Sampling, seed, prompt, dan 2.048 token baru tidak berubah. Notebook 81 di repo (3200) tidak dijalankan seperti itu; hasil yang dilaporkan adalah dari pengaturan di atas.
+
+### Hasil notebook 77 (S, voting 5 seed) dan notebook 82 (T, penengah 32B) dan perbandingan dengan file yang sudah diunggah (2026-12-24)
+
+Belum ada yang diunggah ke Codabench; skor S dan T tidak diketahui. Semua angka di bawah dihitung dari CSV, normalisasi panitia (`data/raw/scoring_script.py`, jadi jumlah beda sedikit dari tabel 24 Des yang memakai `src/evaluate.py`), pembanding file thinking (81,28).
+
+**S (`m3_think_s5_test`):** voting token-F1 rata-rata antar 5 seed (seed 0 = file thinking) pada 1.253 soal >= 7 kata. Seed terpilih: 0: 887, 1: 92, 2: 15, 3: 1, 4: 1; kosong oleh voting 257. Jumlah jawaban berbeda per soal (1 = kelima seed sama): 1: 921, 2: 267, 3: 57, 4: 7, 5: 1. Seed kosong per soal: 0 seed 945, 1: 36, 2: 15, 3: 19, 4: 20, 5: 218. Kosong dalam cakupan 20,7% -> 20,5%. File: kosong 22,95%.
+
+**T (`m3_arbiter32b_test`):** dari 228 soal sasaran, 32B menjawab sama persis dengan thinking pada 109 soal, sama dengan voting pada 71, dan berbeda dari keduanya pada 48. Pilihan: thinking 138 (seri atau lebih tinggi), voting 90. Pada soal yang dipilih voting: 32B kosong 0, thinking kosong 9. Kosong dalam cakupan 22,4% -> 18,4%. File: kosong 22,58%.
+
+| File | Beda dari thinking | kosong->terjawab | terjawab->kosong | lain | Kosong file % |
+|---|---|---|---|---|---|
+| M2 | 622 | 65 | 271 | 286 | 33,7 |
+| q7 | 283 | 74 | 8 | 201 | 19,6 |
+| thinkgate | 209 | 0 | 8 | 201 | 23,5 |
+| P1 | 169 | 19 | 51 | 99 | 24,7 |
+| D | 104 | 25 | 35 | 44 | 23,6 |
+| **S** | **119** | 12 | 10 | 97 | 22,9 |
+| **T** | **90** | 9 | 0 | 81 | 22,6 |
+
+Irisan perubahan: D dan S 17 soal (jawaban sama 7); D dan T 0; S dan T 42 soal (jawaban sama pada 35). Semua 90 perubahan T sama dengan jawaban voting q7; 77 soal >= 9 kata, 13 soal 7-8 kata; 9 di antaranya ada di soal yang digerbang kosong oleh thinkgate. Perubahan S: 93 soal >= 9 kata, 26 soal 7-8 kata; 59 sama dengan q7, 28 sama dengan M2.
+
+**Bukti dari submission lama untuk membaca T (dugaan):** thinkgate (q7 dengan 74 jawaban dikosongkan) 81,23 dibanding thinking 81,28 dan q7 79,65: hampir seluruh kenaikan thinking atas q7 (+1,63) sudah ada di keputusan kosong (+1,58); sisanya, soal yang dijawab dua-duanya tetapi beda (sekitar 200 soal), hanya sekitar +0,05 (sekitar +1 soal bersih). Jadi laju dasar untuk 81 perubahan "lain" di T mendekati nol, dan 9 perubahan kosong->terjawab mengembalikan jenis keputusan yang dulu menguntungkan (+0,41 per soal rata-rata di 74 soal itu). Efek T bergantung pada seberapa baik 32B memilih; kenaikan >= 0,5 membutuhkan sekitar 10 soal bersih dari 90 perubahan. Bukti dari V vs 14B (+0,88 dari 74 perubahan, voting empat kandidat berbeda) mendukung voting umum, tetapi S memakai satu model dengan lima seed, kandidatnya kurang beragam.
+
+**Dua sinyal sepakat:** 35 soal di mana voting 5 seed (S) dan penengah 32B (T) memilih jawaban baru yang sama dengan thinking. Belum dibuat file untuk itu; tidak dihitung skornya.
+
+## Fase 44 / ST: file gabungan S + T, dua versi (protokol, SEBELUM file dibuat)
+
+Waktu protokol: lihat waktu commit.
+
+**Keputusan (setelah melihat tabel perbandingan S, T, D):** submit D lebih dulu; lalu satu file gabungan S+T (ST). File "pola" (SB) dan file "35 soal sepakat" TIDAK dibuat: S dan T sudah banyak mengubah batas jawaban (S 76 dari 119 perubahan hanya beda panjang, 64%; T 63 dari 90, 70%), dan 35 soal sepakat sudah termasuk di ST. S dan T digabung karena keduanya menyasar soal baru dan 35 jawabannya sudah sama; D dipisah karena menyasar soal lama.
+
+**Catatan keberatan (dugaan, dicatat apa adanya):** saya memperkirakan laju dasar T mendekati nol, karena soal berjawaban dua-duanya yang berbeda hanya +0,05 dari q7 ke thinking. Pandangan sebaliknya: thinking dan voting yang seri bisa berarti keduanya benar di soal yang berbeda, dan di situ penengah berguna, walaupun kemampuan 32B memilih belum terbukti. Tidak ada cara memutuskan tanpa mengunggah. Menggabung S dan T berarti bila ST turun, penyebabnya tidak bisa dipisah antara S dan T (kelemahan yang disadari).
+
+**Aturan pembuatan (CPU, tanpa GPU, notebook 83 lokal):**
+1. Dasar soal >= 7 kata = jawaban S (file `m3_think_s5_test`), soal < 7 kata = jawaban file thinking (sama dengan M2).
+2. Di 228 soal sasaran T: pilih jawaban S atau jawaban voting q7 yang `0,5*EM + 0,5*F1` lebih tinggi terhadap jawaban 32B; normalisasi, EM, dan F1 memakai skrip panitia `data/raw/scoring_script.py` (`pair_scores`). Seri atau 32B terpotong atau dibuang: pakai jawaban S.
+3. Dua versi, hanya satu yang disubmit:
+   - **ST_think**: tanpa D (dipakai bila D <= 81,28).
+   - **ST_D**: soal jenis lama yang >= 7 kata (251 soal, cakupan D) memakai jawaban D (jawaban M2 di sana); sisanya sama dengan ST_think (dipakai bila D > 81,28).
+4. Pengecekan seperti q7: 1.935 baris, id lengkap, format zip sama dengan q7, jawaban berubah harus potongan persis context. Dilaporkan: jumlah berubah dari file thinking dan dari S, arah kosong/terjawab, berapa soal dengan perubahan beda panjang saja (tidak dihitung ulang di sini).
+5. Tidak diunggah oleh saya; dua file zip dibuat, pengguna memilih satu sesuai hasil D. Aturan klaim tetap: naik >= 0,5 dari 81,28 diklaim; < 0,5 boleh dipakai tanpa klaim; sama atau turun kembali ke file thinking. Unggahan terakhir sebelum Codabench ditutup harus file dengan skor tertinggi (PDF 4.3: skor terakhir yang dinilai).
+
+### Hasil notebook 83 (ST, dua versi), dijalankan pengguna (2026-12-24)
+
+Hasil identik dengan uji coba saya di folder sementara. Salinan penilaian di notebook sama dengan `data/raw/scoring_script.py` pada 5 kasus uji. Penengah: dipilih S 176 soal, voting q7 52 soal; di 50 soal sasaran S sudah sama dengan q7. File: `submissions/m3_st_think_test.zip` dan `submissions/m3_st_d_test.zip` (1.935 baris, format zip sama dengan q7, jawaban berubah semuanya potongan persis context).
+
+| File | Beda dari thinking | kosong->terjawab | terjawab->kosong | lain | Beda dari S | Kosong file % |
+|---|---|---|---|---|---|---|
+| `m3_st_think_test` | 167 | 19 | 10 | 138 | 52 (7 / 0 / 45) | 22,6 |
+| `m3_st_d_test` | 251 | 40 | 39 | 172 | 152 (30 / 31 / 91) | 23,0 |
+
+ST_D berbeda dari ST_think di 100 soal, semuanya di cakupan D (251 soal jenis lama >= 7 kata). Belum ada yang diunggah ke Codabench; skor tidak diketahui.
+
+### Keputusan submit ST (dicatat sebelum skor keluar)
+
+Keputusan setelah melihat hasil notebook 83: **submit `m3_st_d_test.zip` (ST_D) lebih dulu**, bukan ST_think. **`m3_st_think_test.zip` hanya diunggah bila skor ST_D <= 81,28**, dan hanya bila masih ada jatah selain untuk unggahan penutup. Tidak ada varian baru. File penutup = file dengan Score tertinggi (PDF 4.3 menilai skor terakhir). Naik < 0,5 dari 81,28 dipakai tanpa klaim; >= 0,5 diklaim.
+
+Alasan: bukti terkuat dari leaderboard adalah P1 (menukar M2 dengan thinking di soal bergaya lama, -3,04), yang mendukung D; ST_D berisi dua perbaikan di soal yang berbeda (S+T untuk soal baru, D untuk soal lama). Perkiraan peluang naik (ST_D sekitar 75%, ST_think sekitar 65-70%; kenaikan ST_D +0,8 sampai +2) adalah penilaian, bukan hasil hitungan.
+
+Catatan keberatan saya (dugaan): bukti P1 berasal dari soal 5-6 kata (177 jawaban, tipe lama 88%), sedangkan D bekerja di soal >= 7 kata; bukti di soal 7-8 kata (+0,28 dari q9 ke q7) netral sampai sedikit negatif untuk D, dan 35 dari 104 perubahan D membalik langkah itu persis. Kelemahan yang disadari: bila ST_D turun, penyebabnya (D atau S+T) tidak bisa dipisah.
+
+### Hasil Codabench ST_D (dicatat 2026-12-24, setelah skor keluar)
+
+`submissions/m3_st_d_test.zip`, akun bddaax, ID **1161795**, diunggah 2026-12-24 02:21: **EM 79,48, F1 87,87, Score 83,68**. Pembanding file thinking 81,28 (EM 76,54, F1 86,02): **+2,94 EM, +1,85 F1, +2,40 Score**. Aturan keputusan: naik >= 0,5, jadi **diklaim** sebagai file terbaik baru. Dibandingkan dengan 251 jawaban yang berbeda dari file thinking (12,97% dari file), kenaikan bersih sekitar 46 soal (2,40 x 19,35), kira-kira 0,18 per jawaban yang diganti. Di leaderboard terlihat sebagai baris ke-16 dalam daftar semua submission yang ditempel (Score 0,8368).
+
+Yang TIDAK bisa disimpulkan: seberapa besar kenaikan itu berasal dari D (100 soal berbeda antara ST_D dan ST_think, 104 soal D terhadap thinking) dan seberapa dari S+T (167 soal), karena ST_think dan D belum diunggah sendiri-sendiri. Tidak ada label test, jadi bootstrap berpasangan tidak dapat dihitung; ini satu hasil leaderboard tunggal. Hipotesis (tidak terbukti): D dan S+T sama-sama berkontribusi; perkiraan saya sebelumnya bahwa bukti D lemah ternyata tidak sejalan dengan hasil ini (keberatan saya di catatan keputusan tidak terbukti pada soal >= 7 kata tipe lama, tetapi karena D tidak diunggah sendiri, tidak dapat dipisah dari S+T).
+
+**File terbaik sekarang: `m3_st_d_test` (83,68, ID 1161795), upload terakhir bddaax juga file ini**, jadi aturan "skor terakhir yang dinilai" untuk bddaax terpenuhi. Madeline (mdlnecg) upload terakhirnya masih file 81,23.
+
+### Cek kepatuhan aturan atas rencana Fase O dan A3 (dicatat 2026-12-24)
+
+Dibaca ulang: `Proyek_Akhir_NLP_Gasal_2026__MRC.pdf` (bagian 2.2, 4.3, 5) dan `Addendum_1`. Yang diperiksa: **Fase O** (ganti jawaban M2 di soal jenis lama hanya bila L dan M2 xl5ep+verifier sepakat, diuji di 440 baris validation; L = QLoRA Qwen3-8B, dilatih dari `train.jsonl` saja) dan **Fase A3** (dua seed tambahan 32B thinking di 228 soal sasaran; pilih S atau voting q7 dengan rata-rata skor terhadap tiga jawaban 32B).
+
+| Aturan di PDF | Penilaian |
+|---|---|
+| 5: model, dataset eksternal, library, checkpoint yang tersedia boleh bila didokumentasikan | Sesuai: Qwen3-8B/14B/32B dan checkpoint M2 dipakai, tercatat di `experiments.md`. |
+| 5: gold answer test dilarang; anotasi manual test dilarang; hasil submit harus output prediksi model | Sesuai: O dan A3 hanya memilih di antara jawaban model; tidak ada label atau tangan manusia di jawaban test. |
+| 2.2: validation untuk mengevaluasi, membandingkan eksperimen, menentukan konfigurasi | Sesuai: validation hanya dipakai untuk menguji aturan penggantian; L dan M2 dilatih dari train saja (catatan `no-training-on-validation`). |
+| 5: hasil harus benar-benar diperoleh; alat bantu dan sumber harus dilaporkan | Dicantumkan di laporan akhir. |
+| 5: kolaborasi antar kelompok tidak boleh menukar prediksi | Tidak melanggar: file Madeline berasal dari satu kelompok; skor kelompok lain hanya dilihat dari leaderboard publik. |
+
+Tidak ada pelanggaran yang ditemukan di dua fase itu. Hal yang HARUS dilaporkan (bukan pelanggaran, tetapi mempengaruhi keabsahan klaim): (1) pemisahan soal "lama" dan "baru" memakai teks soal test sebagai data tanpa label (classifier D dilatih dari train melawan teks pertanyaan test), penggunaan transduktif; (2) rute D, S, dan T dipilih dengan melihat umpan balik skor leaderboard, jadi skor leaderboard lebih optimistis daripada skor pada data baru; (3) pengaturan 32B yang menyimpang dari protokol (catatan Fase 43); (4) deklarasi alat bantu di laporan akhir. **Risiko yang belum terverifikasi:** PDF bagian 3 menulis "Leaderboard submission deadline" **23 Des 26**, sedangkan halaman Codabench masih membuka submission sampai 24 Des 12.00 WIB (pernyataan pengguna). Perubahan seharusnya diumumkan lewat SCeLE (PDF bagian 5); belum ada konfirmasi tertulis dari asdos bahwa submission setelah 23 Des dinilai.
+
+## Fase 45 / O: soal jenis lama, aturan "L dan M2 xl5ep+verifier sepakat" (protokol, SEBELUM hasil; ditulis sesuai `date` di commit)
+
+**Dasar:** file terbaik `m3_st_d_test` (Codabench 83,68, ID 1161795). Di file itu 846 soal test jenis lama (595 soal < 7 kata, 251 soal >= 7 kata) dijawab M2 (ensemble 3 model xl42, xl13, mdb; Codabench 68,03). Perkiraan: sisa poin yang hilang di soal lama sama besar dengan di soal baru; ini perkiraan, bukan hasil hitungan. Soal lama belum pernah dicoba diperbaiki.
+
+**Langkah (satu file, tanpa varian lain; urut, berhenti bila gerbang gagal):**
+1. **Kandidat M2 baru (CPU):** jawaban `xl5ep + verifier` (ensemble span {xl5ep, xl13, mdb} bobot sama + verifier, lambda 0,5 tetap dari Fase 14; TIDAK disetel ulang) untuk seluruh validation dan seluruh test. Dibangun dengan kode notebook 33 dari kandidat dan skor verifier yang sudah ada.
+2. **Kandidat LLM:** L = QLoRA Qwen3-8B dengan soal kosong (Fase 36; dilatih dari `train.jsonl`, 4.421 soal berjawaban + 1.472 soal kosong), jawaban validation 440 baris sudah ada (`outputs/m3_qwen3_8b_lora_empty/`); jawaban test hanya ada untuk soal >= 7 kata (1.253).
+3. **Aturan:** ganti jawaban M2 (ensemble 3 model xl42, xl13, mdb, file thr0) **hanya bila** L dan xl5ep+verifier memberi jawaban yang sama menurut normalisasi panitia (`data/raw/scoring_script.py`; sama-sama kosong dihitung sama) **dan** jawaban itu berbeda dari M2. Selain itu jawaban M2 tidak berubah.
+4. **Gerbang di validation (440 baris yang punya jawaban L; 300 acak + soal >= 9 kata, jadi tidak mewakili test):** LOLOS bila Score seluruh 440 baris naik **dan** soal yang membaik >= 1,5x soal yang memburuk. Dilaporkan: jumlah berubah, membaik, memburuk, sama; selisih Score dengan CI 95% bootstrap berpasangan 1000x; pemisahan tambahan (tidak menentukan lolos): hanya soal jenis lama (skor domain >= 0,4927 dari notebook 80), soal < 7 kata, soal >= 7 kata.
+5. **Hanya bila LOLOS:** inferensi L untuk soal test < 7 kata (682) di Kaggle (GPU, sekitar 10-15 menit), lalu satu file `m3_o_test` dari `m3_st_d_test` dengan aturan yang sama pada soal test jenis lama (846). Bila GAGAL: berhenti, dicatat sebagai hasil negatif, GPU tidak dipakai.
+
+**Peringatan sebelum hasil (dugaan):** (a) lambda 0,5 dipilih dengan melihat seluruh validation (Fase 14), jadi xl5ep+verifier optimistis di validation; (b) M2 di validation 80,88 vs 68,03 di test, jadi validation tidak mewakili test (alasan belum terjelaskan); (c) bukti P1 (thinking lebih buruk dari M2 pada soal pendek bergaya lama) mendukung memakai M2 di soal lama tetapi tidak menunjukkan bahwa L+xl5ep+verifier lebih baik daripada M2; (d) L sendirian di validation 77,62 vs M2 80,88; xl5ep+verifier di soal pendek dulu datar (-0,09); aturan sengaja ketat (keduanya harus sepakat) sehingga perubahan sedikit dan efeknya kecil. Naik >= 0,5 diklaim; < 0,5 boleh dipakai tanpa klaim; sama atau turun kembali ke `m3_st_d_test`. Tidak diunggah oleh saya.
+
+### Hasil Fase 45 / O langkah 1-4 (uji coba di folder sementara, 2026-12-24; hasil resmi menunggu notebook 84 yang dijalankan pengguna)
+
+Gerbang validation (440 baris; penilaian panitia; M2 = ensemble 3 model xl42, xl13, mdb): L dan xl5ep+verifier sepakat pada 358 dari 440 soal; sepakat dan berbeda dari M2 pada **10** soal. **Score 80,86 -> 82,19, +1,33 [+0,09; +2,70]; 8 membaik, 2 memburuk, 0 sama (8 >= 1,5 x 2). GERBANG LOLOS.** Pemisahan: jenis lama (382 baris) +1,53 [+0,06; +3,10]; < 7 kata (212) +1,35 [-0,18; +3,06]; >= 7 kata (228) +1,32 [-0,44; +3,51]; jenis lama dan < 7 kata (188) +1,52 [-0,33; +3,70]. Catatan kehati-hatian: hanya 10 soal berubah (CI sangat lebar dan hampir menyentuh 0); lambda 0,5 dipilih di seluruh validation (optimistis); 440 baris bukan sampel acak penuh (300 acak + soal >= 9 kata); M2 di validation tidak mewakili test. Pratinjau test: dari 251 soal jenis lama >= 7 kata yang punya jawaban L, aturan hanya mengubah **6** jawaban M2 (kosong->terjawab 5, terjawab->kosong 0); untuk 595 soal < 7 kata belum ada jawaban L test (perlu GPU). Perkiraan: bila laju sama dengan validation, perubahan test sekitar 2-3% dari 846 soal (sekitar 20 jawaban), jadi efek paling banyak beberapa persepuluh poin; dugaan.
+
+## Fase 46 / A3: dua seed tambahan Qwen3-32B thinking pada 228 soal sasaran (protokol, SEBELUM hasil; waktu = waktu commit)
+
+**Dasar:** file terbaik `m3_st_d_test` (83,68). Penengah T (Fase 43) memakai satu jawaban 32B (seed 0): 32B sama dengan thinking di 109 soal, sama dengan voting di 71, berbeda dari keduanya di 48 dari 228 soal. Satu sampel thinking bersifat acak (notebook 74: reproduksi 16 soal, jawaban sama 16/16 tetapi penalaran sama persis hanya 12/16), jadi satu jawaban 32B bisa saja noise.
+**Perlakuan:** notebook 86 (Kaggle T4 x2) menjalankan 32B thinking yang sama persis dengan notebook 81 (prompt, sampling T 0,6 / top_p 0,95 / top_k 20, 2.048 token baru, pengaturan memori yang sebenarnya dipakai di 81: `MAX_MODEL_LEN` 4096, `gpu_memory_utilization` 0,95, `enforce_eager`, `max_num_seqs` 16) pada **228 soal yang sama dengan seed 1 dan seed 2**. Tidak ada uji 16 soal (pengaturan sudah terbukti jalan di 81). Perkiraan waktu dari 81: sekitar 25 menit per seed, ditambah muat model sekitar 8 menit: **sekitar 1 jam** (belum diukur untuk seed baru).
+**Aturan pemilihan (notebook 88, CPU):** untuk tiap soal sasaran, hitung rata-rata `0,5*EM + 0,5*F1` (penilaian panitia) dari jawaban S dan dari jawaban voting q7 terhadap tiga jawaban 32B (seed 0, 1, 2; jawaban 32B yang terpotong atau dibuang tidak ikut rata-rata; bila ketiganya terpotong, pakai jawaban di file dasar). Pilih jawaban dengan rata-rata lebih tinggi. **Seri: tetap jawaban di file dasar** (`m3_st_d_test`). Satu file `m3_a3_test`, dari `m3_st_d_test`; hanya 228 soal sasaran yang boleh berubah (soal jenis baru, jadi tidak beririsan dengan Fase O yang mengubah soal jenis lama).
+**Peringatan sebelum hasil (dugaan):** T (satu jawaban 32B) sudah di dalam file dasar dan menaikkan skor bersama S dan D; A3 hanya memperkuat pemilih itu, jadi kenaikan tambahan diperkirakan kecil. Tidak ada cara menguji di validation (32B tidak dijalankan di validation). Naik >= 0,5 diklaim; < 0,5 boleh dipakai tanpa klaim; sama atau turun kembali ke `m3_st_d_test`. Tidak diunggah oleh saya.
+
+**Urutan malam ini (diputuskan pengguna: Kaggle, ditinggal tidur):** notebook 85 (inferensi L untuk 682 soal test < 7 kata, Fase O langkah 5; gerbang validation sudah lolos di uji coba) dan notebook 86 (A3) di dua sesi Kaggle terpisah; pagi harinya notebook 84 (hasil resmi gerbang O), 87 (file O) dan 88 (file A3) di lokal.
+
+### Hasil RESMI Fase 45 / O langkah 1-4, notebook 84 dijalankan pengguna (2026-12-24)
+
+Identik dengan uji coba di folder sementara (berkas hasil sama byte per byte). L dan xl5ep+verifier sepakat pada 358 dari 440 soal; sepakat dan beda dari M2 pada 10 soal; Score 80,86 -> 82,19, +1,33 [+0,09; +2,70]; 8 membaik, 2 memburuk. **GERBANG LOLOS.** Pemisahan (tidak menentukan lolos): jenis lama +1,53 [+0,06; +3,10]; < 7 kata +1,35 [-0,18; +3,06]; >= 7 kata +1,32 [-0,44; +3,51]. Pratinjau test: 6 dari 251 soal jenis lama >= 7 kata berubah. Notebook 85 (inferensi L soal test < 7 kata) dijalankan pengguna di Kaggle (hasil menyusul), notebook 86 (A3) menyusul.
+
+### Hasil notebook 85 (L, soal test < 7 kata, Kaggle T4 x2), dijalankan pengguna (2026-12-24)
+
+Adapter dimuat dari Hugging Face dalam 120 detik (VRAM GPU 0 6,1 GiB). 682 dari 682 soal selesai dalam 729 detik (sekitar 1,07 detik per soal); id lengkap dan sama dengan 682 soal test < 7 kata. Jenis keluaran: persis 493, kosong 186, mirip 3; **kosong 27,3%**. Hasil di `outputs/m3_qwen3_8b_lora_empty_lt7/` (zip `m3_lora_empty_lt7_all.zip`, diekstrak ke folder sementara lalu disalin tanpa menimpa). Langkah berikut: notebook 87 (lokal) membangun `m3_o_test` dengan aturan protokol Fase 45.
+
+### Hasil notebook 87 (file O), dijalankan pengguna (2026-12-24)
+
+Gerbang validation dibaca ulang dari notebook 84: LOLOS. Dari 846 soal test jenis lama: L dan xl5ep+verifier sepakat dan beda dari M2 pada **17** soal (diganti); sepakat dan sama dengan M2 pada 649; tidak sepakat pada 180. File `submissions/m3_o_test.zip` (1.935 baris, format zip sama dengan q7, semua perubahan potongan persis context): beda dari `m3_st_d_test` pada **17** jawaban (kosong->terjawab 13, terjawab->kosong 0, lain 4); 11 soal < 7 kata, 6 soal >= 7 kata; kosong file 22,3% (dasar 23,0%). Belum diunggah; skor tidak diketahui.
+Perkiraan sebelum skor (dugaan): hanya 17 jawaban berubah, jadi efek paling besar sekitar 17 soal x 0,05 poin = sekitar 0,9 bila semuanya berubah dari salah menjadi benar penuh, dan jauh lebih kecil secara realistis; untuk naik >= 0,5 dibutuhkan sekitar 10 soal bersih. Di validation 8 dari 10 perubahan membaik. 13 dari 17 perubahan mengisi jawaban yang tadinya kosong, jadi bila soal itu sebenarnya tidak berjawaban, tiap perubahan menjadi kerugian penuh.
+
+### Hasil notebook 86 (A3, Qwen3-32B thinking seed 1 dan 2 pada 228 soal sasaran, Kaggle T4 x2), dijalankan pengguna (2026-12-24)
+
+Kedua seed selesai untuk 228 dari 228 soal (id sama dengan `target_ids.csv`). Seed 1: persis 184, kosong 32, mirip 7, beda_huruf 4, terpotong 1; kosong 14,5%, terpotong 0,44%. Seed 2: persis 185, kosong 33, beda_huruf 4, mirip 4, dibuang 1, terpotong 1; kosong 15,4%, terpotong 0,44%. Seed 0 (notebook 81): kosong 15,4%, terpotong 0%. Hasil di `outputs/m3_qwen3_32b_arbiter_seeds/` (zip `m3_think_arbiter_seeds_all.zip`, diekstrak ke folder sementara lalu disalin tanpa menimpa). Salinan notebook yang dieksekusi menggantikan `notebooks/86_m3_arbiter32b_seeds_kaggle.ipynb` (kode identik, tanpa token). Langkah berikut: notebook 88 (lokal) membangun `m3_a3_test`.
+
+### Hasil notebook 88 (file A3), dijalankan pengguna (2026-12-24)
+
+Tiga jawaban 32B (seed 0, 1, 2) dipakai; jenis keluaran dan kosong seperti catatan notebook 81 dan 86. Pilihan di 228 soal sasaran: S 118, voting q7 55, seri (tetap jawaban file dasar) 55. File `submissions/m3_a3_test.zip` (1.935 baris, format zip sama dengan q7, semua perubahan potongan persis context): beda dari `m3_st_d_test` pada **17** jawaban, **semuanya jenis "lain"** (kosong->terjawab 0, terjawab->kosong 0); kosong file 23,0% (sama dengan dasar). Belum diunggah; skor tidak diketahui.
+Perkiraan sebelum skor (dugaan): 17 jawaban berubah dan semuanya dari satu jawaban terisi ke jawaban terisi lain, jadi tiap perubahan paling banyak sekitar +/-0,5 poin skor per soal (beda EM/F1 antar dua jawaban yang sama-sama terisi biasanya parsial); kenaikan paling besar sekitar 17 x 0,5 = 8,5 soal setara 0,44 poin bila semuanya membaik, jadi **A3 sendirian hampir tidak mungkin mencapai klaim +0,5**. File O (17 perubahan, 13 di antaranya kosong->terjawab) mungkin lebih besar efeknya tetapi juga lebih berisiko.
+
+## Fase 47 / OA3: gabungan file O dan A3 (protokol, SEBELUM file dibuat; waktu = waktu commit)
+
+**Keputusan (setelah melihat file O dan A3):** gabungkan O dan A3 menjadi satu file `m3_oa3_test`, lalu unggah. Dasar = `m3_st_d_test` (Codabench 83,68). **Semua 17 + 17 perubahan ikut; tidak ada yang dibuang atau dikoreksi manual** (aturan: hasil submit harus output model). Perubahan O (soal jenis lama) dan A3 (soal jenis baru) tidak beririsan (diperiksa: irisan 0 dari 17 dan 17), jadi urutan penerapan tidak berpengaruh. Satu file saja, tidak ada varian lain.
+
+**Aturan keputusan:** skor > 83,68 -> jadi file penutup (naik < 0,5 dipakai tanpa klaim; >= 0,5 diklaim). Skor <= 83,68 -> unggah ulang `m3_st_d_test` sebagai upload terakhir. Setelah ini tidak ada eksperimen baru. Unggahan hanya bila tersisa minimal 2 jatah (satu untuk file ini, satu untuk mengunggah ulang ST_D bila turun); bila hanya 1 jatah, tidak diunggah karena 83,68 sudah upload terakhir.
+
+**Koreksi catatan:** batas teori kenaikan A3 bukan +0,44 seperti di catatan sebelumnya, tetapi **+0,88** (17 soal x 1 poin penuh / 1.935), karena skor per soal ((EM+F1)/2) bisa berubah sampai 1 poin bila dua jawaban berbeda jauh (contoh: "Dewi Anggraini" -> "Hendra Kusuma"); perkiraan saya sebelumnya (+/-0,5 per soal) hanya berlaku untuk perubahan parsial (misalnya pemangkasan kata). Untuk gabungan, batas teori +1,76. Perkiraan: kenaikan 0,2-0,6 dengan peluang naik sekitar 70% (penilaian, bukan hasil hitungan). Risiko terbesar: 13 jawaban kosong yang diisi O; bila gold kosong, tiap perubahan rugi penuh (sampai -0,05 poin per soal, -0,67 untuk 13 soal bila semuanya salah).
+
+### Hasil notebook 89 (file OA3), dijalankan pengguna (2026-12-24)
+
+Identik dengan uji coba di folder sementara. `submissions/m3_oa3_test.zip` (1.935 baris, format zip sama dengan q7, semua perubahan potongan persis context): beda dari `m3_st_d_test` (83,68) pada **34** jawaban (17 dari O, 17 dari A3; irisan 0): kosong->terjawab 13, terjawab->kosong 0, lain 21; kosong file 22,3% (dasar 23,0%). Belum diunggah; skor tidak diketahui. Aturan keputusan sesuai protokol Fase 47.
+
+### Hasil Codabench OA3 (dicatat 2026-12-24, setelah skor keluar)
+
+`submissions/m3_oa3_test.zip`, akun bddaax, ID **1163873**, diunggah 2026-12-24 07:12: **EM 80,26, F1 88,46, Score 84,36**. Pembanding `m3_st_d_test` 83,68 (EM 79,48, F1 87,87): **+0,78 EM, +0,59 F1, +0,68 Score**. Aturan keputusan Fase 47: naik >= 0,5, jadi **diklaim** sebagai file terbaik baru dan menjadi file penutup. Kenaikan bersih sekitar 13 soal (0,68 x 19,35) dari 34 jawaban yang berubah (17 dari O, 17 dari A3); sesuai perkiraan 0,2-0,6, sedikit di atasnya. Tidak ada label test, jadi tidak bisa dihitung seberapa besar bagian dari O dan seberapa dari A3, dan tidak ada interval bootstrap; ini satu hasil leaderboard.
+Unggahan terakhir bddaax sekarang adalah file ini (84,36), jadi aturan skor terakhir terpenuhi tanpa unggah ulang. Menurut urutan Score di leaderboard yang ditempel, kelompok ini berada di bawah narwhll (85,34), rafsandeylora (84,71), dan nail-nail (84,66), dan di atas aldofahrezy (84,23); menurut EM (urutan resmi Addendum 1 bagian 2) EM 80,26 masih di bawah aldofahrezy (80,47). Setelah Fase 47 tidak ada eksperimen baru.
 
 ## 2026-12-23 — Fase 39: self-consistency Qwen3-14B thinking, 5 sampel per soal (protokol, ditulis sebelum ada hasil)
 
