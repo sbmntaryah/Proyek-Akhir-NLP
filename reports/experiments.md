@@ -5444,3 +5444,10 @@ Notebook 153 tidak dijalankan: Brenda sudah menjalankan thinking untuk 682 soal 
 **File (notebook 154):** `m3_k1_test` (A4 + A3+, 17 beda dari OA3), `m3_k2_test` (E1, 6 beda), `m3_k3_test` (A4 + A3+ + E1, 23 beda: kosong->terjawab 1, terjawab->kosong 6, lain 16; kosong file 22,3% -> 22,6%). Juga `m3_oa3_test.zip` dibangun ulang dari CSV Brenda untuk unggahan penutup dari akun Madeline. Angka di atas dari uji coba di folder sementara; hasil resmi setelah pengguna menjalankan notebook 154.
 **Perkiraan sebelum skor (dugaan):** 23 jawaban berubah, batas teori ±1,19; realistis −0,2 sampai +0,4; di bawah ambang klaim 0,5 kemungkinan besar.
 **Urutan unggah (akun Madeline):** (1) `m3_k3_test`. (2) Bila > 84,36: selesai, file itu jadi penutup. Bila <= 84,36: unggah `m3_k1_test` sekali (memisahkan efek E1). (3) Unggahan terakhir sebelum 12.00 WIB = file dengan skor tertinggi (bila tidak ada yang lebih tinggi, `m3_oa3_test.zip`). Naik >= 0,5 diklaim; < 0,5 dipakai tanpa klaim.
+
+### Hasil Codabench Fase 48 (Madeline): K3 (dicatat 2026-12-24, setelah skor keluar)
+
+Notebook 154 dijalankan pengguna lewat terminal (sel kode dijalankan berurutan); hasil sama dengan uji coba (beda dari OA3: K1 17, K2 6, K3 23).
+`submissions/m3_k3_test.zip`, akun mdlnecg, ID **1164458**, diunggah 2026-12-24 08:46: **EM 80,41, F1 88,53, Score 84,47**. Pembanding OA3 84,36 (EM 80,26, F1 88,46): **+0,15 EM, +0,07 F1, +0,11 Score** (sekitar +2 soal bersih dari 23 perubahan). Di bawah ambang 0,5, jadi **dipakai tanpa klaim peningkatan**; menjadi skor tertinggi tim dan upload terakhir akun mdlnecg. Efek A4/A3+ dan E1 tidak dipisah (K1 belum diunggah). Sesuai perkiraan (−0,2 sampai +0,4).
+
+**Catatan riwayat git (2026-12-24):** atas permintaan pengguna, baris `Co-Authored-By: Claude` dihapus dari 14 pesan commit di `madeline` (isi file tidak berubah) dan branch di-force-push. Hash commit Madeline setelah merge 7899ea6 berubah; contohnya pin `7d533bf` di notebook 86 hanya masih ada di branch `shofie` (yang pernah merge `madeline`). Penggunaan AI tetap dideklarasikan di laporan akhir.
