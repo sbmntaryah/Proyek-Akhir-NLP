@@ -5453,3 +5453,30 @@ keputusan protokol (naik >= 0,5) kenaikan ini **diklaim**, dan file ini menjadi 
 **Dasar baru:** `m3_k5_test` (84,52; Fase 48-49 Madeline, commit e7eaf21), yang memperbaiki OA3 pada sebagian kecil soal. Aturan, bobot, pendapat, dan
 soal sasaran Qwen3.6 sama persis dengan Fase 48 (Shofie); hanya jawaban dasarnya diganti dari OA3 ke K5. Tidak ada model baru dan tidak ada
 label test. Pembanding: `m3_oa3q36_test` (84,95). Naik < 0,5 dipakai tanpa klaim; sama atau turun -> unggahan terakhir = `m3_oa3q36_test`.
+
+### Hasil Fase 50 (2026-12-24 10.28 WIB)
+
+File `m3_k5q36_test` **identik** dengan `m3_oa3q36_test` (0 jawaban berbeda): semua perubahan K5 terhadap OA3 berada di soal yang jawabannya
+sudah ditentukan aturan Fase 48. Tidak disubmit.
+
+## 2026-12-24 — Fase 51 (Shofie): seed kedua Qwen3.6-27B thinking (protokol, ditulis sekitar 10.35 WIB, sebelum ada hasil)
+
+**Dasar:** `m3_oa3q36_test` (84,95). Qwen3.6 pada Fase 48 hanya satu sampel (temperature 1,0), jadi jawabannya bisa kebetulan. **Perlakuan:** seed 1,
+pengaturan lain sama persis (notebook 163 dan 164, dibagi dua supaya selesai sebelum 12.00 WIB). Hanya soal sasaran Fase 48 yang pendapat 14B, voting 4 LLM,
+dan 32B-nya tidak semuanya sama; pada soal lain hasil aturan tidak dapat berubah.
+**Aturan:** sama dengan Fase 48 dengan OA3 sebagai dasar, tetapi bobot 2 milik Qwen3.6 dibagi menjadi 1 untuk tiap seed. Soal yang seed 1-nya tidak sah atau
+belum selesai: hasil Fase 48 dipakai. **Tidak ada gerbang validation** (waktu tidak cukup), jadi buktinya lebih lemah daripada Fase 48.
+**Codabench:** naik >= 0,5 diklaim; naik < 0,5 dipakai tanpa klaim; sama atau turun -> unggah ulang `m3_oa3q36_test`. Hanya disubmit bila tersisa
+minimal 2 jatah dan masih ada waktu untuk unggah ulang.
+
+### Hasil Fase 51 (2026-12-24 11.19 WIB; kernel 163 dan 164 v1, 250 dari 250 soal selesai)
+
+Jawaban seed 1 sama dengan seed 0 pada 182 dari 250 soal (72,8%). File `submissions/m3_oa3q36s2_test.zip` berbeda dari `m3_oa3q36_test` (84,95) pada
+**36** jawaban: 23 kembali ke jawaban OA3, 3 kosong -> terjawab, 2 terjawab -> kosong. Uji skrip: bila seed 1 diisi salinan seed 0, hasilnya identik
+dengan Fase 48. Tanpa gerbang validation. Perkiraan sebelum skor (dugaan): arah tidak dapat ditentukan. Skor Codabench: lihat di bawah.
+
+### Hasil Codabench Fase 51 (2026-12-24, dilaporkan pengguna)
+
+`m3_oa3q36s2_test`: **Score 0,8526** (EM, F1, dan ID submission belum dicatat). Dibanding `m3_oa3q36_test` (84,95): **+0,31**, di bawah ambang 0,5, jadi
+**dipakai tanpa klaim peningkatan** atas Fase 48. Dibanding `m3_oa3_test` (84,36): +0,90 untuk Fase 48 dan 51 bersama-sama. File ini menjadi skor
+tertinggi tim yang tercatat dan **file penutup**. Satu hasil leaderboard tanpa label test, jadi tidak ada interval kepercayaan.
