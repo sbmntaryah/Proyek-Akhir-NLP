@@ -4459,3 +4459,22 @@ Unggahan terakhir bddaax sekarang adalah file ini (84,36), jadi aturan skor tera
 
 `submissions/m3_oa3q36s2w_test.zip`, akun bddaax, ID **1164921**, diunggah 2026-12-24 11:29: **EM 81,55, F1 88,95, Score 85,25**. Pembanding `m3_oa3q36s2_test` (Shofi, ID 1164907): EM 81,55, F1 88,97, Score 85,26. Selisih: **EM sama, F1 −0,02, Score −0,01** (sekitar −0,4 soal bersih dari 8 perubahan). Sesuai perkiraan protokol (−0,15 sampai +0,15; tidak dapat dibedakan dari noise). **Tidak dipakai.** Aturan "Qwen3.6 menang bila dua seed sepakat" tidak terbukti membantu; sebagian dari 8 perubahan tampak benar dan sebagian salah, hasil bersihnya sekitar nol.
 **Keputusan (protokol):** unggahan terakhir akun bddaax = `m3_oa3q36s2_test.zip` (85,26, file Fase 51 Shofi). File terbaik tim tetap `m3_oa3q36s2_test`.
+
+## 2026-12-24 — Fase 53 / O2 (Brenda): soal jenis lama, aturan "minimal 2 dari 3 suara sepakat" (protokol dan hasil uji gerbang)
+
+**Catatan urutan:** aturan dan gerbang ditetapkan lebih dulu dalam bentuk usulan tertulis (bukan hasil hitungan), lalu dijalankan sebagai uji coba di folder sementara; protokol ini ditulis ke log sesudah angka validation keluar karena waktu, jadi tidak murni "sebelum hasil". Aturan dan gerbang tidak diubah setelah melihat angka.
+**Dasar:** file Shofi `m3_oa3q36s2_test` (85,26). **Sasaran:** 846 soal test jenis lama (classifier Fase 42). **Tiga suara:** L (QLoRA Qwen3-8B, dilatih dari train saja), xl5ep+verifier (lambda 0,5), dan Qwen3-14B thinking seed 0 (soal < 7 kata dari notebook 74, soal >= 7 kata dari Fase 37).
+**Aturan:** ganti jawaban dasar bila minimal dua dari tiga suara sama menurut normalisasi panitia (termasuk sama-sama kosong) dan berbeda dari jawaban dasar; teks = L bila L ikut sepakat, selain itu xl5ep+verifier. Lanjutan dari Fase O (L dan xl5ep+verifier sepakat), dengan 14B thinking sebagai suara ketiga.
+**Gerbang (validation 440 baris, dasar = M2):** Score naik DAN yang membaik >= 1,5x yang memburuk. Gagal: berhenti, tidak ada varian lain, tidak ada file.
+
+### Hasil uji gerbang O2 (uji coba folder sementara, 2026-12-24)
+
+| | Score validation 440 |
+|---|---|
+| M2 | 80,86 |
+| O (Fase 45) | 82,19 |
+| **O2** | **81,32** |
+
+O2 vs M2: **+0,46 [-1,76; +2,52]**, berubah 37, membaik 19, memburuk 16 (19 < 1,5 x 16): **GERBANG GAGAL**. O2 vs O: **-0,87 [-2,57; +0,64]** (membaik 11, memburuk 14; O2 berbeda dari O di 27 baris), lebih buruk daripada O.
+Pratinjau test (hanya untuk dicatat, tidak dipakai): O2 akan mengubah file 85,26 di 68 jawaban, dengan 26 jawab -> kosong dan 15 kosong -> jawab; banyak contoh jawab -> kosong memotong jawaban yang tampak wajar (mis. "Berlin Timur" -> kosong).
+**Keputusan (sesuai protokol):** berhenti. Tidak ada file O2, tidak ada unggahan. Suara ketiga 14B thinking menambah pengosongan yang tidak terbukti benar di validation; file terbaik tim tetap `m3_oa3q36s2_test` (85,26). Berkas: `outputs/m3_o2_gate/o2_gate_scratch.py`.
