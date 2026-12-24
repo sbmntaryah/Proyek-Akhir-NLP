@@ -4440,3 +4440,8 @@ Perkiraan sebelum skor (dugaan): 17 jawaban berubah dan semuanya dari satu jawab
 ### Hasil notebook 89 (file OA3), dijalankan pengguna (2026-12-24)
 
 Identik dengan uji coba di folder sementara. `submissions/m3_oa3_test.zip` (1.935 baris, format zip sama dengan q7, semua perubahan potongan persis context): beda dari `m3_st_d_test` (83,68) pada **34** jawaban (17 dari O, 17 dari A3; irisan 0): kosong->terjawab 13, terjawab->kosong 0, lain 21; kosong file 22,3% (dasar 23,0%). Belum diunggah; skor tidak diketahui. Aturan keputusan sesuai protokol Fase 47.
+
+### Hasil Codabench OA3 (dicatat 2026-12-24, setelah skor keluar)
+
+`submissions/m3_oa3_test.zip`, akun bddaax, ID **1163873**, diunggah 2026-12-24 07:12: **EM 80,26, F1 88,46, Score 84,36**. Pembanding `m3_st_d_test` 83,68 (EM 79,48, F1 87,87): **+0,78 EM, +0,59 F1, +0,68 Score**. Aturan keputusan Fase 47: naik >= 0,5, jadi **diklaim** sebagai file terbaik baru dan menjadi file penutup. Kenaikan bersih sekitar 13 soal (0,68 x 19,35) dari 34 jawaban yang berubah (17 dari O, 17 dari A3); sesuai perkiraan 0,2-0,6, sedikit di atasnya. Tidak ada label test, jadi tidak bisa dihitung seberapa besar bagian dari O dan seberapa dari A3, dan tidak ada interval bootstrap; ini satu hasil leaderboard.
+Unggahan terakhir bddaax sekarang adalah file ini (84,36), jadi aturan skor terakhir terpenuhi tanpa unggah ulang. Menurut urutan Score di leaderboard yang ditempel, kelompok ini berada di bawah narwhll (85,34), rafsandeylora (84,71), dan nail-nail (84,66), dan di atas aldofahrezy (84,23); menurut EM (urutan resmi Addendum 1 bagian 2) EM 80,26 masih di bawah aldofahrezy (80,47). Setelah Fase 47 tidak ada eksperimen baru.
