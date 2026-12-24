@@ -1,0 +1,11 @@
+id,kata,jenis_lama,M2,xl5ep+verifier,L,dipakai,skor M2,skor baru,emas
+qa_2af0538c6c80b9fc98ab,5,True,,Henry Dunant,Henry Dunant,Henry Dunant,0.0,100.0,Henry Dunant
+qa_31fa4c5df6f8e1933680,10,True,,Heidelberg,Heidelberg,Heidelberg,0.0,100.0,Heidelberg
+qa_4b551828af80b022e4a4,10,True,,Maldives,Maldives,Maldives,0.0,100.0,Maldives
+qa_87c55828866ba4896c15,5,True,,euro,euro,euro,0.0,100.0,euro
+qa_b010a7fa80e874c2d11b,6,True,alat komunikasi yang digunakan untuk menyampaikan pesan suara,alat komunikasi yang digunakan untuk menyampaikan pesan suara (terutama pesan yang berbentuk percakapan).,alat komunikasi yang digunakan untuk menyampaikan pesan suara (terutama pesan yang berbentuk percakapan),alat komunikasi yang digunakan untuk menyampaikan pesan suara (terutama pesan yang berbentuk percakapan).,100.0,38.1,alat komunikasi yang digunakan untuk menyampaikan pesan suara
+qa_efc4980a72a546d8228c,4,True,,"Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarkan","Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarkan","Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarkan",0.0,47.7,"""Semakin tinggi harga, semakin banyak jumlah barang yang bersedia ditawarkan. Sebaliknya, semakin rendah tingkat harga, semakin sedikit jumlah barang yang bersedia ditawarka"
+qa_f16b5cfd9bab177c1080,6,True,Televisi Republik Indonesia,TVRI,TVRI,TVRI,0.0,100.0,TVRI
+qa_fd18a84e2336315a40d7,8,True,,Indische Partij,Indische Partij,Indische Partij,100.0,0.0,
+qa_869fad90c62791616761,9,True,,Januari 1929,Januari 1929,Januari 1929,0.0,100.0,Januari 1929
+qa_97bd87b1151841cc8773,10,True,,Copernicus,Copernicus,Copernicus,0.0,100.0,Copernicus
