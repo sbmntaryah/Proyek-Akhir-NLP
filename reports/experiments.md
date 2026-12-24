@@ -5433,3 +5433,14 @@ Notebook 153 tidak dijalankan: Brenda sudah menjalankan thinking untuk 682 soal 
 **Aturan R pada OA3:** bukti test bercampur (q7 −0,01; selfconsB +0,13), di bawah ambang derau.
 
 **Kesimpulan:** OA3 sudah memuat hampir semua sinyal yang terbukti naik (keputusan kosong thinking, D, S, T/A3, O). Sisa perbedaan antar-file kecil dan bersifat derau; perkiraan efek kandidat CPU yang tersisa sekitar ±0,3, di bawah ambang 0,5. Tidak ada file baru yang dibuat. File penutup tetap `m3_oa3_test.zip` (84,36).
+
+## 2026-12-24 — Fase 48 (Madeline): kombinasi kecil di atas OA3, notebook 154 (CPU lokal) (protokol, SEBELUM skor; ditulis sekitar 08.50 WIB)
+
+**Dasar:** `m3_oa3_test` (84,36). Bukti dari leaderboard: kenaikan terbesar datang dari keputusan kosong di soal jenis baru (thinkgate) dan dari pemilih berbasis 32B (T, A3, 32B Shofie). Sampel 14B seed 1-4 Brenda dan Shofie hampir kembar (sama 95-97%), jadi menambah sampel 14B tidak memberi informasi baru. Jawaban 32B seed 0 Shofie sama dengan 32B seed 0 Brenda di 191 dari 228 sasaran, jadi dihitung sebagai suara keempat.
+**Aturan (hanya soal jenis baru >= 7 kata boleh berubah; tanpa model baru, tanpa label test):**
+- **A4:** di soal non-sasaran yang punya jawaban 32B Shofie dan S != thinking: pilih S atau thinking yang lebih mirip jawaban 32B (`0,5*EM + 0,5*F1` panitia). Seri: tetap OA3. 14 perubahan.
+- **A3+:** aturan A3 di 228 sasaran dengan 4 jawaban 32B (3 seed Brenda + seed 0 Shofie). 3 perubahan.
+- **E1:** kosongkan bila >= 1 dari 5 seed 14B kosong DAN >= 1 jawaban 32B kosong. 6 perubahan (semua terjawab -> kosong). Cek validation (440 baris, 5 seed 14B Shofie + 32B Shofie di 245 baris, dasar = mayoritas 5 seed 70,08): E1 70,76 (+0,68, 5 dikosongkan). Varian lain yang diperiksa dan TIDAK dipakai: kosongkan bila >= 2 seed kosong (70,61; tetapi di test bertentangan dengan 32B di 11 dari 14 soal), bila >= 1 seed kosong (69,47), isi dari 32B (70,20 / 70,18). Validation hampir seluruhnya soal jenis lama, jadi hanya petunjuk lemah.
+**File (notebook 154):** `m3_k1_test` (A4 + A3+, 17 beda dari OA3), `m3_k2_test` (E1, 6 beda), `m3_k3_test` (A4 + A3+ + E1, 23 beda: kosong->terjawab 1, terjawab->kosong 6, lain 16; kosong file 22,3% -> 22,6%). Juga `m3_oa3_test.zip` dibangun ulang dari CSV Brenda untuk unggahan penutup dari akun Madeline. Angka di atas dari uji coba di folder sementara; hasil resmi setelah pengguna menjalankan notebook 154.
+**Perkiraan sebelum skor (dugaan):** 23 jawaban berubah, batas teori ±1,19; realistis −0,2 sampai +0,4; di bawah ambang klaim 0,5 kemungkinan besar.
+**Urutan unggah (akun Madeline):** (1) `m3_k3_test`. (2) Bila > 84,36: selesai, file itu jadi penutup. Bila <= 84,36: unggah `m3_k1_test` sekali (memisahkan efek E1). (3) Unggahan terakhir sebelum 12.00 WIB = file dengan skor tertinggi (bila tidak ada yang lebih tinggi, `m3_oa3_test.zip`). Naik >= 0,5 diklaim; < 0,5 dipakai tanpa klaim.
