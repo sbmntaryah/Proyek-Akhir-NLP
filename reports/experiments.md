@@ -4478,3 +4478,8 @@ Unggahan terakhir bddaax sekarang adalah file ini (84,36), jadi aturan skor tera
 O2 vs M2: **+0,46 [-1,76; +2,52]**, berubah 37, membaik 19, memburuk 16 (19 < 1,5 x 16): **GERBANG GAGAL**. O2 vs O: **-0,87 [-2,57; +0,64]** (membaik 11, memburuk 14; O2 berbeda dari O di 27 baris), lebih buruk daripada O.
 Pratinjau test (hanya untuk dicatat, tidak dipakai): O2 akan mengubah file 85,26 di 68 jawaban, dengan 26 jawab -> kosong dan 15 kosong -> jawab; banyak contoh jawab -> kosong memotong jawaban yang tampak wajar (mis. "Berlin Timur" -> kosong).
 **Keputusan (sesuai protokol):** berhenti. Tidak ada file O2, tidak ada unggahan. Suara ketiga 14B thinking menambah pengosongan yang tidak terbukti benar di validation; file terbaik tim tetap `m3_oa3q36s2_test` (85,26). Berkas: `outputs/m3_o2_gate/o2_gate_scratch.py`.
+
+## 2026-12-24 — Fase 54 (Brenda): cek bobot Qwen3.6 di 87 soal tanpa seed 1 (cek cepat, tanpa file)
+
+**Pertanyaan (protokol satu baris):** di 87 dari 337 soal sasaran Fase 51 yang tidak punya seed 1, apakah bobot Qwen3.6 turun menjadi 1? **Rencana:** bila sudah 2, tidak ada yang diubah; bila 1, pakai bobot 2 di 87 soal itu saja.
+**Hasil (skrip sementara, dihitung dari kode Fase 51):** `src/m3_qwen36_seeds.py` mulai dari hasil Fase 48 (bobot 2) dan hanya menghitung ulang soal yang punya seed 1 (250); 87 soal sisanya tetap hasil Fase 48. Diperiksa langsung: di 87 soal itu file 85,26 sama dengan file Fase 48 (84,95) pada 87 dari 87 soal; aturan Fase 48 (bobot 2) dihitung ulang di soal itu: 0 beda dari file 84,95 dan 0 beda dari file 85,26. **Bobot sudah 2 (tidak ada ketidakkonsistenan). 0 jawaban berubah: berhenti, tidak ada file, tidak ada unggahan.** File terbaik tim tetap `m3_oa3q36s2_test` (85,26).
