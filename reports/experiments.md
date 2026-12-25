@@ -5407,6 +5407,82 @@ menurunkan skor. **File penutup: `m3_think32_trim_test.zip`.** Urutan konfiguras
 pembuatnya. Sebutan "skor tertinggi tim" di atas hanya berlaku untuk catatan yang sudah di-merge saat itu: `m3_oa3_test` (Fase 47, Brenda)
 mendapat 84,36, lebih tinggi dari 0,8289, dan menjadi file terbaik tim.
 
+**Catatan penggabungan (24 Des 2026).** Bagian di bawah ini ditulis Madeline sebelum merge dengan `brenda`/`shofie`; nomor fase 38-39 juga dipakai Brenda/Shofie untuk eksperimen lain, jadi diberi tag (Madeline). Skor tertinggi tim sekarang `m3_oa3_test` 0,8436 (Brenda, Fase 47). Fase 39 (Madeline) belum dijalankan; Brenda sudah menjalankan thinking untuk soal pendek (notebook 74), jadi perlu dicek tumpang tindih sebelum notebook 153 dipakai.
+
+
+### Fase 38 (Madeline) — skor Codabench
+
+`m3_q7_thinkgate_test.zip` (ID 1160462, 23 Des 2026 22:55): **Score 0,8123**, turun 0,0005 dari `m3_think14b_q7_test` (0,8128), jadi praktis sama dan tidak memenuhi syarat naik >=0,5. Kesimpulan: sebagian besar keuntungan Fase 37 berasal dari keputusan "kosong" thinking (74 soal dikosongkan), sedangkan span jawaban thinking pada soal lain (288 - 74 = 214 baris berubah) netral di test. Upload terbaik tetap `m3_think14b_q7_test.zip` (0,8128).
+
+### Fase 39 (Madeline) — Qwen3-14B thinking untuk soal test pendek (< 7 kata) (notebook 153 GPU, 154 lokal)
+
+Alasan: thinking menaikkan skor di soal >= 7 kata (Fase 37), sedangkan 682 soal pendek (35% test) masih dijawab M2 (XLM-R/mDeBERTa). Soal pendek di test mirip distribusi train, jadi hasilnya tidak pasti; M2 bisa lebih baik di sana.
+Protokol (sebelum hasil): notebook 153 menjalankan pengaturan identik dengan 150 (Qwen3-14B-AWQ, thinking, sampling 0,6/0,95/20, seed 0, 2.048 token) pada test < 7 kata (682 soal) dan 300 soal validation pendek acak (seed 0). Notebook 154 (lokal, CPU, dibuat setelah hasil) membandingkan di validation: M2 vs thinking pada 300 soal itu, dan membuat dua kandidat: (a) soal pendek seluruhnya thinking, (b) M2 dipertahankan, hanya dikosongkan bila thinking kosong. Aturan: kandidat dikirim hanya bila di validation tidak lebih buruk dari M2 (selisih >= -1 poin); skor test dicatat apa adanya, dan upload terakhir tetap file dengan skor Codabench tertinggi (saat ini 0,8128).
+
+### Fase 39 (Madeline) — DIBATALKAN (24 Des 2026, 08.20 WIB)
+
+Notebook 153 tidak dijalankan: Brenda sudah menjalankan thinking untuk 682 soal test < 7 kata (notebook 74, Fase 40 Brenda) dan hasilnya negatif di test (P1 −3,04). Selain itu folder output 153 (`m3_qwen3_think_short`) sama dengan folder Brenda. Notebook 153 dibiarkan di repo hanya sebagai catatan; jangan dijalankan.
+
+### Penelusuran file terbaik `m3_oa3_test` (84,36) dan peluang menaikkannya (24 Des 2026, 08.20 WIB; analisis CSV, tanpa model, tanpa label test)
+
+**Susunan OA3** (dari catatan Brenda): soal < 7 kata dan soal jenis lama >= 7 kata = M2 (D, +O di 17 soal); soal jenis baru >= 7 kata = voting 5 seed 14B thinking (S) + penengah Qwen3-32B thinking 3 seed di 228 soal sasaran (T, A3). Kelompok soal test (pengklasifikasi domain notebook 80): >=7/baru 1.002, <7/lama 595, >=7/lama 251, <7/baru 87.
+
+**OA3 vs file Shofie `m3_think32_trim_test` (82,89):** beda 177 jawaban: 84 soal >=7/lama (OA3 memakai M2 lewat D; bukti leaderboard mendukung D), 11 soal <7/lama (O), **82 soal >=7/baru**. Dari 82 itu sebagian besar hanya beda batas span (nested 56, lain 17), 9 beda kosong/isi. Bukti thinkgate (81,23 vs 81,28): sekitar 200 perubahan span saja bernilai sekitar +0,05, jadi perubahan batas span diperkirakan hampir nol di test.
+**Kenaikan Shofie dari 32B (+0,36)** berasal terutama dari 26 soal kosong -> terisi. Dari 26 itu, 12 sudah terisi sama di OA3 (6 lewat D, 6 lewat T); 8 soal jenis baru masih kosong di OA3. Pada 8 soal itu jawaban 32B Shofie dan 3 seed 32B Brenda tidak konsisten (misalnya "Sir John Harington" vs "Parit-parit di Mohenjodaro" vs kosong), jadi tidak ada sinyal yang bisa dipakai.
+**Soal pendek jenis baru (87):** thinking (notebook 74) beda dari OA3 di 38 soal; hanya 8 di antaranya sama dengan L (QLoRA). Skor domain soal ini 0,06-0,49 (di bawah ambang 0,4927, jadi gaya soalnya dekat dengan soal lama) dan P1 menunjukkan thinking kalah jauh dari M2 di soal pendek: tidak dipakai.
+**Aturan R pada OA3:** bukti test bercampur (q7 −0,01; selfconsB +0,13), di bawah ambang derau.
+
+**Kesimpulan:** OA3 sudah memuat hampir semua sinyal yang terbukti naik (keputusan kosong thinking, D, S, T/A3, O). Sisa perbedaan antar-file kecil dan bersifat derau; perkiraan efek kandidat CPU yang tersisa sekitar ±0,3, di bawah ambang 0,5. Tidak ada file baru yang dibuat. File penutup tetap `m3_oa3_test.zip` (84,36).
+
+## 2026-12-24 — Fase 48 (Madeline): kombinasi kecil di atas OA3, notebook 154 (CPU lokal) (protokol, SEBELUM skor; ditulis sekitar 08.50 WIB)
+
+**Dasar:** `m3_oa3_test` (84,36). Bukti dari leaderboard: kenaikan terbesar datang dari keputusan kosong di soal jenis baru (thinkgate) dan dari pemilih berbasis 32B (T, A3, 32B Shofie). Sampel 14B seed 1-4 Brenda dan Shofie hampir kembar (sama 95-97%), jadi menambah sampel 14B tidak memberi informasi baru. Jawaban 32B seed 0 Shofie sama dengan 32B seed 0 Brenda di 191 dari 228 sasaran, jadi dihitung sebagai suara keempat.
+**Aturan (hanya soal jenis baru >= 7 kata boleh berubah; tanpa model baru, tanpa label test):**
+- **A4:** di soal non-sasaran yang punya jawaban 32B Shofie dan S != thinking: pilih S atau thinking yang lebih mirip jawaban 32B (`0,5*EM + 0,5*F1` panitia). Seri: tetap OA3. 14 perubahan.
+- **A3+:** aturan A3 di 228 sasaran dengan 4 jawaban 32B (3 seed Brenda + seed 0 Shofie). 3 perubahan.
+- **E1:** kosongkan bila >= 1 dari 5 seed 14B kosong DAN >= 1 jawaban 32B kosong. 6 perubahan (semua terjawab -> kosong). Cek validation (440 baris, 5 seed 14B Shofie + 32B Shofie di 245 baris, dasar = mayoritas 5 seed 70,08): E1 70,76 (+0,68, 5 dikosongkan). Varian lain yang diperiksa dan TIDAK dipakai: kosongkan bila >= 2 seed kosong (70,61; tetapi di test bertentangan dengan 32B di 11 dari 14 soal), bila >= 1 seed kosong (69,47), isi dari 32B (70,20 / 70,18). Validation hampir seluruhnya soal jenis lama, jadi hanya petunjuk lemah.
+**File (notebook 154):** `m3_k1_test` (A4 + A3+, 17 beda dari OA3), `m3_k2_test` (E1, 6 beda), `m3_k3_test` (A4 + A3+ + E1, 23 beda: kosong->terjawab 1, terjawab->kosong 6, lain 16; kosong file 22,3% -> 22,6%). Juga `m3_oa3_test.zip` dibangun ulang dari CSV Brenda untuk unggahan penutup dari akun Madeline. Angka di atas dari uji coba di folder sementara; hasil resmi setelah pengguna menjalankan notebook 154.
+**Perkiraan sebelum skor (dugaan):** 23 jawaban berubah, batas teori ±1,19; realistis −0,2 sampai +0,4; di bawah ambang klaim 0,5 kemungkinan besar.
+**Urutan unggah (akun Madeline):** (1) `m3_k3_test`. (2) Bila > 84,36: selesai, file itu jadi penutup. Bila <= 84,36: unggah `m3_k1_test` sekali (memisahkan efek E1). (3) Unggahan terakhir sebelum 12.00 WIB = file dengan skor tertinggi (bila tidak ada yang lebih tinggi, `m3_oa3_test.zip`). Naik >= 0,5 diklaim; < 0,5 dipakai tanpa klaim.
+
+### Hasil Codabench Fase 48 (Madeline): K3 (dicatat 2026-12-24, setelah skor keluar)
+
+Notebook 154 dijalankan pengguna lewat terminal (sel kode dijalankan berurutan); hasil sama dengan uji coba (beda dari OA3: K1 17, K2 6, K3 23).
+`submissions/m3_k3_test.zip`, akun mdlnecg, ID **1164458**, diunggah 2026-12-24 08:46: **EM 80,41, F1 88,53, Score 84,47**. Pembanding OA3 84,36 (EM 80,26, F1 88,46): **+0,15 EM, +0,07 F1, +0,11 Score** (sekitar +2 soal bersih dari 23 perubahan). Di bawah ambang 0,5, jadi **dipakai tanpa klaim peningkatan**; menjadi skor tertinggi tim dan upload terakhir akun mdlnecg. Efek A4/A3+ dan E1 tidak dipisah (K1 belum diunggah). Sesuai perkiraan (−0,2 sampai +0,4).
+
+**Catatan riwayat git (2026-12-24):** atas permintaan pengguna, baris `Co-Authored-By: Claude` dihapus dari 14 pesan commit di `madeline` (isi file tidak berubah) dan branch di-force-push. Hash commit Madeline setelah merge 7899ea6 berubah; contohnya pin `7d533bf` di notebook 86 hanya masih ada di branch `shofie` (yang pernah merge `madeline`). Penggunaan AI tetap dideklarasikan di laporan akhir.
+
+## 2026-12-24 — Fase 49 (Madeline) / A5: dua seed 32B tambahan pada 288 soal di luar sasaran A3 (protokol, SEBELUM hasil; ditulis sekitar 09.20 WIB)
+
+**Dasar:** `m3_k3_test` (84,47). Pemilih 32B dengan 3 seed (A3) ikut menaikkan skor OA3, sedangkan A4 (bagian K3) hanya memakai satu jawaban 32B (seed 0 Shofie) pada soal yang diperdebatkan di luar 228 sasaran A3. **A5** menambah seed 1 dan 2 pada 288 soal itu (soal jenis baru >= 7 kata, punya jawaban 32B Shofie, bukan sasaran A3; `outputs/m3_k_build/a5_target_ids.csv`).
+**Perlakuan:** notebook 155 (Kaggle T4 x2) sama persis dengan notebook 86 (kode, prompt fs2, sampling, 2.048 token, pengaturan memori), hanya daftar soalnya berbeda, dan tanpa pin commit (pin `7d533bf` di notebook 86 tidak ada lagi di `madeline` setelah penulisan ulang riwayat). Perkiraan sekitar 1 jam 20 menit. Bila seed 2 belum selesai pukul 11.00 WIB, dipakai seed 0 + seed 1 saja.
+**Aturan (notebook 156, CPU):** K4 = K3, lalu di 288 soal A5: pilih S atau thinking yang rata-rata `0,5*EM + 0,5*F1` terhadap semua jawaban 32B sah lebih tinggi; seri atau S == thinking: tetap K3. K5 (cadangan) = K4 + E1 dihitung ulang di 288 soal itu dengan jawaban 32B tambahan. Uji kewajaran: dengan seed 1 dan 2 diisi salinan seed 0, K4 = K3 persis (0 beda).
+**Batas yang sudah diketahui:** hanya 27 dari 288 soal yang S != thinking, jadi K4 paling banyak mengubah 27 jawaban (A4 sudah mengubah 14 di antaranya); perkiraan efek −0,2 sampai +0,3, kemungkinan besar di bawah ambang 0,5. **Urutan unggah:** K4; bila > 84,47 jadi file penutup; bila tidak, upload terakhir sebelum 12.00 WIB = `m3_k3_test.zip` (84,47) kecuali K4 lebih tinggi. K5 hanya bila K4 naik dan masih ada waktu serta jatah.
+
+### Hasil Codabench Fase 49 (Madeline): K4 dan K5 (dicatat 2026-12-24, setelah skor keluar)
+
+Notebook 155 dijalankan pengguna di Kaggle T4 x2; kedua seed selesai (seed 1 dan 2, masing-masing 288 baris, terpotong 0,35%, kosong 10,76%). Kedua seed bukan salinan: penalaran beda di semua 288 soal, jawaban sama di 234 dari 288. Notebook 156 dijalankan pengguna lewat terminal.
+- **K4** (`submissions/m3_k4_test.zip`): **0 beda dari K3**. Di 27 soal tempat S != thinking, pemilih dengan 3 jawaban 32B memberi pilihan yang sama dengan K3 (atau seri). ID **1164767**, 10:19: EM 80,41, F1 88,53, **Score 84,47**, sama persis dengan K3, sesuai dengan 0 perubahan.
+- **K5** (`submissions/m3_k5_test.zip`): **1 beda dari K3**: E1 dihitung ulang dengan jawaban 32B tambahan mengosongkan soal `qa_7aa143d2c29c0eacf391` ("Monumen rancangan siapakah yang mampu ditanggung oleh anggaran negara?", K3: "R.M. Soedarsono" -> kosong). Kosong file tetap 22,6%. Diunggah 10:21 (ID tabel submisi 1164789; baris leaderboard ID **1164814**, 10:23): **EM 80,47, F1 88,58, Score 84,52**.
+- Dibanding K3: **+0,06 EM, +0,05 F1, +0,05 Score** = tepat 1 soal (kosong ternyata benar). Di bawah ambang 0,5, jadi **dipakai tanpa klaim peningkatan**; ini satu soal, bukan bukti bahwa aturan E1 umum. Menjadi skor tertinggi tim dan upload terakhir akun mdlnecg; **file penutup = `m3_k5_test.zip` (84,52)**.
+- Sesuai perkiraan protokol (−0,2 sampai +0,3). Kesimpulan A5: seed 32B tambahan di luar sasaran hampir tidak menambah informasi (sebagian besar soal sudah disepakati S dan thinking).
+
+## 2026-12-24 — Fase 50 (Madeline): K6 = K5 + konsensus bulat Qwen3-32B, notebook 157 (CPU lokal) (protokol, SEBELUM skor; ditulis sekitar 10.40 WIB)
+
+**Analisis kekurangan K5 (tanpa label test):** kosong K5 per kelompok: <7/lama 26,6%, <7/baru 24,1%, >=7/baru 16,2%, >=7/lama 38,6%. Dari 1.002 soal >=7/baru, 516 punya >= 3 jawaban 32B, 486 tidak punya 32B sama sekali; di 486 itu 5 seed 14B sudah sepakat (87 kosong dengan 5/5 seed kosong, 397 terisi tanpa seed kosong), jadi hampir tidak ada sinyal tersisa. Kelompok jenis lama (M2, D) tidak diubah karena bukti leaderboard mendukung D. Sisa sinyal ada di soal yang punya 32B: A3/A4 hanya memakai 32B sebagai penengah antara dua jawaban 14B (S atau thinking), belum memakai jawaban 32B sendiri.
+**Aturan (hanya >=7/baru dengan >= 3 jawaban 32B sah; mekanis, tanpa label test, tanpa memilih soal satu per satu):**
+- **F:** K5 kosong dan semua jawaban 32B terisi dan sama (normalisasi panitia) -> isi dengan jawaban 32B. 2 soal.
+- **G0:** K5 terisi, semua jawaban 32B terisi dan sama, dan F1 token K5 vs 32B = 0 (jawaban berbeda, bukan beda batas span) -> pakai jawaban 32B. 5 soal. Varian dengan rata-rata skor < 0,3 (12 soal, termasuk beda batas span) tidak dipakai karena bukti thinkgate menunjukkan perubahan span bernilai sekitar 0.
+**File:** `m3_k6_test` (7 beda dari K5: kosong->terjawab 2, lain 5; kosong file 22,6% -> 22,5%). Angka dari uji coba di folder sementara; hasil resmi setelah pengguna menjalankan notebook 157. Validation tidak bisa dipakai (32B val hanya 1 seed), jadi dasarnya hanya bukti test sebelumnya: 32B mengalahkan 14B di soal jenis baru (file 32B Shofie +0,36; T/A3 naik).
+**Perkiraan (dugaan):** batas teori ±0,36; realistis −0,1 sampai +0,2; di bawah ambang klaim 0,5. **Urutan unggah:** K6; bila > 84,52 jadi file penutup; bila tidak, upload terakhir sebelum 12.00 WIB = `m3_k5_test.zip` (84,52).
+
+### Hasil Codabench Fase 50 (Madeline): K6 (dicatat 2026-12-24, setelah skor keluar)
+
+Notebook 157 dijalankan pengguna lewat terminal; hasil sama dengan uji coba (7 beda dari K5: F 2, G0 5).
+`submissions/m3_k6_test.zip`, akun mdlnecg, ID **1164824**, 2026-12-24 10:31: **EM 80,67, F1 88,75, Score 84,71**. Pembanding K5 84,52 (EM 80,47, F1 88,58): **+0,20 EM, +0,17 F1, +0,19 Score** (sekitar +4 soal bersih dari 7 perubahan). Di bawah ambang 0,5, jadi **dipakai tanpa klaim peningkatan**; sesuai perkiraan (−0,1 sampai +0,2). Bukti tambahan bahwa jawaban 32B yang sepakat bulat lebih bisa dipercaya daripada 14B di soal jenis baru. Skor tertinggi akun mdlnecg; skor tertinggi tim saat dicatat adalah `m3_oa3q36_test` Shofie (84,95, ID 1164816, 10:24).
+
+<!-- Disalin dari branch shofie (commit db69b77, sopigoo) pada 2026-12-24 sekitar 10.40 WIB, tanpa diubah. Disalin per file, bukan merge, supaya commit lama ber-co-author tidak masuk lagi ke riwayat madeline. -->
+
 ## 2026-12-24 — Fase 48 (Shofie): Qwen3.6-27B thinking sebagai suara tambahan di atas OA3 (protokol, ditulis sekitar 08.05 WIB, sebelum ada hasil)
 
 **Dasar:** file terbaik tim `m3_oa3_test` (84,36, Fase 47 Brenda). **Alasan:** semua LLM sejauh ini dari keluarga Qwen2.5/Qwen3. Dugaan: model
@@ -5480,3 +5556,28 @@ dengan Fase 48. Tanpa gerbang validation. Perkiraan sebelum skor (dugaan): arah 
 `m3_oa3q36s2_test`: **Score 0,8526** (EM, F1, dan ID submission belum dicatat). Dibanding `m3_oa3q36_test` (84,95): **+0,31**, di bawah ambang 0,5, jadi
 **dipakai tanpa klaim peningkatan** atas Fase 48. Dibanding `m3_oa3_test` (84,36): +0,90 untuk Fase 48 dan 51 bersama-sama. File ini menjadi skor
 tertinggi tim yang tercatat dan **file penutup**. Satu hasil leaderboard tanpa label test, jadi tidak ada interval kepercayaan.
+
+## 2026-12-24 — Fase 51 (Madeline): K8 = oa3q36 + perubahan garis K yang tidak disentuh Qwen3.6, notebook 158 (CPU lokal) (protokol, SEBELUM skor; ditulis sekitar 10.40 WIB)
+
+**Asal:** file Qwen3.6 Shofie (Fase 48/50 Shofie, commit db69b77) disalin per file ke `madeline` (bukan merge), lalu dianalisis tanpa label test.
+**Temuan:** (1) aturan Qwen3.6 (`src/m3_qwen36.py`) yang dijalankan di atas K6 menghasilkan file yang **sama persis** dengan `m3_oa3q36_test` (0 beda); `m3_k5q36_test` Shofie juga sama persis dengan `m3_oa3q36_test`. Artinya aturan itu menimpa semua perubahan garis K, jadi mengunggah `m3_k5q36_test` tidak memberi informasi baru. (2) Garis K (K3 -> K5 -> K6; +0,35 di atas OA3) mengubah OA3 di 31 soal; 16 juga diubah Qwen3.6 (11 dengan jawaban sama = konfirmasi dari dua jalur berbeda; 5 berbeda). 15 sisanya tidak diubah Qwen3.6 (aturan Qwen3.6 mempertahankan OA3).
+**Aturan K8 (mekanis):** mulai dari `m3_oa3q36_test`; pada soal yang `m3_oa3q36_test` == OA3 tetapi K6 != OA3, pakai jawaban K6. **15 beda** dari oa3q36 (asal: K3 12, K5 1, K6 2; kosong->terjawab 1, terjawab->kosong 5). Satu di antaranya adalah satu-satunya perubahan K5, yang terbukti benar di leaderboard (+0,05).
+**Perkiraan (dugaan):** batas teori ±0,78; realistis −0,2 sampai +0,3; di bawah ambang klaim 0,5. Akun mdlnecg tinggal 1 jatah unggah hari ini (K3, K4, K5, K6 sudah). Bila K8 <= 84,95, file terbaik tim tetap `m3_oa3q36_test` di akun Shofie.
+
+### Hasil Codabench Fase 51 (Madeline): K8 (dicatat 2026-12-24, setelah skor keluar)
+
+Notebook 158 dijalankan pengguna. `submissions/m3_k8_test.zip`, akun mdlnecg, ID **1164837**, 2026-12-24 10:36: **EM 81,24, F1 88,62, Score 84,93**. Pembanding `m3_oa3q36_test` 84,95 (EM 81,24, F1 88,65): **EM sama, F1 −0,03, Score −0,02**. Jadi 15 perubahan garis K yang tidak disentuh Qwen3.6 bernilai bersih sekitar 0 (perubahan K5 yang sudah terbukti benar diimbangi perubahan lain yang salah). **Tidak dipakai**; file terbaik tim tetap `m3_oa3q36_test` (84,95). Catatan: aturan Qwen3.6 di atas OA3, K5, maupun K6 semuanya menghasilkan file yang sama, dan aturan konsensus 32B (F/G0) yang ditambah suara Qwen3.6 tidak mengubah apa pun di atas oa3q36 (0 beda), jadi sinyal dari keluaran model yang sudah ada sudah habis.
+
+## 2026-12-24 — Fase 52 (Madeline): Qwen3.6-27B seed 1 pada 112 soal yang ditentukan suara Qwen3.6 (protokol, SEBELUM hasil; ditulis sekitar 10.45 WIB)
+
+**Alasan:** pada aturan Fase 48 (Shofie), Qwen3.6 hanya punya satu sampel (seed 0) dengan bobot 2, jadi satu sampel acak menentukan hasil. Dihitung tanpa label test: di **112** soal (`outputs/m3_k_build/q36_decisive_ids.csv`) hasil aturan bergantung pada suara Qwen3.6 (jawaban berubah dari OA3, atau kandidat terbaik tanpa Qwen3.6 berbeda). Pada 479 soal jenis baru tanpa Qwen3.6/32B, voting 4 LLM selalu sama dengan agregat 14B, jadi suara tambahan tidak bisa mengubah apa pun di sana; menjalankan model di sana tidak berguna dengan aturan ini.
+**Perlakuan:** notebook 159 (Kaggle T4 x2) = salinan notebook 162 Shofie (model `cyankiwi/Qwen3.6-27B-AWQ-INT4`, prompt, few-shot, sampling 1,0/0,95/20, 3.072 token, vLLM 0.35.0), hanya seed 1, 112 soal test, tanpa validation selain uji 16 soal, folder `m3_qwen36_s1`, batas potongan baru 11.35 WIB. Butuh dataset privat `shofie/pbm-mrc-m3-think`.
+**Aturan (notebook 163, CPU):** aturan `choose` Fase 48 di 112 soal itu, tetapi bobot 2 Qwen3.6 dibagi menjadi seed 0 bobot 1 + seed 1 bobot 1; dasar OA3; soal lain = `m3_oa3q36_test`. Seed 1 tidak sah/tidak ada: tetap oa3q36. Uji kewajaran: dengan seed 1 = seed 0, hasil = oa3q36 persis (0 beda). File: `m3_q2_test`.
+**Perkiraan (dugaan):** hanya soal yang seed 1 berbeda dari seed 0 yang bisa berubah (diperkirakan 20-40); realistis −0,2 sampai +0,3. Bila Q2 <= 84,95, upload terakhir tim = `m3_oa3q36_test`.
+
+### Penutupan Test Phase (Madeline, dicatat 2026-12-24 sekitar 11.50 WIB)
+
+**Fase 52 tidak selesai sebelum Codabench ditutup.** Notebook 159 (Qwen3.6 seed 1, 112 soal) baru mulai sekitar 11.09 WIB di Kaggle (draft session, dataset `shofie/pbm-mrc-m3-think`); instalasi vLLM dan pemuatan model memakan sekitar 19 menit, sehingga generasi belum selesai saat batas unggah. File `m3_q2_test` (notebook 163) **tidak dibuat dan tidak diunggah**; tidak ada skor untuk Fase 52.
+**Unggahan terakhir akun mdlnecg:** `submissions/m3_oa3q36_test.zip`, yang dibangun ulang dari CSV Shofie (`outputs/m3_qwen36/files/m3_oa3q36_test.csv`, Fase 48 Shofie) dengan `src.make_submission` (1.935 baris, kosong 22,33%). Isinya sama dengan file Shofie yang mendapat 84,95 (ID 1164816). Dipilih supaya unggahan terakhir = file terbaik tim, karena dokumen proyek (bagian 4.3) menyebut skor terakhir, sedangkan halaman Codabench menyebut skor terbaik/yang dipilih.
+
+**Ringkasan garis Madeline pada 24 Des (skor Codabench, akun mdlnecg):** K3 84,47 -> K4 84,47 (= K3) -> K5 84,52 -> K6 84,71 -> K8 84,93 -> unggahan terakhir `m3_oa3q36_test` (84,95, file Shofie). Tidak ada kenaikan >= 0,5 dari garis K, jadi semuanya dipakai tanpa klaim. Kenaikan terbesar tim pada hari terakhir datang dari Qwen3.6-27B (Fase 48 Shofie, +0,59 di atas OA3, diklaim).
