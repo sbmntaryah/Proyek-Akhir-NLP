@@ -5567,3 +5567,5 @@ Tidak ada model atau file baru; ini hanya melengkapi catatan hasil yang sudah ad
 
 Catatan untuk laporan: pada draf laporan F1 M3-b tertulis 70,42; nilai yang benar 71,42. Pengaturan Qwen3-32B yang benar-benar dijalankan
 (notebook 81 dan 86) tetap `MAX_MODEL_LEN` 4096, bukan 3200 (lihat koreksi di Fase 43/46).
+
+Tambahan (2026-12-31): M1 final (`m1_final_test.zip`, akun sopigoo), ID **1146223**, diunggah 2026-12-22 11:34: **EM 22,89, F1 24,09, Score 23,49**.
