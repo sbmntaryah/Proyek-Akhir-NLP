@@ -1,0 +1,5 @@
+konfigurasi,selisih_EM_seed0,selisih_EM_seed1,selisih_EM_seed2,konsisten
+baseline + N5 kapitalisasi,4.13,2.67,3.38,True
+baseline + N2 + N3 + N5,3.4,1.94,3.88,True
+baseline + cap_frac,2.37,3.26,3.52,True
+baseline + all_cap,2.44,-0.28,0.8,False

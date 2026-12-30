@@ -1,0 +1,47 @@
+{
+ "model": "Qwen/Qwen3-14B",
+ "varian": "fs6",
+ "shots": [
+  "qa_6e9c8bd6921f0c42bc05",
+  "qa_963e6cf137de94f90fb0",
+  "qa_928cc9d22610f1a427b6",
+  "qa_23067d2f40da49498c67",
+  "qa_0fa9e9f997cb9e5d9e94",
+  "qa_963530a9db55defaab7f"
+ ],
+ "detik_validation": 1196.2428069114685,
+ "ringkasan": {
+  "subset300": {
+   "n": 300,
+   "EM": 65.33,
+   "F1": 75.56,
+   "score": 70.45,
+   "EM_answerable": 61.03,
+   "F1_answerable": 76.77,
+   "EM_unanswerable": 73.33,
+   "dijawab_%": 69.67,
+   "bukan_substring_%": 3.0,
+   "jenis_kosong_%": 30.0,
+   "jenis_persis_%": 67.0,
+   "jenis_beda_huruf_%": 1.0,
+   "jenis_mirip_%": 1.67,
+   "jenis_dibuang_%": 0.33
+  },
+  "val_>=9_kata": {
+   "n": 173,
+   "EM": 64.74,
+   "F1": 71.84,
+   "score": 68.29,
+   "EM_answerable": 62.79,
+   "F1_answerable": 77.07,
+   "EM_unanswerable": 66.67,
+   "dijawab_%": 64.74,
+   "bukan_substring_%": 3.47,
+   "jenis_kosong_%": 35.26,
+   "jenis_persis_%": 61.27,
+   "jenis_beda_huruf_%": 0.0,
+   "jenis_mirip_%": 3.47,
+   "jenis_dibuang_%": 0.0
+  }
+ }
+}

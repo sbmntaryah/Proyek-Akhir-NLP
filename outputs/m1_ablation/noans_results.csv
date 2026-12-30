@@ -1,0 +1,13 @@
+ranker,keputusan,EM_seed0,F1_seed0,score_seed0,score_seed0/1/2,score_rata2,AUC_rata2
+baseline 22 fitur,selalu kosong,44.16,44.16,44.16,44.16 / 44.16 / 44.16,44.16,
+baseline 22 fitur,threshold saja (s1),43.83,43.88,43.85,43.85 / 43.86 / 44.16,43.96,0.573
+baseline 22 fitur,classifier A: s1 saja,43.83,43.88,43.85,43.85 / 44.16 / 44.14,44.05,0.561
+baseline 22 fitur,classifier B: + sebaran skor ranker,44.03,44.05,44.04,44.04 / 44.16 / 44.16,44.12,0.573
+baseline 22 fitur,classifier C: + retrieval,45.29,46.47,45.88,45.88 / 45.82 / 46.16,45.95,0.659
+baseline 22 fitur,classifier D: + soal vs passage,45.54,47.27,46.4,46.40 / 46.45 / 46.56,46.47,0.741
+final 26 fitur,selalu kosong,44.16,44.16,44.16,44.16 / 44.16 / 44.16,44.16,
+final 26 fitur,threshold saja (s1),44.16,44.16,44.16,44.16 / 44.16 / 44.16,44.16,0.571
+final 26 fitur,classifier A: s1 saja,44.13,44.15,44.14,44.14 / 44.12 / 44.15,44.14,0.566
+final 26 fitur,classifier B: + sebaran skor ranker,44.08,44.14,44.11,44.11 / 44.14 / 44.15,44.13,0.571
+final 26 fitur,classifier C: + retrieval,45.66,46.86,46.26,46.26 / 46.38 / 46.51,46.38,0.658
+final 26 fitur,classifier D: + soal vs passage,45.96,47.74,46.85,46.85 / 46.82 / 47.07,46.91,0.742

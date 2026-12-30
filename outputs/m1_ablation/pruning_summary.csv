@@ -1,0 +1,7 @@
+konfigurasi,n_fitur,EM_seed0,F1_seed0,hit@3_seed0,EM_rata2_3seed,selisih_seed0,selisih_seed1,selisih_seed2,catatan
+B2 (baseline + N5 + N6),30,24.27 ± 1.52,39.7,40.95,25.02,0.0,0.0,0.0,acuan
+B2 - has_year,29,24.95 ± 2.36,40.29,41.08,25.06,0.69,-0.58,-0.0,tidak berbeda nyata di ketiga seed
+B2 - 4 fitur importance ~ 0,26,25.05 ± 1.49,40.17,41.75,25.46,0.78,-0.36,0.9,tidak berbeda nyata di ketiga seed
+B2 - has_year - 4 fitur importance ~ 0,25,24.71 ± 2.23,40.04,41.63,24.68,0.44,-1.56,0.08,campuran / lebih buruk
+B2 - 4 fitur N6 lemah,26,25.96 ± 0.64,41.18,41.13,25.62,1.69,-0.11,0.19,campuran / lebih buruk
+B2 - semua di atas,21,23.97 ± 2.76,39.51,40.23,23.78,-0.3,-2.7,-0.72,campuran / lebih buruk

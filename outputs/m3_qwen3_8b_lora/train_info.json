@@ -1,0 +1,12 @@
+{
+ "model": "Qwen/Qwen3-8B",
+ "n_train": 2400,
+ "langkah": 150,
+ "langkah_total": 150,
+ "berhenti_karena_waktu": false,
+ "menit": 55.28932850758235,
+ "loss_awal": 0.5724960792053025,
+ "loss_akhir": 0.2288796154782176,
+ "lr": 0.0002,
+ "r": 16
+}

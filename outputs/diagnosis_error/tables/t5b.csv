@@ -1,0 +1,5 @@
+fitur,AUC (5-fold CV)
+soal + context (kata 1-2),0.9572780364337214
+soal saja,0.8592172464816987
+context saja,0.9581271503597317
+hanya panjang soal dan context,0.7382139968342061

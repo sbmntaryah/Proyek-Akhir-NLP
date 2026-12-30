@@ -1,0 +1,5 @@
+split,label,soal,beda_bahasa,beda_bahasa_%,soal_bertebakan_en,passage_bertebakan_en,overlap_nol,"overlap<=0,2","overlap<=0,2_%",overlap_median,zero_score,zero_score_%
+train,answerable,4491,18,0.4,15,3,94,190,4.23,0.667,84,1.87
+train,unanswerable,3551,10,0.28,9,1,180,316,8.9,0.5,143,4.03
+validation,answerable,1282,6,0.47,4,2,32,61,4.76,0.667,73,5.69
+validation,unanswerable,721,3,0.42,2,1,47,68,9.43,0.5,57,7.91

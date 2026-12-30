@@ -1,0 +1,39 @@
+model,jenis,soal,gold,keluaran mentah,jawaban pasca-proses,Score mentah,Score pasca
+Qwen3-14B fs2,mirip,Mengapa SMEA Semarang sebelum tahun 1974 tidak mampu menampung pendaft,semakin banyak animo masyarakat,karena semakin banyak animo masyarakat untuk masuk SMEA,semakin banyak animo masyarakat untuk masuk SMEA,33.33333333333333,36.36363636363637
+Qwen3-14B fs2,mirip,Zat apa yang terkandung dalam Temu lawak?,"48-59,64 % zat tepung, 1,6-2,2 % kurkumin dan 1,48","zat tepung, kurkumin, dan minyak asiri",% minyak asiri dan,26.08695652173913,15.0
+Qwen3-14B fs2,mirip,siapakah kaisar terlama pada Dinasti Han?,Kaisar Wu,Kaisar Wu (Wudi),Kaisar Wu,40.0,100.0
+Qwen3-14B fs2,mirip,Mengapa kelahiran Yesus diperingati?,,Natal adalah hari raya umat Kristen yang diperingati setiap tahun oleh umat Kristiani pada,adalah hari raya umat Kristen yang diperingati setiap tahun oleh umat ,0.0,0.0
+Qwen3-14B fs2,mirip,Etnis apakah yang semua masyarakatnya memeluk agama Islam di Aceh?,,Etnis asli yang ada di Aceh selain Nias.,asli yang ada di Aceh hanya etnis Nias,0.0,0.0
+Qwen3-14B fs2,mirip,Apa alasan Ogilvy bisa kuliah di Fettes atau Oxford University?,,dengan beasiswa,beasiswa,0.0,0.0
+Qwen3-14B fs2,beda_huruf,Apa nama seni bela diri yang tidak modern dari Nusantara?,Pencak silat,pencak silat,Pencak silat,100.0,100.0
+Qwen3-14B fs2,dibuang,Berapakah umur agama Buddha pada tahun 2021?,,2021 - 2 = 2019 tahun,,0.0,100.0
+Qwen3-8B fs2,mirip,Pada umur berapakah Muhammad menerima wahyu saat menjadi nabi?,,40 tahun 6 bulan 8 hari,40 tahun 6 bulan dan 8 hari,0.0,0.0
+Qwen3-8B fs2,mirip,Mengapa Kerajaan Joseon berakhir?,1897,karena beralih menjadi Kekaisaran Han Raya dengan Kaisar Gojong sebagai pemimpinnya,beralih menjadi Kekaisaran Han Raya dengan Kaisar Gojong sebagai pemim,0.0,0.0
+Qwen3-8B fs2,mirip,Zat apa yang terkandung dalam Temu lawak?,"48-59,64 % zat tepung, 1,6-2,2 % kurkumin dan 1,48","zat tepung, kurkumin, minyak asiri",% zat tepung,22.727272727272727,10.526315789473683
+Qwen3-8B fs2,beda_huruf,Apa yang bukan arti dari Al-Kahf?,,penghuni-penghuni gua,Penghuni-Penghuni Gua,0.0,0.0
+Qwen3-8B fs2,beda_huruf,Etnis apakah yang semua masyarakatnya memeluk agama Islam di Aceh?,,sebagian besar penduduk Aceh,Sebagian besar penduduk Aceh,0.0,0.0
+Qwen3-8B fs2,beda_huruf,Apakah nama kelompok yang tidak mempercayai adanya tuhan ?,Ateisme,ateisme,Ateisme,100.0,100.0
+Qwen3-8B fs2,dibuang,Apa yang bukan warna bendera Israel?,,merah,,0.0,100.0
+Qwen3-8B fs2,dibuang,Di mana HootSuite didirikan?,,"di Leiden, Netherlands",,0.0,100.0
+Qwen3-8B fs2,dibuang,Apa itu hemiplegia?,suatu kondisi terganggunya fungsi otak dan jaringa,jenis lumpuh otak yang mengganggu gerakan,,13.043478260869565,0.0
+"Qwen3-14B ""tipe""",mirip,Apa penyebab Kekaisaran Mali jatuh?,Tidak ada satu orangpun yang menguasai Manden sete,Mandinka yang mengakibatkan kehancuran kekaisarannya,Mandinka sendirilah yang mengakibatkan kehancuran kekaisarannya,6.250000000000002,5.882352941176471
+"Qwen3-14B ""tipe""",mirip,Apa alasan Ogilvy bisa kuliah di Fettes atau Oxford University?,,dengan beasiswa,beasiswa,0.0,0.0
+"Qwen3-14B ""tipe""",mirip,Apa bahasa yang digunakan Suku Anak Dalam di Indonesia ?,Minangkabau,kesamaan bahasa dengan suku Minangkabau,kesamaan bahasa dan adat dengan suku Minangkabau,16.666666666666668,12.5
+"Qwen3-14B ""tipe""",beda_huruf,darimanakah asal kata Stroganov ?,bahasa Rusia,dari asal-usulnya di Rusia pertengahan abad ke-19,Dari asal-usulnya di Rusia pertengahan abad ke-19,9.09090909090909,9.09090909090909
+"Qwen3-14B ""tipe""",beda_huruf,Adanya ketidakseimbangan antara kebutuhan manusia yang tidak terbatas ,ekonomi,inti masalah ekonomi,Inti masalah ekonomi,25.0,25.0
+"Qwen3-14B ""tipe""",beda_huruf,Apa jenis gitar yang tanpa penguatan elektrik akan menghasilkan suara ,Gitar listrik,gitar listrik,Gitar listrik,100.0,100.0
+"Qwen3-14B ""tipe""",dibuang,Ada berapa nama lain dari Sungai Kongo?,,satu,,0.0,100.0
+Qwen2.5-14B fs2,mirip,Siapakah yang menemukan kamera?,1826,Joseph Nicepore Niepce dan Louis Daguerre,"1826, Joseph Nicepore Niepce",0.0,20.0
+Qwen2.5-14B fs2,mirip,Mengapa SMEA Semarang sebelum tahun 1974 tidak mampu menampung pendaft,semakin banyak animo masyarakat,sebab semakin banyak animo masyarakat untuk masuk SMEA,semakin banyak animo masyarakat untuk masuk SMEA,33.33333333333333,36.36363636363637
+Qwen2.5-14B fs2,mirip,Apakah pengertian dari ion poliatomik?,ion yang terdiri dari satu molekul dengan atom-ato,suatu ion yang terdiri dari satu molekul dengan atom-atom berikutan kovalen atau dari suat,suatu ion yang terdiri dari satu molekul dengan atom-atom berikatan ko,47.76119402985075,49.25373134328358
+Qwen2.5-14B fs2,beda_huruf,Adanya ketidakseimbangan antara kebutuhan manusia yang tidak terbatas ,ekonomi,inti masalah ekonomi,Inti masalah ekonomi,25.0,25.0
+Qwen2.5-14B fs2,dibuang,Dimana Persekutuan Advent dibentuk?,Amerika Serikat,"tidak disebutkan secara spesifik dalam konteks, namun diketahui Victor T. Houteff, pendiri",,9.090909090909092,0.0
+Qwen2.5-14B fs2,dibuang,Apa yang bukan warna bendera Israel?,,merah,,0.0,100.0
+Qwen2.5-14B fs2,dibuang,Siapakah penyebab krisis ekonomi Indonesia tahun 1998?,,devaluasi di musim夏令营助手似乎误解了问题，没有直接从提供的上下文中提取答案。根据上下文，可以总结出导致1998年印尼经济危机的一个关键因素是“devaluasi,,0.0,100.0
+Qwen3-32B fs2,mirip,Pada umur berapakah Muhammad menerima wahyu saat menjadi nabi?,,40 tahun 6 bulan dan 8 hari (atau 39 tahun 3 bulan 8 hari),"tahun kamariah (penanggalan berdasarkan bulan), atau 39 tahun 3 bulan ",0.0,0.0
+Qwen3-32B fs2,mirip,Siapakah yang menemukan kamera?,1826,Joseph Nicepore Niepce dan Louis Daguerre,"1826, Joseph Nicepore Niepce",0.0,20.0
+Qwen3-32B fs2,mirip,Mengapa SMEA Semarang sebelum tahun 1974 tidak mampu menampung pendaft,semakin banyak animo masyarakat,karena semakin banyak animo masyarakat untuk masuk SMEA,semakin banyak animo masyarakat untuk masuk SMEA,33.33333333333333,36.36363636363637
+Qwen3-32B fs2,beda_huruf,Kapan R.M.A.A. Koesoemo Oetoyo diangkat menjadi bupati ?,1905,Tahun 1905.,tahun 1905,33.33333333333333,33.33333333333333
+Qwen3-32B fs2,beda_huruf,Apa jenis gitar yang tanpa penguatan elektrik akan menghasilkan suara ,Gitar listrik,gitar listrik,Gitar listrik,100.0,100.0
+Qwen3-32B fs2,dibuang,Siapa yang bukan istri Abimanyu?,,"Utari adalah istri Abimanyu, sehingga pertanyaan ""Siapa yang bukan istri Abimanyu?"" tidak ",,0.0,100.0
+Qwen3-32B fs2,dibuang,berapakah luas Barcelona?,"100,4km²","100,4 km²",,20.0,0.0

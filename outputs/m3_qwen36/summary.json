@@ -1,0 +1,16 @@
+{
+ "model": "cyankiwi/Qwen3.6-27B-AWQ-INT4",
+ "seed": 0,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20
+ },
+ "max_new_tokens": 3072,
+ "eager": false,
+ "vllm": "0.35.0",
+ "n": {
+  "test_ge7": 337,
+  "validation_set": 177
+ }
+}

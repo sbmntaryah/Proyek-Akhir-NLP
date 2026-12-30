@@ -1,0 +1,28 @@
+{
+ "run": "m2_verifier_xlmr_large_squad2init_ep3",
+ "menit": 36.1,
+ "history": [
+  {
+   "epoch": 1,
+   "AUC": 0.9793,
+   "akurasi_z>0": 0.9281,
+   "disimpan": true
+  },
+  {
+   "epoch": 2,
+   "AUC": 0.9851,
+   "akurasi_z>0": 0.9436,
+   "disimpan": true
+  },
+  {
+   "epoch": 3,
+   "AUC": 0.9848,
+   "akurasi_z>0": 0.9496,
+   "disimpan": false
+  }
+ ],
+ "AUC_validation": 0.9851,
+ "akurasi_validation": 0.9436,
+ "test_z>0_%": 76.5,
+ "validation_z>0_%": 66.4
+}

@@ -1,0 +1,10 @@
+,semua kandidat,positif
+prev_cap_in,0.203,0.082
+next_cap,0.226,0.081
+prev_digit,0.037,0.019
+next_digit,0.041,0.031
+prev_func,0.173,0.32
+next_func,0.178,0.263
+bm25,12.625,14.74
+bm25_ratio,0.695,0.782
+bm25_rank,1.84,1.587

@@ -1,0 +1,8 @@
+skenario,Score,selisih dari voting [CI95]
+Voting 4 LLM (aktual),71.41915140476603,-
+M2 3 model (aktual),80.87712563538012,+9.46 [+5.83; +13.29]
+Oracle: kandidat terbaik dari 4 LLM,80.28662604236197,+8.87 [+6.43; +11.47]
+Oracle: 4 LLM + M2,89.31595780270665,+17.90 [+14.79; +21.27]
+Oracle: 4 LLM + M2 + QLoRA,90.54858351033235,+19.13 [+15.90; +22.55]
+"Keputusan kosong sempurna, span dari voting",83.87357030575751,+12.45 [+9.62; +15.55]
+"Span sempurna, keputusan kosong dari voting",85.45454545454545,+14.04 [+11.48; +16.93]

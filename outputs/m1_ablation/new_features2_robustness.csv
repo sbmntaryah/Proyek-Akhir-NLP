@@ -1,0 +1,4 @@
+konfigurasi,selisih_EM_seed0,selisih_EM_seed1,selisih_EM_seed2,konsisten
++ N6 konteks tepi,1.25,3.54,1.9,True
++ N6 + N1,0.92,2.98,2.19,True
++ prev_cap_in,1.19,1.72,1.47,True

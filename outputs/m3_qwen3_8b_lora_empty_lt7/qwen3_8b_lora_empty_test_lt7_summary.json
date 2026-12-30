@@ -1,0 +1,5 @@
+{
+ "model": "Qwen/Qwen3-8B",
+ "n_test": 682,
+ "detik_test": 729.16375041008
+}
