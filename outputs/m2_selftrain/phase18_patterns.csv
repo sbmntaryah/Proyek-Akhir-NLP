@@ -1,0 +1,6 @@
+,count
+S=L S=M L=M,444
+S!=L S=M L!=M,194
+S=L S!=M L!=M,158
+S!=L S!=M L!=M,156
+S!=L S!=M L=M,44

@@ -1,0 +1,10 @@
+{
+ "soal_test": 1935,
+ "ada_persis_di_IDK_atau_TyDiQA": 891,
+ "squad_id_dibuang": {
+  "bersinggungan dengan test/validation": 74,
+  "soal/passage kosong atau soal terlalu panjang": 15
+ },
+ "squad_id_bersih": 130229,
+ "squad_id_dipakai": 40000
+}

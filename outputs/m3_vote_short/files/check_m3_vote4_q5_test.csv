@@ -1,0 +1,2 @@
+file,baris,id_lengkap_dan_unik,jawaban_bukan_potongan_context,berubah_di_luar_target,soal_target,jawaban_berubah_dari_V,kosong_ke_terjawab,terjawab_ke_kosong,terjawab_ke_terjawab_lain,kosong_V_%,kosong_file_%,kosong_target_V_%,kosong_target_file_%,kandidat_terpilih
+m3_vote4_q5_test,1935,True,0,0,687,277,73,32,172,21.4,19.3,30.1,24.2,"{'14B': 639, '8B': 36, 'tipe': 8, 'Q25': 4}"

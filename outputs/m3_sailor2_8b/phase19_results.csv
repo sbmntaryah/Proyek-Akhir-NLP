@@ -1,0 +1,3 @@
+perbandingan,n,Sailor2-8B,Qwen3-14B,subset 300,>= 9 kata,selisih,interval,verdict,M2
+Sailor2-8B vs Qwen3-14B,440,42.26,69.61,43.90 / 70.70,37.89 / 67.04,-27.36,[-31.84; -22.84],terbukti lebih buruk,
+Sailor2-8B vs M2,440,42.26,,43.90 / 79.73,37.89 / 81.99,-38.62,[-43.12; -34.19],terbukti lebih buruk,80.88

@@ -1,0 +1,33 @@
+train 8042 berjawaban 4491 kosong 3551 44.2% kosong
+
+[1] soal definisi berjawaban: 489 dari 4491
+ gold DIAWALI suatu/sebuah: 27 | konteks tepat sebelum gold = suatu/sebuah (tidak ikut): 50
+ gold mengandung suatu/sebuah di mana saja: 83
+ kata tepat sebelum gold (definisi), top: [('adalah', 310), ('merupakan', 35), ('sebuah', 26), ('suatu', 24), ('berarti', 15), ('sebagai', 9), ('yang', 5), ('pada', 5)]
+ gold diawali kata kopula (adalah/merupakan/ialah/yaitu): 1
+ semua berjawaban: gold diawali suatu/sebuah 31 | sebelumnya suatu/sebuah (tidak ikut) 74
+
+[2] kata depan di awal: ikut vs tidak ikut (konteks sebelumnya = kata depan tapi gold tidak memuatnya)
+  di       ikut    8 | tidak ikut  315 | proporsi ikut 2%
+  pada     ikut    5 | tidak ikut  238 | proporsi ikut 2%
+  dari     ikut    2 | tidak ikut  124 | proporsi ikut 2%
+  oleh     ikut    0 | tidak ikut  150 | proporsi ikut 0%
+  sebagai  ikut    9 | tidak ikut   35 | proporsi ikut 20%
+  sekitar  ikut    3 | tidak ikut   59 | proporsi ikut 5%
+  tahun    ikut   10 | tidak ikut  312 | proporsi ikut 3%
+  tanggal  ikut    0 | tidak ikut  170 | proporsi ikut 0%
+[2] gelar di awal gold: ikut 42 | tidak ikut (gelar tepat sebelum gold) 4
+[2] gold berawalan angka: 1377 | diakhiri satuan (ikut) 77 | satuan tepat sesudahnya tapi tidak ikut 36
+    satuan sesudah gold-angka yang tidak ikut, top: [('negara', 17), ('jiwa', 4), ('orang', 4), ('provinsi', 3), ('bulan', 2), ('buah', 2)]
+    satuan ikut, top: [('m', 22), ('tahun', 15), ('hektare', 7), ('ton', 7), ('meter', 5), ('kilometer', 5)]
+
+[3] soal dengan ejaan beda (kata soal tidak ada di konteks tapi ada kata mirip >=0,85): 515 dari 8042
+    kosong di antara soal ejaan-beda: 48.3% | kosong di semua train: 44.2%
+    contoh: [('politikus', 'politik'), ('national', 'nasional'), ('hawaii', 'hawai'), ('josep', 'joseph'), ('jinde', 'jingde'), ('menemukan', 'mengemukakan'), ('berapa', 'beberapa'), ('berapa', 'beberapa')]
+
+[4] jenis jebakan (heuristik berurutan), kosong vs berjawaban:
+  T1 nama/angka di soal tidak ada di konteks                   kosong  1441 (41%) | berjawaban   779 | P(kosong|kategori) 65%
+  T2 jenis jawaban (angka) tidak ada                           kosong    19 (1%) | berjawaban    18 | P(kosong|kategori) 51%
+  T2 jenis jawaban (waktu) tidak ada                           kosong    66 (2%) | berjawaban    88 | P(kosong|kategori) 43%
+  T3 topik dan nama ada, rincian yang ditanya tidak disebut    kosong   310 (9%) | berjawaban  1151 | P(kosong|kategori) 21%
+  T4 beberapa kata isi soal tidak ada di konteks               kosong  1715 (48%) | berjawaban  2455 | P(kosong|kategori) 41%

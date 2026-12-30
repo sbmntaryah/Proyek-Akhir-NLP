@@ -1,0 +1,10 @@
+id,kata_soal,voting,sesudah_aturan,gold,score_sebelum,score_sesudah
+qa_0394b55873e002ce8fd3,4,dengan paksaan tanpa adanya perjanjian dan persetujuan dari Raja Gojong,paksaan tanpa adanya perjanjian dan persetujuan dari Raja Gojong,1897,0.0,0.0
+qa_0b2d1bd5932670d41dcd,5,sekitar tahun 1293 hingga 1500 M,1293 hingga 1500 M,1293 hingga 1500 M,40.0,100.0
+qa_28ad3c2058de16ad8e4d,10,dengan membandingkan dengan manusia,membandingkan dengan manusia,"Cara mudah mengingat adalah dengan membandingkan dengan manusia.[6] Manusia hamil selama 9 bulan, sedangkan kucing 9 minggu.",18.2,14.3
+qa_51fcfc6b2a965d73adb0,5,tahun 1920-an,1920-an,1920-an,40.0,100.0
+qa_8ea3174135e2708a62a7,6,dari tahun 1967 sampai 1998,1967 sampai 1998,1967 sampai 1998,37.5,100.0
+qa_d74913fb73d38db561be,6,"di Fustat atau Kairo Lama, Mesir","Fustat atau Kairo Lama, Mesir","Kairo Lama, Mesir",33.3,37.5
+qa_e0ce3db93b36d68496e1,3,"di ujung barat Samudra Pasifik, di sebelah timur Laut Jepang","ujung barat Samudra Pasifik, di sebelah timur Laut Jepang",Asia Timur,8.3,9.1
+qa_8bc6f2df03a9744eaa4b,9,dengan membandingkan dengan manusia,membandingkan dengan manusia,,0.0,0.0
+qa_f438999324cfab249e35,9,dari 1978 hingga 1984,1978 hingga 1984,1978 || 1978 hingga 1984,42.9,100.0

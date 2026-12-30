@@ -1,0 +1,12 @@
+{
+ "model": "Qwen/Qwen3-14B",
+ "varian": "fs4long",
+ "shots": [
+  "qa_1daf9e7182c204510b3e",
+  "qa_9ca16eb52e0acce3b18c",
+  "qa_d7bbe397f88f799b6817",
+  "qa_675b3dca44936154b8b2"
+ ],
+ "n_test": 996,
+ "detik_test": 2574.013105869293
+}
