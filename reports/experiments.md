@@ -5554,3 +5554,16 @@ Notebook 158 dijalankan pengguna. `submissions/m3_k8_test.zip`, akun mdlnecg, ID
 **Unggahan terakhir akun mdlnecg:** `submissions/m3_oa3q36_test.zip`, yang dibangun ulang dari CSV Shofie (`outputs/m3_qwen36/files/m3_oa3q36_test.csv`, Fase 48 Shofie) dengan `src.make_submission` (1.935 baris, kosong 22,33%). Isinya sama dengan file Shofie yang mendapat 84,95 (ID 1164816). Dipilih supaya unggahan terakhir = file terbaik tim, karena dokumen proyek (bagian 4.3) menyebut skor terakhir, sedangkan halaman Codabench menyebut skor terbaik/yang dipilih.
 
 **Ringkasan garis Madeline pada 24 Des (skor Codabench, akun mdlnecg):** K3 84,47 -> K4 84,47 (= K3) -> K5 84,52 -> K6 84,71 -> K8 84,93 -> unggahan terakhir `m3_oa3q36_test` (84,95, file Shofie). Tidak ada kenaikan >= 0,5 dari garis K, jadi semuanya dipakai tanpa klaim. Kenaikan terbesar tim pada hari terakhir datang dari Qwen3.6-27B (Fase 48 Shofie, +0,59 di atas OA3, diklaim).
+
+## 2026-12-30 — Pencatatan EM, F1, dan ID Codabench yang belum tercatat (Madeline, dari leaderboard akun sopigoo)
+
+Tidak ada model atau file baru; ini hanya melengkapi catatan hasil yang sudah ada.
+
+| File / sistem | ID | Waktu unggah | EM | F1 | Score |
+|---|---|---|---|---|---|
+| M3-b Qwen2.5-7B 4-bit, 4-shot | 1151330 | 2026-12-23 00:18 | 60,21 | 71,42 | 65,81 |
+| M3-ft QLoRA Qwen2.5-7B | 1155079 | 2026-12-23 09:20 | 64,86 | 71,72 | 68,29 |
+| `m3_oa3q36s2_test` (sistem final, Fase 51 Shofie) | 1164968 | 2026-12-24 11:55 | 81,55 | 88,97 | 85,26 |
+
+Catatan untuk laporan: pada draf laporan F1 M3-b tertulis 70,42; nilai yang benar 71,42. Pengaturan Qwen3-32B yang benar-benar dijalankan
+(notebook 81 dan 86) tetap `MAX_MODEL_LEN` 4096, bukan 3200 (lihat koreksi di Fase 43/46).
